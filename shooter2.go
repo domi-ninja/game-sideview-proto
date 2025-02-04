@@ -15,12 +15,18 @@ const (
 	fireDelayFrames = 5
 	playerSpeed     = 4.0
 	gravity         = 0.5
-	jumpForce       = -10.0
+	jumpForce       = -15.0
+	boxSize         = 40
 )
+
+type Box struct {
+	x, y float64
+}
 
 type Game struct {
 	player  Player
 	bullets []Bullet
+	boxes   []Box
 }
 
 type Player struct {
@@ -38,12 +44,36 @@ type Bullet struct {
 }
 
 func NewGame() *Game {
+	// Create level layout with boxes
+	boxes := []Box{
+		// Ground platform
+		{x: 0, y: screenHeight - boxSize},
+		{x: boxSize, y: screenHeight - boxSize},
+		{x: boxSize * 2, y: screenHeight - boxSize},
+		{x: boxSize * 3, y: screenHeight - boxSize},
+		{x: boxSize * 4, y: screenHeight - boxSize},
+
+		// Floating platforms
+		{x: boxSize * 6, y: screenHeight - boxSize*3},
+		{x: boxSize * 7, y: screenHeight - boxSize*3},
+		{x: boxSize * 8, y: screenHeight - boxSize*3},
+
+		{x: boxSize * 12, y: screenHeight - boxSize*5},
+		{x: boxSize * 13, y: screenHeight - boxSize*5},
+
+		// Vertical obstacle
+		{x: boxSize * 10, y: screenHeight - boxSize},
+		{x: boxSize * 10, y: screenHeight - boxSize*2},
+		{x: boxSize * 10, y: screenHeight - boxSize*3},
+	}
+
 	return &Game{
 		player: Player{
 			x: screenWidth / 4,
 			y: screenHeight / 2,
 		},
 		bullets: make([]Bullet, 0),
+		boxes:   boxes,
 	}
 }
 
@@ -58,14 +88,42 @@ func (g *Game) Update() error {
 
 	// Apply gravity and vertical movement
 	g.player.velY += gravity
-	g.player.y += g.player.velY
+	newY := g.player.y + g.player.velY
 
-	// Ground collision
-	if g.player.y > screenHeight-playerSize/2 {
-		g.player.y = screenHeight - playerSize/2
-		g.player.velY = 0
-		g.player.grounded = true
+	// Box collision detection
+	g.player.grounded = false
+	playerLeft := g.player.x - playerSize/2
+	playerRight := g.player.x + playerSize/2
+	playerTop := newY - playerSize/2
+	playerBottom := newY + playerSize/2
+
+	for _, box := range g.boxes {
+		// Check if player overlaps with box
+		if playerRight > box.x && playerLeft < box.x+boxSize &&
+			playerBottom > box.y && playerTop < box.y+boxSize {
+
+			// Vertical collision
+			if g.player.velY > 0 && g.player.y+playerSize/2 <= box.y {
+				// Landing on top of box
+				newY = box.y - playerSize/2
+				g.player.velY = 0
+				g.player.grounded = true
+			} else if g.player.velY < 0 && g.player.y-playerSize/2 >= box.y+boxSize {
+				// Hitting bottom of box
+				newY = box.y + boxSize + playerSize/2
+				g.player.velY = 0
+			}
+
+			// Horizontal collision
+			if g.player.x < box.x {
+				g.player.x = box.x - playerSize/2
+			} else if g.player.x > box.x+boxSize {
+				g.player.x = box.x + boxSize + playerSize/2
+			}
+		}
 	}
+
+	g.player.y = newY
 
 	// Jump when space is pressed and player is grounded
 	if ebiten.IsKeyPressed(ebiten.KeySpace) && g.player.grounded {
@@ -90,7 +148,7 @@ func (g *Game) Update() error {
 			x:     g.player.x,
 			y:     g.player.y,
 			angle: g.player.angle,
-			speed: 5,
+			speed: 50,
 		})
 		g.player.shotCool = fireDelayFrames
 	}
@@ -118,6 +176,11 @@ var colorPlayer = color.RGBA{0xFF, 0xFF, 0xAA, 0xFF}
 var colorLine = color.RGBA{0xFF, 0xFF, 0xAA, 0xFF}
 
 func (g *Game) Draw(screen *ebiten.Image) {
+	// Draw boxes
+	for _, box := range g.boxes {
+		ebitenutil.DrawRect(screen, box.x, box.y, boxSize, boxSize, color.RGBA{0x80, 0x80, 0x80, 0xFF})
+	}
+
 	// Draw player
 	ebitenutil.DrawRect(screen, g.player.x-playerSize/2, g.player.y-playerSize/2, playerSize, playerSize, colorPlayer)
 

@@ -1,4 +1,4 @@
-package main
+package shooter
 
 import (
 	"image/color"
@@ -9,68 +9,27 @@ import (
 )
 
 const (
-	screenWidth     = 800
-	screenHeight    = 600
+	ScreenWidth     = 800
+	ScreenHeight    = 600
 	playerSize      = 30
 	fireDelayFrames = 5
 	playerSpeed     = 4.0
 	gravity         = 0.5
 	jumpForce       = -15.0
-	boxSize         = 40
+
+	LevelWidth
+	LevelHeight
 )
 
-type Box struct {
-	x, y float64
-}
-
-type Game struct {
-	player  Player
-	bullets []Bullet
-	boxes   []Box
-}
-
-type Player struct {
-	x, y     float64
-	angle    float64
-	shotCool float64
-	velY     float64
-	grounded bool
-}
-
-type Bullet struct {
-	x, y  float64
-	angle float64
-	speed float64
-}
-
 func NewGame() *Game {
+
 	// Create level layout with boxes
-	boxes := []Box{
-		// Ground platform
-		{x: 0, y: screenHeight - boxSize},
-		{x: boxSize, y: screenHeight - boxSize},
-		{x: boxSize * 2, y: screenHeight - boxSize},
-		{x: boxSize * 3, y: screenHeight - boxSize},
-		{x: boxSize * 4, y: screenHeight - boxSize},
-
-		// Floating platforms
-		{x: boxSize * 6, y: screenHeight - boxSize*3},
-		{x: boxSize * 7, y: screenHeight - boxSize*3},
-		{x: boxSize * 8, y: screenHeight - boxSize*3},
-
-		{x: boxSize * 12, y: screenHeight - boxSize*5},
-		{x: boxSize * 13, y: screenHeight - boxSize*5},
-
-		// Vertical obstacle
-		{x: boxSize * 10, y: screenHeight - boxSize},
-		{x: boxSize * 10, y: screenHeight - boxSize*2},
-		{x: boxSize * 10, y: screenHeight - boxSize*3},
-	}
-
+	level := NewLevel(LevelWidth, LevelHeight)
+	boxes := level.Boxes()
 	return &Game{
 		player: Player{
-			x: screenWidth / 4,
-			y: screenHeight / 2,
+			x: ScreenWidth / 4,
+			y: ScreenHeight / 2,
 		},
 		bullets: make([]Bullet, 0),
 		boxes:   boxes,
@@ -78,6 +37,12 @@ func NewGame() *Game {
 }
 
 func (g *Game) Update() error {
+	// Add restart functionality
+	if ebiten.IsKeyPressed(ebiten.KeyR) {
+		*g = *NewGame()
+		return nil
+	}
+
 	// Update mouse position
 	mouseX, mouseY := ebiten.CursorPosition()
 
@@ -99,26 +64,26 @@ func (g *Game) Update() error {
 
 	for _, box := range g.boxes {
 		// Check if player overlaps with box
-		if playerRight > box.x && playerLeft < box.x+boxSize &&
-			playerBottom > box.y && playerTop < box.y+boxSize {
+		if playerRight > box.X && playerLeft < box.X+BoxSize &&
+			playerBottom > box.Y && playerTop < box.Y+BoxSize {
 
 			// Vertical collision
-			if g.player.velY > 0 && g.player.y+playerSize/2 <= box.y {
+			if g.player.velY > 0 && g.player.y+playerSize/2 <= box.Y {
 				// Landing on top of box
-				newY = box.y - playerSize/2
+				newY = box.Y - playerSize/2
 				g.player.velY = 0
 				g.player.grounded = true
-			} else if g.player.velY < 0 && g.player.y-playerSize/2 >= box.y+boxSize {
+			} else if g.player.velY < 0 && g.player.y-playerSize/2 >= box.Y+BoxSize {
 				// Hitting bottom of box
-				newY = box.y + boxSize + playerSize/2
+				newY = box.Y + BoxSize + playerSize/2
 				g.player.velY = 0
 			}
 
 			// Horizontal collision
-			if g.player.x < box.x {
-				g.player.x = box.x - playerSize/2
-			} else if g.player.x > box.x+boxSize {
-				g.player.x = box.x + boxSize + playerSize/2
+			if g.player.x < box.X {
+				g.player.x = box.X - playerSize/2
+			} else if g.player.x > box.X+BoxSize {
+				g.player.x = box.X + BoxSize + playerSize/2
 			}
 		}
 	}
@@ -140,7 +105,7 @@ func (g *Game) Update() error {
 	}
 
 	// Keep player in bounds
-	g.player.x = math.Max(playerSize/2, math.Min(screenWidth-playerSize/2, g.player.x))
+	g.player.x = math.Max(playerSize/2, math.Min(ScreenWidth-playerSize/2, g.player.x))
 
 	// Update shooting with delay
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && g.player.shotCool <= 0 {
@@ -162,8 +127,8 @@ func (g *Game) Update() error {
 		g.bullets[i].y += math.Sin(g.bullets[i].angle) * g.bullets[i].speed
 
 		// Remove bullets that are off screen
-		if g.bullets[i].x < 0 || g.bullets[i].x > screenWidth ||
-			g.bullets[i].y < 0 || g.bullets[i].y > screenHeight {
+		if g.bullets[i].x < 0 || g.bullets[i].x > ScreenWidth ||
+			g.bullets[i].y < 0 || g.bullets[i].y > ScreenHeight {
 			g.bullets = append(g.bullets[:i], g.bullets[i+1:]...)
 		}
 	}
@@ -178,7 +143,7 @@ var colorLine = color.RGBA{0xFF, 0xFF, 0xAA, 0xFF}
 func (g *Game) Draw(screen *ebiten.Image) {
 	// Draw boxes
 	for _, box := range g.boxes {
-		ebitenutil.DrawRect(screen, box.x, box.y, boxSize, boxSize, color.RGBA{0x80, 0x80, 0x80, 0xFF})
+		ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, color.RGBA{0x80, 0x80, 0x80, 0xFF})
 	}
 
 	// Draw player
@@ -196,14 +161,5 @@ func (g *Game) Draw(screen *ebiten.Image) {
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
-	return screenWidth, screenHeight
-}
-
-func main() {
-	ebiten.SetWindowSize(screenWidth, screenHeight)
-	ebiten.SetWindowTitle("Side-view Shooter")
-
-	if err := ebiten.RunGame(NewGame()); err != nil {
-		panic(err)
-	}
+	return ScreenWidth, ScreenHeight
 }

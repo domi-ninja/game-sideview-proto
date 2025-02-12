@@ -1,38 +1,41 @@
 package shooter
 
 import (
-	"image/color"
-	"math"
-
+	"fmt"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"log"
+	"math"
 )
 
 const (
-	ScreenWidth     = 800
-	ScreenHeight    = 600
+	ScreenWidth     = 1920
+	ScreenHeight    = 1080
 	playerSize      = 30
 	fireDelayFrames = 5
 	playerSpeed     = 4.0
 	gravity         = 0.5
 	jumpForce       = -15.0
 
-	LevelWidth
-	LevelHeight
+	LevelWidth  = 100
+	LevelHeight = 100
 )
 
 func NewGame() *Game {
 
 	// Create level layout with boxes
-	level := NewLevel(LevelWidth, LevelHeight)
-	boxes := level.Boxes()
+	//level := NewLevel(LevelWidth, LevelHeight)
+	level := LevelFromImage("levels/1.png")
+	level.GenerateBoxes()
+
+	log.Println(level.boxes)
 	return &Game{
 		player: Player{
 			x: ScreenWidth / 4,
 			y: ScreenHeight / 2,
 		},
 		bullets: make([]Bullet, 0),
-		boxes:   boxes,
+		level:   level,
 	}
 }
 
@@ -62,7 +65,7 @@ func (g *Game) Update() error {
 	playerTop := newY - playerSize/2
 	playerBottom := newY + playerSize/2
 
-	for _, box := range g.boxes {
+	for _, box := range g.level.boxes {
 		// Check if player overlaps with box
 		if playerRight > box.X && playerLeft < box.X+BoxSize &&
 			playerBottom > box.Y && playerTop < box.Y+BoxSize {
@@ -136,14 +139,18 @@ func (g *Game) Update() error {
 	return nil
 }
 
-var colorBullet = color.RGBA{0xFF, 0xFF, 0xAA, 0xFF}
-var colorPlayer = color.RGBA{0xFF, 0xFF, 0xAA, 0xFF}
-var colorLine = color.RGBA{0xFF, 0xFF, 0xAA, 0xFF}
+var colorBullet = randomColor()
+var colorPlayer = randomColor()
+var colorLine = randomColor()
+var bgColor = randomColor()
 
 func (g *Game) Draw(screen *ebiten.Image) {
+
+	screen.Fill(bgColor)
 	// Draw boxes
-	for _, box := range g.boxes {
-		ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, color.RGBA{0x80, 0x80, 0x80, 0xFF})
+	for _, box := range g.level.boxes {
+		fmt.Println(box.X)
+		ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, randomColor())
 	}
 
 	// Draw player

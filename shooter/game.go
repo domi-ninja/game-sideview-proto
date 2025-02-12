@@ -1,7 +1,6 @@
 package shooter
 
 import (
-	"fmt"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"log"
@@ -149,8 +148,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	screen.Fill(bgColor)
 	// Draw boxes
 	for _, box := range g.level.boxes {
-		fmt.Println(box.X)
-		ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, randomColor())
+		ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, box.color)
 	}
 
 	// Draw player

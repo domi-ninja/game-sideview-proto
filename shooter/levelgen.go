@@ -6,6 +6,9 @@ import (
 	"log"
 	"math/rand/v2"
 	"os"
+
+	"github.com/jakecoffman/cp/v2"
+	"github.com/jakecoffman/cpebiten"
 )
 
 type Level struct {
@@ -114,21 +117,25 @@ func (l *Level) Noise() []float64 {
 	return level
 }
 
-func (l *Level) GenerateBoxes() {
+func (l *Level) GenerateBoxes(space *cp.Space) {
 	boxes := make([]Box, 0)
+	mass := 1.0
 
 	Assert(len(l.data) > 0)
 	Assert(l.Pos(l.width, l.height) < len(l.data))
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
 			if l.data[l.Pos(x, y)] != nil {
-				boxes = append(boxes, Box{
-					float64(x) * BoxSize,
-					float64(y) * BoxSize,
-					l.data[l.Pos(x, y)].color,
-					false,
-					false,
-				})
+				pos := cp.Vector{float64(x) * BoxSize, float64(y) * BoxSize}
+				cpebiten.AddBox(space, pos, mass, BoxSize, BoxSize)
+				// 	boxes = append(boxes, Box{
+				// 		float64(x) * BoxSize,
+				// 		float64(y) * BoxSize,
+				// 		l.data[l.Pos(x, y)].color,
+				// 		false,
+				// 		false,
+				// 	})
+				// }
 			}
 		}
 	}

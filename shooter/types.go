@@ -8,12 +8,6 @@ type Box struct {
 	topColl, botColl bool
 }
 
-type Game struct {
-	player  *Player
-	bullets []*Bullet
-	level   *Level
-}
-
 type Player struct {
 	x, y       float64
 	angle      float64

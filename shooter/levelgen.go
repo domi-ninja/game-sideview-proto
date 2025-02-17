@@ -55,8 +55,12 @@ func LevelFromImage(filename string) *Level {
 		for y := 0; y < height; y++ {
 			c := ColorShit(png.At(x, y))
 			if c.R != 255 {
-				level.data[level.Pos(x, y)].flags = 1
-				level.data[level.Pos(x, y)].color = c
+				pos := level.Pos(x, y)
+				if pos == -1 {
+					continue
+				}
+				level.data[pos].flags = 1
+				level.data[pos].color = c
 			}
 		}
 	}
@@ -64,7 +68,10 @@ func LevelFromImage(filename string) *Level {
 }
 
 func (l *Level) Pos(x, y int) int {
-	return y*l.height + x
+	if x < 0 || y < 0 || x >= l.width || y >= l.height {
+		return -1
+	}
+	return y + x*l.height
 }
 
 type Data struct {
@@ -93,6 +100,8 @@ func (l *Level) GenerateBoxes() {
 					float64(x) * BoxSize,
 					float64(y) * BoxSize,
 					l.data[l.Pos(x, y)].color,
+					false,
+					false,
 				})
 			}
 		}

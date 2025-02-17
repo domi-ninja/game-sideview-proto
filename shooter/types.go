@@ -20,6 +20,8 @@ type Player struct {
 	shotCool   float64
 	velY, velX float64
 	grounded   bool
+
+	newX, newY float64
 }
 
 type Bullet struct {

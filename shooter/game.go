@@ -1,7 +1,6 @@
 package shooter
 
 import (
-	"fmt"
 	"log"
 	"math"
 	"os"
@@ -9,15 +8,14 @@ import (
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"github.com/jakecoffman/cp/v2"
 	"github.com/jakecoffman/cpebiten"
 )
 
 const (
-	ScreenWidth     = 1920
-	ScreenHeight    = 1080
+	ScreenWidth     = 1520
+	ScreenHeight    = 880
 	playerSizeX     = 20
 	playerSizeY     = 40
 	fireDelayFrames = 2
@@ -48,6 +46,8 @@ type Game struct {
 
 	// FixedUpdate is an optional callback that is called when a fixed update occurs.
 	FixedUpdate func()
+
+	player *cp.Shape
 }
 
 // type Game struct {
@@ -60,28 +60,34 @@ type Game struct {
 func NewGame() *Game {
 
 	space := cp.NewSpace()
-	space.SetGravity(cp.Vector{0, 600})
-
-	// Create level layout with boxes
-	//level := NewLevel(LevelWidth, LevelHeight)
-	level := LevelFromImage("levels/1.png")
-	level.GenerateBoxes(space)
+	space.SetGravity(cp.Vector{0, 60})
 
 	container := space.AddBody(cp.NewKinematicBody())
 	// container.SetAngularVelocity(0.4)
 	container.SetPosition(cp.Vector{0, 0})
 
-	a := cp.Vector{0, 0}
-	b := cp.Vector{0, float64(level.width) * BoxSize}
-	c := cp.Vector{float64(level.width) * BoxSize, float64(level.height) * BoxSize}
-	d := cp.Vector{0, float64(level.height) * BoxSize}
+	level := LevelFromImage("levels/1.png")
+	padding := 0.
+	w := float64(level.width)*BoxSize + padding*2
+	h := float64(level.height)*BoxSize + padding*2
+	a := cp.Vector{-padding, -padding}
+	b := cp.Vector{w, -padding}
+	c := cp.Vector{w, h}
+	d := cp.Vector{-padding, h}
 
 	cpebiten.AddWall(space, container, a, b, 1)
 	cpebiten.AddWall(space, container, b, c, 1)
-	cpebiten.AddWall(space, container, c, d, 1)
+	floor := cpebiten.AddWall(space, container, c, d, 1)
 	cpebiten.AddWall(space, container, d, a, 1)
 
+	player := cpebiten.AddSegment(space, cp.Vector{w * 0.5, h * 0.5}, 1., 10., 10.)
+
+	// Create level layout with boxes
+	level.GenerateBoxes(space, floor)
+	log.Print(floor)
+
 	return &Game{
+		player:         player,
 		Space:          space,
 		TicksPerSecond: ticksPerSecond,
 		mouseBody:      cp.NewKinematicBody(),
@@ -89,128 +95,6 @@ func NewGame() *Game {
 		FixedUpdate:    func() {},
 	}
 }
-
-// func (g *Game) Update() error {
-
-// 	// if slices.ContainsFunc(g.bullets, func(b) bool { return b.destroyed }) {
-// 	bullets := make([]*Bullet, 0)
-// 	for _, b := range g.bullets {
-// 		if !b.destroyed {
-// 			bullets = append(bullets, b)
-// 		}
-// 	}
-// 	g.bullets = bullets
-// 	// }
-
-// 	// Add restart functionality
-// 	if ebiten.IsKeyPressed(ebiten.KeyR) {
-// 		*g = *NewGame()
-// 		return nil
-// 	}
-
-// 	// Update mouse position
-// 	mouseX, mouseY := ebiten.CursorPosition()
-
-// 	// Calculate player angle based on mouse position
-// 	dx := float64(mouseX) - g.player.x
-// 	dy := float64(mouseY) - g.player.y
-// 	g.player.angle = math.Atan2(dy, dx)
-
-// 	// Apply gravity and vertical movement
-// 	g.player.velY += gravity
-// 	// Box collision detection
-// 	g.player.grounded = false
-
-// 	var newX float64
-// 	var newY float64
-
-// 	steps := int(math.Ceil(math.Max(g.player.velY/float64(BoxSize), g.player.velX/float64(BoxSize))))
-// 	log.Print(steps)
-// 	for step := 0; step < steps; step++ {
-// 		f := (float64(step) + 1) / float64(steps)
-// 		log.Print(f)
-
-// 		newY = g.player.y + g.player.velY*f
-// 		newX = g.player.x + g.player.velX*f
-
-// 		g.player.newY = newY
-// 		g.player.newX = newX
-
-// 		coll := false
-
-// 		for _, box := range g.level.boxes {
-// 			box.topColl = false
-// 			box.botColl = false
-
-// 			playerLeft := newX - playerSizeX/2
-// 			playerRight := newX + playerSizeX/2
-// 			playerTop := newY - playerSizeY/2
-// 			playerBottom := newY + playerSizeY/2
-
-// 			// Check if player overlaps with box
-// 			if playerBottom > box.Y && playerTop < box.Y+BoxSize && playerRight > box.X && playerLeft < box.X+BoxSize {
-// 				coll = true
-// 				if g.player.velY > 0 && playerBottom >= box.Y {
-// 					// Landing on top of box
-// 					newY = box.Y - playerSizeY/2
-// 					g.player.velY = 0
-// 					g.player.grounded = true
-// 					box.topColl = true
-// 				} else if g.player.velY < 0 && g.player.y-playerSizeY/2 >= box.Y+BoxSize {
-// 					// // Hitting bottom of box
-// 					newY = box.Y + BoxSize + playerSizeY/2
-// 					g.player.velY = 0
-// 					box.botColl = true
-// 				}
-
-// 				// if playerRight > box.X {
-// 				// 	newX = box.X - playerSizeX/2 - 10
-// 				// 	g.player.velX = 0
-// 				// }
-// 				// if playerLeft < box.X+BoxSize {
-// 				// 	newX = box.X + BoxSize + playerSizeX/2 + 10
-// 				// 	g.player.velX = 0
-// 				// }
-
-// 			}
-// 		}
-
-// 		if coll {
-// 			break
-// 		}
-// 	}
-
-// 	g.player.x = newX
-// 	g.player.y = newY
-
-// 	// Jump when space is pressed and player is grounded
-// 	if ebiten.IsKeyPressed(ebiten.KeySpace) && g.player.grounded {
-// 		g.player.velY = jumpForce
-// 		g.player.grounded = false
-// 	}
-
-// 	// Horizontal movement
-// 	if ebiten.IsKeyPressed(ebiten.KeyA) {
-// 		g.player.velX -= playerSpeed
-// 	}
-// 	if ebiten.IsKeyPressed(ebiten.KeyD) {
-// 		g.player.velX += playerSpeed
-// 	}
-// 	g.player.velX *= 0.9
-
-// 	// Update shooting with delay
-// 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && g.player.shotCool <= 0 {
-// 		g.bullets = append(g.bullets, NewBullet(g.player.x, g.player.y, g.player.angle))
-// 		g.player.shotCool = fireDelayFrames
-// 	}
-// 	if g.player.shotCool > 0 {
-// 		g.player.shotCool--
-// 	}
-
-// 	g.UpdateBullets()
-
-// 	return nil
-// }
 
 type Tile struct {
 }
@@ -381,11 +265,6 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	cp.DrawSpace(g.Space, opts)
 	opts.Flush()
 
-	out := fmt.Sprintf("FPS: %0.2f", ebiten.CurrentFPS())
-	if profiling {
-		out += "\nprofiling"
-	}
-	ebitenutil.DebugPrint(screen, out)
 }
 
 var GrabbableMaskBit uint = 1 << 31

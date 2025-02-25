@@ -14,16 +14,17 @@ import (
 type Level struct {
 	width, height int
 	data          []*TT
-	boxes         []Box
+	boxes         []*cp.Shape
 }
 
-const BoxSize = 30
+const BoxSize = 10
 
 func NewLevel(width, height int) *Level {
 	l := &Level{
 		width:  width,
 		height: height,
 		data:   make([]*TT, width*height),
+		boxes:  make([]*cp.Shape, width*height),
 	}
 
 	return l
@@ -67,7 +68,7 @@ func LevelFromImage(filename string) *Level {
 			if !exists {
 				continue
 			}
-			log.Print(tt)
+			//log.Print(tt)
 			level.data[pos] = &tt
 
 		}
@@ -87,19 +88,6 @@ type TT struct {
 	flags int
 }
 
-func TTs() map[color.RGBA]TT {
-	return map[color.RGBA]TT{
-		color.RGBA{0, 0, 0, 0xff}: TT{
-			color: color.RGBA{0x99, 0x99, 0x99, 0xff},
-			flags: 0,
-		},
-		color.RGBA{0, 0, 0xff, 0xff}: TT{
-			color: color.RGBA{0x99, 0x99, 0xff, 0xff},
-			flags: TTF_Glass | 0,
-		},
-	}
-}
-
 func (tt TT) HasFlag(flag int) bool {
 	return ((1 << flag) & tt.flags) != 0
 }
@@ -117,27 +105,76 @@ func (l *Level) Noise() []float64 {
 	return level
 }
 
-func (l *Level) GenerateBoxes(space *cp.Space) {
-	boxes := make([]Box, 0)
+func (l *Level) GenerateBoxes(space *cp.Space, ground *cp.Shape) {
 	mass := 1.0
 
 	Assert(len(l.data) > 0)
 	Assert(l.Pos(l.width, l.height) < len(l.data))
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
+			l.boxes[l.Pos(x, y)] = nil
 			if l.data[l.Pos(x, y)] != nil {
 				pos := cp.Vector{float64(x) * BoxSize, float64(y) * BoxSize}
-				cpebiten.AddBox(space, pos, mass, BoxSize, BoxSize)
-				// 	boxes = append(boxes, Box{
-				// 		float64(x) * BoxSize,
-				// 		float64(y) * BoxSize,
-				// 		l.data[l.Pos(x, y)].color,
-				// 		false,
-				// 		false,
-				// 	})
-				// }
+				box := cpebiten.AddBox(space, pos, mass, BoxSize, BoxSize)
+				l.boxes[l.Pos(x, y)] = box
+				//vectors := []cp.Vector{
+				//	cp.Vector{
+				//		X: -1,
+				//		Y: 0,
+				//	},
+				//	cp.Vector{
+				//		X: 1,
+				//		Y: 0,
+				//	},
+				//	cp.Vector{
+				//		X: 0,
+				//		Y: -1,
+				//	},
+				//	cp.Vector{
+				//		X: 0,
+				//		Y: 1,
+				//	},
+				//}
+				//for _, v := range vectors {
+				//	pos2 := l.Pos(x+int(v.X), y+int(v.Y))
+				//	if pos2 == -1 {
+				//		continue
+				//	}
+				//	otherBox := l.boxes[pos2]
+				//	if otherBox == nil {
+				//		continue
+				//	}
+				//	//
+				//	constraint := space.AddConstraint(cp.NewPivotJoint(
+				//		box.Body(), otherBox.Body(), box.CenterOfGravity()))
+				//	constraint.SetMaxForce(9000)
+				//	constraint.PostSolve = BreakableJointPostSolve
+				//	constraint.SetCollideBodies(true)
+				//
+				//}
+
+				constraint1 := space.AddConstraint(cp.NewPivotJoint(box.Body(), ground.Body(), ground.CenterOfGravity()))
+				constraint1.SetMaxForce(9000)
+				constraint1.PostSolve = BreakableJointPostSolve
+				constraint1.SetCollideBodies(true)
 			}
 		}
 	}
-	l.boxes = boxes
+}
+
+func BreakableJointPostSolve(joint *cp.Constraint, space *cp.Space) {
+	dt := space.TimeStep()
+
+	// Convert the impulse to a force by dividing it by the timestep.
+	force := joint.Class.GetImpulse() / dt
+	maxForce := joint.MaxForce()
+
+	// If the force is almost as big as the joint's max force, break it.
+	if force > 0.9*maxForce {
+		space.AddPostStepCallback(BreakableJointPostStepRemove, joint, nil)
+	}
+}
+
+func BreakableJointPostStepRemove(space *cp.Space, joint interface{}, _ interface{}) {
+	space.RemoveConstraint(joint.(*cp.Constraint))
 }

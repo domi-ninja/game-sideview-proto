@@ -12,17 +12,17 @@ func NewBullet(x, y, angle float64) *Bullet {
 	}
 }
 
-func (g *Game) CheckCollision(x, y float64) *CollResult {
-	for _, b := range g.level.boxes {
-		if x > b.X && x < b.X+BoxSize && y > b.Y && y < b.X+BoxSize {
-			return &CollResult{
-				box: b,
-			}
-		}
-	}
+// func (g *Game) CheckCollision(x, y float64) *CollResult {
+// 	for _, b := range g.level.boxes {
+// 		if x > b.X && x < b.X+BoxSize && y > b.Y && y < b.X+BoxSize {
+// 			return &CollResult{
+// 				box: b,
+// 			}
+// 		}
+// 	}
 
-	return nil
-}
+// 	return nil
+// }
 
 // func (g *Game) UpdateBullets() {
 // 	// Update bullets

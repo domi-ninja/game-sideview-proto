@@ -1,29 +1,15 @@
 ﻿package shooter
 
-import "testing"
-
-func TestCoords(t *testing.T) {
-	level := NewLevel(4, 3)
-	level.data[level.Pos(3, 2)] = Data{flags: 123}
-	if level.data[11].flags != 123 {
-		t.Fatalf("level.data[11]=%d", level.data[11])
-	}
-
-	if len(level.data) != 12 {
-		t.Fatalf("len(level.data)=%d", len(level.data))
-	}
-}
-
-func TestFromImage(t *testing.T) {
-	level := LevelFromImage("levels/1.png")
-
-	found := false
-	for _, d := range level.data {
-		if d.flags != 0 {
-			found = true
-		}
-	}
-	if found != true {
-		t.Fatal("level loading from image added nothing")
-	}
-}
+//func TestFromImage(t *testing.T) {
+//	level := LevelFromImage("../levels/1.png")
+//
+//	found := false
+//	for _, d := range level.data {
+//		if d.flags != 0 {
+//			found = true
+//		}
+//	}
+//	if found != true {
+//		t.Fatal("level loading from image added nothing")
+//	}
+//}

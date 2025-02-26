@@ -13,7 +13,7 @@ const (
 	playerSizeX     = 20
 	playerSizeY     = 40
 	fireDelayFrames = 2
-	playerSpeed     = .5
+	playerSpeedX    = .5
 	gravity         = 1
 	jumpForce       = -10.0
 
@@ -77,7 +77,7 @@ var bgColor = randomColor(0x44)
 func (g *Game) Draw(screen *ebiten.Image) {
 
 	screen.Fill(bgColor)
-	ebitenutil.DebugPrint(screen, fmt.Sprintf("dwdw"))
+	ebitenutil.DebugPrint(screen, fmt.Sprintf(g.player.DebugStateStr()))
 
 	// Draw boxes
 	for _, box := range g.level.boxes {
@@ -91,4 +91,15 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight
+}
+
+func (g *Game) GetBoxCollisions(b *Box) (coll bool, with interface{}) {
+	for _, box := range g.level.boxes {
+		box.debugColl = false
+		if box.Overlaps(b) {
+			box.debugColl = true
+			return true, box
+		}
+	}
+	return false, nil
 }

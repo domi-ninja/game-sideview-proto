@@ -1,6 +1,7 @@
 ﻿package shooter
 
 import (
+	"context"
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
@@ -27,7 +28,7 @@ func NewPlayer() *Player {
 		box: NewBox(
 			vector2.Vector2{
 				ScreenWidth / 4,
-				ScreenHeight - 100,
+				100,
 			},
 			vector2.Vector2{playerSizeX, playerSizeY},
 			colorPlayer,
@@ -49,8 +50,11 @@ func (p *Player) UpdatePlayer(g *Game) {
 	Assert(p.box.pos.X != 0)
 	Assert(p.vel.X != math.NaN())
 
-	// Apply gravity and vertical movement
-	if !p.IsGrounded() {
+	pState := p.State()
+
+	if pState.grounded {
+	} else {
+		// Apply gravity and vertical movement
 		p.vel.Y += gravity
 	}
 
@@ -69,19 +73,19 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	coll, _ := g.GetBoxCollisions(movedBox)
 
+	if coll {
+		p.vel = &vector2.Vector2{-bounceFactorX * p.vel.X, 0}
+	} else {
+		p.box.pos = movedBox.pos
+	}
+
 	legBox := p.box.Clone()
-	legBox.pos.Y += 5
+	legBox.pos.Y += 2
 	legColl, _ := g.GetBoxCollisions(legBox)
 	if !legColl {
 		p.stateMachine.Fire(ptNoground)
 	} else {
 		p.stateMachine.Fire(ptGround)
-	}
-
-	if coll {
-		p.vel = &vector2.Vector2{-bounceFactorX * p.vel.X, 0}
-	} else {
-		p.box.pos = movedBox.pos
 	}
 
 	p.HandleInputDirect(g)
@@ -137,4 +141,12 @@ func (p *Player) Angle(toScreenPos vector2.Vector2) float64 {
 	dx := float64(toScreenPos.X) - p.box.pos.X
 	dy := float64(toScreenPos.Y) - p.box.pos.Y
 	return math.Atan2(dy, dx)
+}
+
+func (p *Player) State() PlayerState {
+	s, err := p.stateMachine.State(context.Background())
+	Assert(err == nil)
+	s2, ok := s.(PlayerState)
+	Assert(ok)
+	return s2
 }

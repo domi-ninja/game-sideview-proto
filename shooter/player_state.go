@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"github.com/qmuntal/stateless"
-	"log"
 )
 
 const (
@@ -21,14 +20,6 @@ type PlayerState struct {
 	grounded bool
 	moving   bool
 	id       int
-}
-
-func (p *Player) IsGrounded() bool {
-	state, err := p.stateMachine.State(context.Background())
-	if err != nil {
-		log.Fatal(err)
-	}
-	return state.(PlayerState).grounded
 }
 
 func (p *Player) DebugStateStr() string {
@@ -59,6 +50,7 @@ func (p *Player) NewPlayerStateMachine() *stateless.StateMachine {
 
 	sm := stateless.NewStateMachine(idle)
 	sm.Configure(idle).Permit(ptNoground, falling)
+	sm.Configure(falling).Permit(ptGround, idle)
 
 	//sm.Configure(stateRinging).
 	//	OnEntryFrom(triggerCallDialed, func(_ context.Context, args ...any) error {

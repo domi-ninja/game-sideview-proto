@@ -28,12 +28,12 @@ const (
 func NewPlayer() *Player {
 	p := &Player{
 		box: NewBox(
-			&vector2.Vector2{
+			vector2.Vector2{
 				ScreenWidth / 4,
 				ScreenHeight - 100,
 			},
-			&vector2.Vector2{playerSizeX, playerSizeY},
-			&colorPlayer,
+			vector2.Vector2{playerSizeX, playerSizeY},
+			colorPlayer,
 		),
 		vel: &vector2.Vector2{0, 0},
 	}
@@ -91,37 +91,39 @@ func (p *Player) UpdatePlayer(g *Game) {
 		p.vel.Y += gravity
 	}
 
-	var newX float64 = p.box.pos.X
-	var newY float64 = p.box.pos.Y
+	var movedBox = p.box.Clone()
 
-	steps := int(math.Ceil(math.Max(p.vel.Y/float64(BoxSize), p.vel.X/float64(BoxSize)))) + 1
+	coll := false
+	//steps := int(math.Ceil(math.Max(p.vel.Y/float64(BoxSize), p.vel.X/float64(BoxSize)))) + 1
 
-	for step := 0; step < steps; step++ {
-		f := (float64(step) + 1) / float64(steps)
+	//for step := 0; step < steps; step++ {
+	//	f := (float64(step) + 1) / float64(steps)
 
-		newY = p.box.pos.Y + p.vel.Y*f
-		newX = p.box.pos.X + p.vel.X*f
+	f := 1.
+	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
+		p.vel.X * f,
+		p.vel.Y * f,
+	})
 
-		//p.newY = newY
-		//p.newX = newX
-
-		coll := false
-
-		for _, box := range g.level.boxes {
-			box.debugColl = false
-			if box.Overlaps(p.box) {
-				box.debugColl = true
-				coll = true
-			}
-		}
-
-		if coll {
+	for _, box := range g.level.boxes {
+		box.debugColl = false
+		if box.Overlaps(movedBox) {
+			box.debugColl = true
+			coll = true
 			break
 		}
 	}
 
-	p.box.pos.X = newX
-	p.box.pos.Y = newY
+	//	if coll {
+	//		break
+	//	}
+	//}
+
+	if coll {
+		p.vel = &vector2.Vector2{0, 0}
+	} else {
+		p.box.pos = movedBox.pos
+	}
 
 	p.HandleInputDirect(g)
 

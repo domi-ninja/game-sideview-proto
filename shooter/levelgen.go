@@ -123,15 +123,15 @@ func (l *Level) GenerateBoxes() {
 		for y := 0; y < l.height; y++ {
 			if l.data[l.Pos(x, y)] != nil {
 				newBox := NewBox(
-					&vector2.Vector2{
+					vector2.Vector2{
 						(float64(x) + 0.5) * BoxSize,
 						(float64(y) + 0.5) * BoxSize,
 					},
-					&vector2.Vector2{
+					vector2.Vector2{
 						X: BoxSize,
 						Y: BoxSize,
 					},
-					&l.data[l.Pos(x, y)].color,
+					l.data[l.Pos(x, y)].color,
 				)
 				boxes = append(boxes, newBox)
 			}

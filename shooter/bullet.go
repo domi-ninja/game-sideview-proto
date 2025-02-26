@@ -42,7 +42,7 @@ func (g *Game) UpdateBullets() {
 				g.bulletsHolder.entities[i].Void()
 			}
 		}
-
+ 
 		bullet.prevX = bullet.x
 		bullet.prevY = bullet.y
 

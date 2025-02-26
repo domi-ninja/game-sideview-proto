@@ -6,7 +6,7 @@ import (
 	"runtime/debug"
 )
 
-func randomColor(scale int) color.Color {
+func randomColor(scale int) color.RGBA {
 	r := byte(rand.Int()%scale + 0x0F)
 	g := byte(rand.Int()%scale + 0x0F)
 	b := byte(rand.Int()%scale + 0x0F)

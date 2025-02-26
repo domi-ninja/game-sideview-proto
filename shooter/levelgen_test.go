@@ -3,9 +3,12 @@
 import "testing"
 
 func TestCoords(t *testing.T) {
+	const val = 123
 	level := NewLevel(4, 3)
-	level.data[level.Pos(3, 2)] = Data{flags: 123}
-	if level.data[11].flags != 123 {
+	level.data[level.Pos(3, 2)] = &TT{
+		flags: val,
+	}
+	if level.data[11].flags != val {
 		t.Fatalf("level.data[11]=%d", level.data[11])
 	}
 

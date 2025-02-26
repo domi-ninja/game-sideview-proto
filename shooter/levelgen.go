@@ -1,6 +1,7 @@
 ﻿package shooter
 
 import (
+	"github.com/deeean/go-vector/vector2"
 	"image/color"
 	"image/png"
 	"log"
@@ -11,7 +12,7 @@ import (
 type Level struct {
 	width, height int
 	data          []*TT
-	boxes         []Box
+	boxes         []*Box
 }
 
 const BoxSize = 30
@@ -64,7 +65,6 @@ func LevelFromImage(filename string) *Level {
 			if !exists {
 				continue
 			}
-			log.Print(tt)
 			level.data[pos] = &tt
 
 		}
@@ -115,20 +115,25 @@ func (l *Level) Noise() []float64 {
 }
 
 func (l *Level) GenerateBoxes() {
-	boxes := make([]Box, 0)
+	boxes := make([]*Box, 0)
 
 	Assert(len(l.data) > 0)
 	Assert(l.Pos(l.width, l.height) < len(l.data))
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
 			if l.data[l.Pos(x, y)] != nil {
-				boxes = append(boxes, Box{
-					float64(x) * BoxSize,
-					float64(y) * BoxSize,
+				newBox := NewBox(
+					vector2.Vector2{
+						float64(x) + BoxSize/2,
+						float64(y) + BoxSize/2,
+					},
+					vector2.Vector2{
+						X: BoxSize,
+						Y: BoxSize,
+					},
 					l.data[l.Pos(x, y)].color,
-					false,
-					false,
-				})
+				)
+				boxes = append(boxes, newBox)
 			}
 		}
 	}

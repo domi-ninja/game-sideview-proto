@@ -20,9 +20,6 @@ type Player struct {
 	box          *Box
 }
 
-const bounceFactorX = 0.5
-const playerFrictionX = 0.95
-
 func NewPlayer() *Player {
 	p := &Player{
 		box: NewBox(
@@ -45,7 +42,8 @@ func NewPlayer() *Player {
 
 func (p *Player) UpdatePlayer(g *Game) {
 
-	log.Print("update1 ", p.box.pos)
+	p.box.debugBoxesCollisions = make([]*Box, 0)
+	p.box.debugLines = make([]Line, 0)
 
 	Assert(p.box.pos.X != 0)
 	Assert(p.vel.X != math.NaN())
@@ -53,6 +51,7 @@ func (p *Player) UpdatePlayer(g *Game) {
 	pState := p.State()
 
 	if pState.grounded {
+
 	} else {
 		// Apply gravity and vertical movement
 		p.vel.Y += gravity
@@ -60,44 +59,85 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	var movedBox = p.box.Clone()
 
-	//steps := int(math.Ceil(math.Max(p.vel.Y/float64(BoxSize), p.vel.X/float64(BoxSize)))) + 1
+	stuck, _ := g.GetBoxCollisions(p.box)
+	g.AssertStop(!stuck)
 
-	//for step := 0; step < steps; step++ {
-	//	f := (float64(step) + 1) / float64(steps)
-
+	steps := int(math.Ceil(math.Max(p.vel.X/float64(BoxSize), p.vel.Y/float64(BoxSize)))) + 1
+	log.Print("steps", steps)
 	f := 1.
+	//f := (float64(step) + 1) / float64(steps)
+
 	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
 		p.vel.X * f,
 		p.vel.Y * f,
 	})
+	movedBox.color = rgba(0xffff00)
 
-	coll, _ := g.GetBoxCollisions(movedBox)
+	p.box.debugBoxesCollisions = append(p.box.debugBoxesCollisions, movedBox)
 
-	if coll {
-		p.vel = &vector2.Vector2{-bounceFactorX * p.vel.X, 0}
-	} else {
-		p.box.pos = movedBox.pos
+	for ci, c := range p.box.Corners() {
+		line := Line{
+			start: movedBox.Corners()[ci],
+			end:   c,
+			col:   *rgba(0xff0066),
+		}
+		p.box.debugLines = append(p.box.debugLines, line)
+
+		//line.start.Sub(&line.end).Dot()
 	}
 
-	legBox := p.box.Clone()
-	legBox.pos.Y += 2
-	legColl, _ := g.GetBoxCollisions(legBox)
-	if !legColl {
-		p.stateMachine.Fire(ptNoground)
+	coll, collidedBoxes := g.GetBoxCollisions(movedBox)
+	if coll {
+		log.Println(collidedBoxes)
+		//it := 0
+		//for coll {
+		//	f -= 0.1
+		//	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
+		//		p.vel.X * f,
+		//		p.vel.Y * f,
+		//	})
+		//	coll, _, _ = g.GetBoxCollisions(movedBox)
+		//
+		//	it++
+		//	Assert(it < 100)
+		//}
+		//log.Print(f)
+
+		delta := p.box.BoxCollisionShortestDistance(collidedBoxes)
+		p.box.pos = p.box.pos.Add(&delta)
+		p.vel = &vector2.Vector2{0, 0}
+
 	} else {
-		p.stateMachine.Fire(ptGround)
+		p.box.pos = movedBox.pos
+
+		legBox := p.box.Clone()
+		legBox.pos.Y += 2 + p.vel.Y
+		legColl, _ := g.GetBoxCollisions(legBox)
+		if !legColl {
+			p.stateMachine.Fire(ptNoground)
+		} else {
+			p.stateMachine.Fire(ptGround)
+		}
 	}
 
 	p.HandleInputDirect(g)
 }
 
 func (p *Player) HandleInputDirect(g *Game) {
-	//// Jump when space is pressed and player is grounded
-	//if ebiten.IsKeyPressed(ebiten.KeySpace) && player.grounded {
-	//	p.vel.Y = jumpForce
-	//	p.grounded = false
-	//}
 
+	state := p.State()
+
+	// Jump when space is pressed and player is grounded
+	if ebiten.IsKeyPressed(ebiten.KeySpace) && state.grounded {
+		p.vel.Y = jumpForce
+		p.grounded = false
+	}
+
+	// Horizontal movement
+	if ebiten.IsKeyPressed(ebiten.KeyA) {
+		p.vel.X -= playerSpeedX
+
+	}
 	// Horizontal movement
 	if ebiten.IsKeyPressed(ebiten.KeyA) {
 		p.vel.X -= playerSpeedX
@@ -127,6 +167,10 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 	//ebitenutil.DrawRect(screen, g.player.x-playerSizeX/2, g.player.y-playerSizeY/2, playerSizeX, playerSizeY, colorPlayer)
 	//ebitenutil.DrawLine(screen, g.player.x, g.player.y, g.player.x+g.player.vel.X*5, g.player.y+g.player.vel.Y*5, color.RGBA{0xff, 0xff, 0xff, 0xff})
 
+	Assert(!math.IsNaN(p.box.pos.X))
+	if p.box.pos.X > ScreenWidth || p.box.pos.Y > ScreenHeight || p.box.pos.X < 0 || p.box.pos.Y < 0 {
+		ebitenutil.DrawLine(screen, ScreenWidth/2, ScreenHeight/2, p.box.pos.X, p.box.pos.Y, rgba(0xff00ff))
+	}
 	// Draw aim line
 	ebitenutil.DrawLine(screen, p.box.pos.X, p.box.pos.Y,
 		g.player.box.pos.X+math.Cos(angle)*3000,

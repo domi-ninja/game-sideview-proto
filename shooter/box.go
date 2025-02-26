@@ -4,21 +4,33 @@ import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image/color"
+	"math"
 )
 
+type Line struct {
+	start vector2.Vector2
+	end   vector2.Vector2
+	col   color.RGBA
+}
+
 type Box struct {
-	pos       *vector2.Vector2
-	size      *vector2.Vector2
-	color     *color.RGBA
-	debugColl bool
+	pos                  *vector2.Vector2
+	size                 *vector2.Vector2
+	color                *color.RGBA
+	debugColl            bool
+	debugBoxesCollisions []*Box
+	debugLines           []Line
 }
 
 func NewBox(pos, size vector2.Vector2, color color.RGBA) *Box {
 	return &Box{
-		pos:   &pos,
-		size:  &size,
-		color: &color,
+		pos:                  &pos,
+		size:                 &size,
+		color:                &color,
+		debugBoxesCollisions: make([]*Box, 0),
+		debugLines:           make([]Line, 0),
 	}
 }
 
@@ -54,8 +66,84 @@ func (box *Box) Draw(screen *ebiten.Image) {
 	} else {
 		ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, box.color)
 	}
+
+	for _, d := range box.debugBoxesCollisions {
+		vector.StrokeRect(screen, float32(d.Start().X), float32(d.Start().Y), float32(d.size.X), float32(d.size.Y), 1, d.color, true)
+	}
+
+	for _, d := range box.debugLines {
+		vector.StrokeLine(screen, float32(d.start.X), float32(d.start.Y), float32(d.end.X), float32(d.end.Y),
+			1, d.col, true)
+	}
 }
 
 func (b *Box) Clone() *Box {
 	return NewBox(*b.pos, *b.size, *b.color)
 }
+
+func (b *Box) Corners() []vector2.Vector2 {
+	return []vector2.Vector2{
+		vector2.Vector2{
+			X: b.Start().X,
+			Y: b.Start().Y,
+		},
+		vector2.Vector2{
+			X: b.End().X,
+			Y: b.Start().Y,
+		},
+		vector2.Vector2{
+			X: b.End().X,
+			Y: b.End().Y,
+		},
+		vector2.Vector2{
+			X: b.Start().X,
+			Y: b.End().Y,
+		},
+	}
+}
+
+const largeNum = 1000000
+
+func (b *Box) BoxCollisionShortestDistance(boxes []*Box) vector2.Vector2 {
+	Assert(len(boxes) > 0)
+	minDist := &vector2.Vector2{
+		largeNum,
+		largeNum,
+	}
+	for _, b2 := range boxes {
+		distance := b.Distance(b2)
+		if math.Abs(distance.X) < math.Abs(minDist.X) {
+			minDist.X = distance.X
+		}
+		if math.Abs(distance.Y) < math.Abs(minDist.Y) {
+			minDist.Y = distance.Y
+		}
+	}
+
+	Assert(minDist.X != largeNum)
+	Assert(minDist.Y != largeNum)
+	return *minDist
+}
+
+func (b *Box) Distance(b2 *Box) vector2.Vector2 {
+	shortest := vector2.Vector2{
+		largeNum,
+		largeNum,
+	}
+	for _, c1 := range b.Corners() {
+		for _, c2 := range b2.Corners() {
+			d := c1.Sub(&c2)
+			if d.Magnitude() < shortest.Magnitude() {
+				shortest = *d
+			}
+		}
+	}
+
+	Assert(shortest.X != largeNum)
+	Assert(shortest.Y != largeNum)
+	return shortest
+}
+
+//func (b *Box) OverlapDistance() vector2.Vector2 {
+//
+//}

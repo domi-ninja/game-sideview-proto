@@ -63,6 +63,10 @@ func LevelFromImage(filename string) *Level {
 
 			tt, exists := TTs()[c]
 			if !exists {
+				log.Fatal("TT not found by color=", c)
+			}
+
+			if tt.HasFlag(TTF_Air) {
 				continue
 			}
 			level.data[pos] = &tt
@@ -83,27 +87,6 @@ type TT struct {
 	color color.RGBA
 	flags int
 }
-
-func TTs() map[color.RGBA]TT {
-	return map[color.RGBA]TT{
-		color.RGBA{0, 0, 0, 0xff}: TT{
-			color: color.RGBA{0x99, 0x99, 0x99, 0xff},
-			flags: 0,
-		},
-		color.RGBA{0, 0, 0xff, 0xff}: TT{
-			color: color.RGBA{0x99, 0x99, 0xff, 0xff},
-			flags: TTF_Glass | 0,
-		},
-	}
-}
-
-func (tt TT) HasFlag(flag int) bool {
-	return ((1 << flag) & tt.flags) != 0
-}
-
-const (
-	TTF_Glass = iota
-)
 
 func (l *Level) Noise() []float64 {
 	level := make([]float64, l.width*l.height)

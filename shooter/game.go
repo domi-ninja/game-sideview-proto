@@ -15,7 +15,10 @@ const (
 	fireDelayFrames = 2
 	playerSpeedX    = .5
 	gravity         = 1
-	jumpForce       = -10.0
+	jumpForce       = -20.0
+
+	bounceFactorX   = 0.5
+	playerFrictionX = 0.95
 
 	LevelWidth  = 100
 	LevelHeight = 100
@@ -26,6 +29,9 @@ type Game struct {
 	level         *Level
 	bulletsHolder *EntityHolder[Bullet]
 	mouse         vector2.Vector2
+	skipCounter   int
+	stopped       bool
+	debugSlowdown int
 }
 
 func HandlePlayerInput() {}
@@ -48,13 +54,11 @@ func NewGame() *Game {
 
 func (g *Game) Update() error {
 
-	g.bulletsHolder.Clean()
-
-	// Add restart functionality
-	if ebiten.IsKeyPressed(ebiten.KeyR) {
-		*g = *NewGame()
+	if g.DebugInputs() {
 		return nil
 	}
+
+	g.bulletsHolder.Clean()
 
 	// Update mouse position
 	mouseX, mouseY := ebiten.CursorPosition()
@@ -93,13 +97,50 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight
 }
 
-func (g *Game) GetBoxCollisions(b *Box) (coll bool, with interface{}) {
-	for _, box := range g.level.boxes {
-		box.debugColl = false
-		if box.Overlaps(b) {
-			box.debugColl = true
-			return true, box
+func (g *Game) GetBoxCollisions(box1 *Box) (coll bool, with []*Box) {
+	results := make([]*Box, 0)
+	collided := false
+	for _, box2 := range g.level.boxes {
+		box2.debugColl = false
+		if o := box2.Overlaps(box1); o {
+			box2.debugColl = true
+			results = append(results, box2)
+			collided = true
 		}
 	}
-	return false, nil
+	Assert(!collided || len(results) > 0)
+	return collided, results
+}
+
+func (g *Game) DebugInputs() bool {
+	// Add restart functionality
+	if ebiten.IsKeyPressed(ebiten.KeyR) {
+		*g = *NewGame()
+		return true
+	}
+
+	if ebiten.IsKeyPressed(ebiten.Key1) {
+		g.debugSlowdown = 100
+		g.stopped = false
+	}
+
+	if ebiten.IsKeyPressed(ebiten.Key2) {
+		g.debugSlowdown = 0
+		g.stopped = false
+	}
+
+	if g.debugSlowdown != 0 {
+		g.skipCounter = (g.skipCounter + 1) % g.debugSlowdown
+	} else {
+		g.skipCounter = 0
+	}
+	if g.skipCounter != 0 || g.stopped {
+		return true
+	}
+
+	return false
+}
+
+func (g *Game) BoxCollisionShortestDistance(box *Box) {
+
 }

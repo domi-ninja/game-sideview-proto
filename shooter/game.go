@@ -122,12 +122,12 @@ func (g *Game) DebugInputs() bool {
 		return true
 	}
 
-	if ebiten.IsKeyPressed(ebiten.Key1) {
+	if ebiten.IsKeyPressed(ebiten.KeyF1) {
 		g.debugSlowdown = 100
 		g.stopped = false
 	}
 
-	if ebiten.IsKeyPressed(ebiten.Key2) {
+	if ebiten.IsKeyPressed(ebiten.KeyF2) {
 		g.debugSlowdown = 0
 		g.stopped = false
 	}

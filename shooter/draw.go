@@ -20,3 +20,13 @@ func (g *Game) DrawBullets(screen *ebiten.Image) {
 		}
 	}
 }
+
+func (g *Game) DrawEnemies(screen *ebiten.Image) {
+	// Draw bullets
+	for _, e := range g.enemiesHolder.entities {
+		if e.data == nil {
+			continue
+		}
+		e.data.box.Draw(screen)
+	}
+}

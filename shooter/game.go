@@ -43,15 +43,17 @@ func NewGame() *Game {
 	//level := NewLevel(LevelWidth, LevelHeight)
 	level := LevelFromImage("levels/1.png")
 	level.GenerateBoxes()
-
 	player := NewPlayer()
 	Assert(player.box.pos.X != 0)
-	return &Game{
+	game := &Game{
 		player:        player,
 		level:         level,
 		bulletsHolder: NewEntityHolder[Bullet](),
 		enemiesHolder: NewEntityHolder[Player](),
 	}
+	game.SpawnEnemies()
+
+	return game
 }
 
 func (g *Game) Update() error {
@@ -68,8 +70,8 @@ func (g *Game) Update() error {
 	Assert(g.player.box.pos.X != 0)
 	g.player.UpdatePlayer(g)
 	g.UpdateBullets()
-
 	g.UpdateBoxes()
+	g.UpdateEnemies()
 
 	return nil
 }
@@ -92,8 +94,11 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		box.Draw(screen)
 	}
 
-	// Draw player
+	g.DrawEnemies(screen)
+
 	g.player.Draw(g, screen)
+
+	g.DrawBullets(screen)
 
 }
 

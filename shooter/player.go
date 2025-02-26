@@ -89,22 +89,9 @@ func (p *Player) UpdatePlayer(g *Game) {
 	coll, collidedBoxes := g.GetBoxCollisions(movedBox)
 	if coll {
 		log.Println(collidedBoxes)
-		//it := 0
-		//for coll {
-		//	f -= 0.1
-		//	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
-		//		p.vel.X * f,
-		//		p.vel.Y * f,
-		//	})
-		//	coll, _, _ = g.GetBoxCollisions(movedBox)
-		//
-		//	it++
-		//	Assert(it < 100)
-		//}
-		//log.Print(f)
 
 		delta := p.box.BoxCollisionShortestDistance(collidedBoxes)
-		p.box.pos = p.box.pos.Add(&delta)
+		p.box.pos = p.box.pos.Add((&delta).MulScalar(0.95))
 		p.vel = &vector2.Vector2{0, 0}
 
 	} else {

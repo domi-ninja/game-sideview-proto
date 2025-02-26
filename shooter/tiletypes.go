@@ -9,8 +9,9 @@ func (tt TT) HasFlag(flag int) bool {
 }
 
 const (
-	TTF_Air   = 1
-	TTF_Glass = 2
+	TTF_Air    = 1
+	TTF_Glass  = 2
+	TTF_Stairs = 4
 )
 
 func TTs() map[color.RGBA]TT {
@@ -24,9 +25,14 @@ func TTs() map[color.RGBA]TT {
 			flags: TTF_Glass | 0,
 		},
 
-		*rgba(0x804000): TT{
+		*rgba(0xaa5500): TT{
 			color: *rgba(0x804000),
 			flags: TTF_Glass | 0,
+		},
+
+		*rgba(0x555555): TT{
+			color: *rgba(0x804000),
+			flags: TTF_Stairs,
 		},
 
 		*rgba(0xffffff): TT{

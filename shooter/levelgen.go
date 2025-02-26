@@ -15,8 +15,6 @@ type Level struct {
 	boxes         []*Box
 }
 
-const BoxSize = 30
-
 func NewLevel(width, height int) *Level {
 	l := &Level{
 		width:  width,

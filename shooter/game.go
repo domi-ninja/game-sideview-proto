@@ -5,7 +5,6 @@ import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"image/color"
 )
 
 const (
@@ -76,16 +75,12 @@ var bgColor = randomColor(0x44)
 
 func (g *Game) Draw(screen *ebiten.Image) {
 
+	screen.Fill(bgColor)
 	ebitenutil.DebugPrint(screen, fmt.Sprintf("dwdw"))
 
-	screen.Fill(bgColor)
 	// Draw boxes
 	for _, box := range g.level.boxes {
-		if box.debugColl {
-			ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, color.RGBA{0xff, 0, 0, 0xff})
-		} else {
-			ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, box.color)
-		}
+		box.Draw(screen)
 	}
 
 	// Draw player

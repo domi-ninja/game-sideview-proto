@@ -124,8 +124,8 @@ func (l *Level) GenerateBoxes() {
 			if l.data[l.Pos(x, y)] != nil {
 				newBox := NewBox(
 					vector2.Vector2{
-						float64(x) + BoxSize/2,
-						float64(y) + BoxSize/2,
+						(float64(x) + 0.5) * BoxSize,
+						(float64(y) + 0.5) * BoxSize,
 					},
 					vector2.Vector2{
 						X: BoxSize,

@@ -3,6 +3,7 @@
 import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"image/color"
 )
 
@@ -15,29 +16,23 @@ type Box struct {
 
 func NewBox(pos, size vector2.Vector2, color color.RGBA) *Box {
 	return &Box{
-		pos: vector2.Vector2{
-			ScreenWidth / 4,
-			ScreenHeight - 100,
-		},
-		size: vector2.Vector2{
-			ScreenWidth / 4,
-			ScreenHeight - 100,
-		},
+		pos:   pos,
+		size:  size,
 		color: color,
 	}
 }
 
 func (b *Box) Start() vector2.Vector2 {
 	return vector2.Vector2{
-		X: b.pos.X - BoxSize/2,
-		Y: b.pos.Y - BoxSize/2,
+		X: b.pos.X - b.size.X/2,
+		Y: b.pos.Y - b.size.Y/2,
 	}
 }
 
 func (b *Box) End() vector2.Vector2 {
 	return vector2.Vector2{
-		X: b.pos.X + BoxSize/2,
-		Y: b.pos.Y + BoxSize/2,
+		X: b.pos.X + b.size.X/2,
+		Y: b.pos.Y + b.size.Y/2,
 	}
 }
 
@@ -53,6 +48,10 @@ func (b *Box) Overlaps(b2 *Box) bool {
 	return !(A[0] > B[2] || A[2] < B[0] || A[1] > B[3] || A[3] < B[1])
 }
 
-func (b *Box) Draw(g *Game, screen *ebiten.Image) {
-
+func (box *Box) Draw(screen *ebiten.Image) {
+	if box.debugColl {
+		ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, color.RGBA{0xff, 0, 0, 0xff})
+	} else {
+		ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, box.color)
+	}
 }

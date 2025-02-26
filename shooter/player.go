@@ -147,7 +147,7 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
 	angle := p.Angle(g.mouse)
 
-	p.box.Draw(g, screen)
+	p.box.Draw(screen)
 	//ebitenutil.DrawRect(screen, , color.RGBA{0xff, 0xaa, 0x00, 0xff})
 	//ebitenutil.DrawRect(screen, g.player.x-playerSizeX/2, g.player.y-playerSizeY/2, playerSizeX, playerSizeY, colorPlayer)
 	//ebitenutil.DrawLine(screen, g.player.x, g.player.y, g.player.x+g.player.vel.X*5, g.player.y+g.player.vel.Y*5, color.RGBA{0xff, 0xff, 0xff, 0xff})

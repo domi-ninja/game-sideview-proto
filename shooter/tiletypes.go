@@ -4,40 +4,58 @@ import (
 	"image/color"
 )
 
+type TT struct {
+	color  color.RGBA
+	flags  int
+	health int
+}
+
 func (tt TT) HasFlag(flag int) bool {
 	return (flag & tt.flags) != 0
 }
 
 const (
-	TTF_Air    = 1
-	TTF_Glass  = 2
-	TTF_Stairs = 4
+	TTF_Air                = 1
+	TTF_Glass              = 2
+	TTF_Stairs             = 4
+	TTF_DestroysIntoStairs = 8
+	TTF_SpawnEnemy         = 16
 )
+
+var stairs = TT{
+	color: *rgba(0x804000),
+	flags: TTF_Stairs,
+}
 
 func TTs() map[color.RGBA]TT {
 	return map[color.RGBA]TT{
-		color.RGBA{0, 0, 0, 0xff}: TT{
-			color: color.RGBA{0x99, 0x99, 0x99, 0xff},
-			flags: 0,
+		*rgba(0x000000): TT{
+			color:  color.RGBA{0x99, 0x99, 0x99, 0xff},
+			flags:  TTF_DestroysIntoStairs,
+			health: 100,
 		},
-		color.RGBA{0, 0, 0xff, 0xff}: TT{
-			color: color.RGBA{0x99, 0x99, 0xff, 0xff},
-			flags: TTF_Glass | 0,
+		*rgba(0x0000ff): TT{
+			color:  color.RGBA{0x99, 0x99, 0xff, 0xff},
+			flags:  TTF_Glass,
+			health: 1,
 		},
 
 		*rgba(0xaa5500): TT{
-			color: *rgba(0x804000),
-			flags: TTF_Glass | 0,
+			color:  *rgba(0x804000),
+			flags:  0,
+			health: 20,
 		},
 
-		*rgba(0x555555): TT{
-			color: *rgba(0x804000),
-			flags: TTF_Stairs,
-		},
+		*rgba(0x555555): stairs,
 
 		*rgba(0xffffff): TT{
-			color: *rgba(0xffffff),
+			color: *rgba(0xff00ff),
 			flags: TTF_Air,
+		},
+
+		*rgba(0xff0000): TT{
+			color: *rgba(0xff0000),
+			flags: TTF_SpawnEnemy | TTF_Air,
 		},
 	}
 }

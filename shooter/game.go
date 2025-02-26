@@ -68,6 +68,8 @@ func (g *Game) Update() error {
 	g.player.UpdatePlayer(g)
 	g.UpdateBullets()
 
+	g.UpdateBoxes()
+
 	return nil
 }
 
@@ -144,4 +146,25 @@ func (g *Game) DebugInputs() bool {
 
 func (g *Game) BoxCollisionShortestDistance(box *Box) {
 
+}
+
+func (g *Game) UpdateBoxes() {
+	newBoxes := make([]*Box, 0)
+	for _, box := range g.level.boxes {
+		if box == nil {
+			continue
+		}
+
+		if box.health <= 0 {
+			if box.tt.HasFlag(TTF_DestroysIntoStairs) {
+				newBoxes = append(newBoxes, box.WithTT(stairs))
+			}
+			continue
+
+		}
+
+		newBoxes = append(newBoxes, box)
+	}
+
+	g.level.boxes = newBoxes
 }

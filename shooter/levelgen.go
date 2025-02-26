@@ -81,11 +81,6 @@ func (l *Level) Pos(x, y int) int {
 	return y + x*l.height
 }
 
-type TT struct {
-	color color.RGBA
-	flags int
-}
-
 func (l *Level) Noise() []float64 {
 	level := make([]float64, l.width*l.height)
 	for i := range level {
@@ -103,6 +98,7 @@ func (l *Level) GenerateBoxes() {
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
 			if l.data[l.Pos(x, y)] != nil {
+				tt := l.data[l.Pos(x, y)]
 				newBox := NewBox(
 					vector2.Vector2{
 						(float64(x) + 0.5) * BoxSize,
@@ -112,7 +108,9 @@ func (l *Level) GenerateBoxes() {
 						X: BoxSize,
 						Y: BoxSize,
 					},
-					l.data[l.Pos(x, y)].color,
+					tt.color,
+					tt.health,
+					*tt,
 				)
 				boxes = append(boxes, newBox)
 			}

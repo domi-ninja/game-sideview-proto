@@ -1,18 +1,18 @@
 ﻿package shooter
 
 import (
+	"context"
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/qmuntal/stateless"
+	"log"
 	"math"
 )
 
 type Player struct {
 	shotCool float64
 	grounded bool
-
-	newX, newY float64
 
 	onInput      func()
 	stateMachine *stateless.StateMachine
@@ -21,23 +21,24 @@ type Player struct {
 }
 
 const (
-	idle = iota
-	moving
+	psIdle = iota
+	psMove
 )
 
 func NewPlayer() *Player {
-
 	p := &Player{
 		box: NewBox(
-			vector2.Vector2{
+			&vector2.Vector2{
 				ScreenWidth / 4,
 				ScreenHeight - 100,
 			},
-			vector2.Vector2{playerSizeX, playerSizeY},
-			colorPlayer,
+			&vector2.Vector2{playerSizeX, playerSizeY},
+			&colorPlayer,
 		),
-		vel: vector2.New(0, 0),
+		vel: &vector2.Vector2{0, 0},
 	}
+
+	Assert(p.box.pos.X != 0)
 
 	p.stateMachine = p.NewPlayerStateMachine()
 
@@ -45,8 +46,13 @@ func NewPlayer() *Player {
 }
 
 func (p *Player) NewPlayerStateMachine() *stateless.StateMachine {
-	sm := stateless.NewStateMachine(idle)
-	//sm.Configure(idle).Permit(p.onInput, moving)
+	sm := stateless.NewStateMachine(
+		PlayerState{
+			id:       psIdle,
+			grounded: true,
+			moving:   false,
+		})
+	//sm.Configure(psIdle).Permit(p.onInput, moving)
 
 	//sm.Configure(stateRinging).
 	//	OnEntryFrom(triggerCallDialed, func(_ context.Context, args ...any) error {
@@ -75,15 +81,20 @@ func (p *Player) NewPlayerStateMachine() *stateless.StateMachine {
 
 func (p *Player) UpdatePlayer(g *Game) {
 
+	log.Print("update1 ", p.box.pos)
+
+	Assert(p.box.pos.X != 0)
+	Assert(p.vel.X != math.NaN())
+
 	// Apply gravity and vertical movement
-	p.vel.Y += gravity
-	// Box collision detection
-	p.grounded = false
+	if !p.IsGrounded() {
+		p.vel.Y += gravity
+	}
 
-	var newX float64
-	var newY float64
+	var newX float64 = p.box.pos.X
+	var newY float64 = p.box.pos.Y
 
-	steps := int(math.Ceil(math.Max(p.vel.Y/float64(BoxSize), p.vel.X/float64(BoxSize))))
+	steps := int(math.Ceil(math.Max(p.vel.Y/float64(BoxSize), p.vel.X/float64(BoxSize)))) + 1
 
 	for step := 0; step < steps; step++ {
 		f := (float64(step) + 1) / float64(steps)
@@ -91,8 +102,8 @@ func (p *Player) UpdatePlayer(g *Game) {
 		newY = p.box.pos.Y + p.vel.Y*f
 		newX = p.box.pos.X + p.vel.X*f
 
-		p.newY = newY
-		p.newX = newX
+		//p.newY = newY
+		//p.newX = newX
 
 		coll := false
 
@@ -166,4 +177,18 @@ func (p *Player) Angle(toScreenPos vector2.Vector2) float64 {
 	dx := float64(toScreenPos.X) - p.box.pos.X
 	dy := float64(toScreenPos.Y) - p.box.pos.Y
 	return math.Atan2(dy, dx)
+}
+
+type PlayerState struct {
+	grounded bool
+	moving   bool
+	id       int
+}
+
+func (p *Player) IsGrounded() bool {
+	state, err := p.stateMachine.State(context.Background())
+	if err != nil {
+		log.Fatal(err)
+	}
+	return state.(PlayerState).grounded
 }

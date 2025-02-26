@@ -8,13 +8,13 @@ import (
 )
 
 type Box struct {
-	pos       vector2.Vector2
-	size      vector2.Vector2
-	color     color.Color
+	pos       *vector2.Vector2
+	size      *vector2.Vector2
+	color     *color.RGBA
 	debugColl bool
 }
 
-func NewBox(pos, size vector2.Vector2, color color.RGBA) *Box {
+func NewBox(pos, size *vector2.Vector2, color *color.RGBA) *Box {
 	return &Box{
 		pos:   pos,
 		size:  size,

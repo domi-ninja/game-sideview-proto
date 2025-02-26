@@ -38,7 +38,7 @@ func NewGame() *Game {
 	level.GenerateBoxes()
 
 	player := NewPlayer()
-
+	Assert(player.box.pos.X != 0)
 	return &Game{
 		player:        player,
 		level:         level,
@@ -59,6 +59,7 @@ func (g *Game) Update() error {
 	// Update mouse position
 	mouseX, mouseY := ebiten.CursorPosition()
 	g.mouse = vector2.Vector2{float64(mouseX), float64(mouseY)}
+	Assert(g.player.box.pos.X != 0)
 	g.player.UpdatePlayer(g)
 	g.UpdateBullets()
 

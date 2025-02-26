@@ -23,6 +23,18 @@ const (
 	LevelHeight = 100
 )
 
+type Box struct {
+	X, Y             float64
+	color            color.RGBA
+	topColl, botColl bool
+}
+
+type Game struct {
+	player        *Player
+	level         *Level
+	bulletsHolder *EntityHolder[Bullet]
+}
+
 func NewGame() *Game {
 
 	// Create level layout with boxes

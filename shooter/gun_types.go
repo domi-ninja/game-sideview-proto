@@ -10,7 +10,7 @@ type GunType struct {
 
 var GunTypes = []GunType{
 	{
-		bulletLife:     200,
+		bulletLife:     20,
 		bulletSpeed:    100,
 		damage:         1,
 		explosiveRange: 1,

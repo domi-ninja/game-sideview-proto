@@ -2,9 +2,6 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
-	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image/color"
 	"math"
 )
@@ -62,27 +59,6 @@ func (b *Box) Overlaps(b2 *Box) bool {
 	B := []float64{b2.Start().X, b2.Start().Y, b2.End().X, b2.End().Y}
 	// True if intersecting
 	return !(A[0] > B[2] || A[2] < B[0] || A[1] > B[3] || A[3] < B[1])
-}
-
-func (box *Box) Draw(screen *ebiten.Image) {
-
-	if box.debugColl {
-		ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, color.RGBA{0xff, 0, 0, 0xff})
-	} else {
-		if box.health > 0 {
-			hpPercent := float64(box.health) / float64(box.tt.health)
-			ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X*hpPercent, box.size.Y*hpPercent, box.color)
-		}
-	}
-
-	for _, d := range box.debugBoxesCollisions {
-		vector.StrokeRect(screen, float32(d.Start().X), float32(d.Start().Y), float32(d.size.X), float32(d.size.Y), 1, d.color, true)
-	}
-
-	for _, d := range box.debugLines {
-		vector.StrokeLine(screen, float32(d.start.X), float32(d.start.Y), float32(d.end.X), float32(d.end.Y),
-			1, d.col, true)
-	}
 }
 
 func (b *Box) Clone() *Box {

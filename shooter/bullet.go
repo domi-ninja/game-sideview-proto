@@ -2,41 +2,53 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
+	"log"
 	"math"
 )
 
 type Bullet struct {
 	destroyed    bool
 	life         int
-	x, y         float64
+	pos          *vector2.Vector2
 	prevX, prevY float64
 	angle        float64
 	speed        float64
 	gunType      *GunType
+	faction      int
 }
 
 const deathAnimationLength = 10
 
-func (g *Game) SpawnBullet(x, y, angle float64, gunType GunType) {
+func (g *Game) SpawnBullet(x, y, angle float64, faction int, gunType GunType) {
 	b := &Bullet{
 		destroyed: false,
-		x:         x,
-		y:         y,
+		pos:       &vector2.Vector2{x, y},
 		angle:     angle,
 		life:      gunType.bulletLife,
 		speed:     gunType.bulletSpeed,
 		gunType:   &gunType,
+		faction:   faction,
 	}
 	g.bulletsHolder.AddEntity(b)
 }
 
-func CheckCollision(vec vector2.Vector2, g *Game) (bool, interface{}) {
+func CheckCollision(pos vector2.Vector2, faction int, g *Game) (bool, interface{}) {
 	for _, box := range g.level.boxes {
-		if box.IsAround(vector2.Vector2{vec.X, vec.Y}) {
+		if box.IsAround(pos) {
 			if box.tt.HasFlag(TTF_Stairs) {
 				continue
 			}
 			return true, box
+		}
+	}
+
+	for _, enemy := range g.enemiesHolder.entities {
+		if enemy.data == nil {
+			continue
+		}
+
+		if enemy.data.faction != faction && enemy.data.box.IsAround(pos) {
+			return true, enemy
 		}
 	}
 
@@ -55,8 +67,8 @@ func (g *Game) UpdateBullets() {
 			g.bulletsHolder.entities[i].Void()
 		}
 
-		bullet.prevX = bullet.x
-		bullet.prevY = bullet.y
+		bullet.prevX = bullet.pos.X
+		bullet.prevY = bullet.pos.Y
 
 		dx := math.Cos(bullet.angle) * bullet.speed
 		dy := math.Sin(bullet.angle) * bullet.speed
@@ -65,16 +77,19 @@ func (g *Game) UpdateBullets() {
 		var step float64
 		for step = 0; step < steps; step++ {
 			f := step / steps
-			x := bullet.x + dx*f
-			y := bullet.y + dy*f
+			x := bullet.pos.X + dx*f
+			y := bullet.pos.Y + dy*f
 
-			collided, with := CheckCollision(vector2.Vector2{x, y}, g)
+			collided, with := CheckCollision(vector2.Vector2{x, y}, bullet.faction, g)
 			if collided {
 				switch v := with.(type) {
 				case *Box:
 					v.health -= bullet.gunType.damage
-					// here v has type T
+				case *EntityEntry[Player]:
+					v.data.box.health -= bullet.gunType.damage
 				default:
+
+					log.Fatalf("%T\n", with)
 					Assert(false)
 				}
 				bullet.destroyed = true
@@ -84,11 +99,11 @@ func (g *Game) UpdateBullets() {
 		}
 
 		if !bullet.destroyed {
-			bullet.x += dx
-			bullet.y += dy
+			bullet.pos.X += dx
+			bullet.pos.Y += dy
 		} else {
-			bullet.x += dx * (step - 1) / steps
-			bullet.y += dy * (step - 1) / steps
+			bullet.pos.X += dx * (step - 1) / steps
+			bullet.pos.Y += dy * (step - 1) / steps
 		}
 
 		bullet.life--

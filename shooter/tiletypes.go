@@ -61,6 +61,11 @@ func TTs() map[color.RGBA]TT {
 			color: *rgba(0xff0000),
 			flags: TTF_SpawnDefender | TTF_Air,
 		},
+
+		*rgba(0xff8800): TT{
+			color:  *rgba(0xff8800),
+			health: 10,
+		},
 	}
 }
 

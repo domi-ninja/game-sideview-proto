@@ -17,7 +17,7 @@ var GunTypes = []GunType{
 		cooldown:       0,
 	},
 	{
-		bulletLife:     1000,
+		bulletLife:     100,
 		bulletSpeed:    5,
 		damage:         100,
 		explosiveRange: 20,

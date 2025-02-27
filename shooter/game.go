@@ -5,6 +5,7 @@ import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"math"
 )
 
 const (
@@ -33,6 +34,8 @@ type Game struct {
 	stopped       bool
 	debugSlowdown int
 	enemiesHolder *EntityHolder[Player]
+
+	cameraPos *vector2.Vector2
 }
 
 func HandlePlayerInput() {}
@@ -50,8 +53,10 @@ func NewGame() *Game {
 		level:         level,
 		bulletsHolder: NewEntityHolder[Bullet](),
 		enemiesHolder: NewEntityHolder[Player](),
+
+		cameraPos: &vector2.Vector2{0, 0},
 	}
-	game.SpawnEnemies()
+	//game.SpawnEnemies()
 	game.enemiesHolder.AddEntity(player)
 	return game
 }
@@ -72,7 +77,6 @@ func (g *Game) Update() error {
 	g.UpdateBullets()
 	g.UpdateBoxes()
 	g.UpdateEnemies()
-
 	return nil
 }
 
@@ -87,11 +91,12 @@ var bgColor = randomColor(0x44)
 func (g *Game) Draw(screen *ebiten.Image) {
 
 	screen.Fill(bgColor)
-	ebitenutil.DebugPrint(screen, fmt.Sprintf(g.player.DebugStateStr()))
+	ebitenutil.DebugPrint(screen, fmt.Sprint("cam=", g.cameraPos, " fps=", math.Floor(ebiten.ActualFPS()),
+		" player:", g.player.box.pos, ",", g.player.DebugStateStr()))
 
 	// Draw boxes
 	for _, box := range g.level.boxes {
-		box.Draw(screen)
+		box.Draw(g, screen)
 	}
 
 	g.DrawEnemies(screen)
@@ -99,6 +104,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.player.Draw(g, screen)
 
 	g.DrawBullets(screen)
+
+	g.cameraPos = &vector2.Vector2{g.player.box.pos.X - ScreenWidth/2, g.player.box.pos.Y - ScreenHeight/2}
 
 }
 
@@ -123,6 +130,20 @@ func (g *Game) GetPlayerCollisions(box1 *Box) []*Box {
 }
 
 func (g *Game) DebugInputs() bool {
+
+	if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) {
+		g.cameraPos.X -= 10
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyArrowRight) {
+		g.cameraPos.X += 10
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyArrowUp) {
+		g.cameraPos.Y -= 10
+	}
+	if ebiten.IsKeyPressed(ebiten.KeyArrowDown) {
+		g.cameraPos.Y += 10
+	}
+
 	// Add restart functionality
 	if ebiten.IsKeyPressed(ebiten.KeyR) {
 		*g = *NewGame()
@@ -156,7 +177,11 @@ func (g *Game) BoxCollisionShortestDistance(box *Box) {
 }
 
 func (g *Game) UpdateBoxes() {
-	newBoxes := make([]*Box, 0)
+	l := 1000
+	if g.level.boxes != nil {
+		l = len(g.level.boxes)
+	}
+	newBoxes := make([]*Box, l)
 	for _, box := range g.level.boxes {
 		if box == nil {
 			continue

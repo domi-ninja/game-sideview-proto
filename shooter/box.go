@@ -2,6 +2,8 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image/color"
 	"math"
 )
@@ -21,6 +23,7 @@ type Box struct {
 	debugLines           []Line
 	health               int
 	tt                   TT
+	halfSize             *vector2.Vector2
 }
 
 func NewBox(pos, size vector2.Vector2, color color.RGBA, tt TT) *Box {
@@ -32,72 +35,74 @@ func NewBox(pos, size vector2.Vector2, color color.RGBA, tt TT) *Box {
 		debugLines:           make([]Line, 0),
 		health:               tt.health,
 		tt:                   tt,
+
+		halfSize: size.MulScalar(0.5),
 	}
 }
 
-func (b *Box) Start() vector2.Vector2 {
+func (box *Box) Start() vector2.Vector2 {
 	return vector2.Vector2{
-		X: b.pos.X - b.size.X/2,
-		Y: b.pos.Y - b.size.Y/2,
+		X: box.pos.X - box.halfSize.X,
+		Y: box.pos.Y - box.halfSize.Y,
 	}
 }
 
-func (b *Box) End() vector2.Vector2 {
+func (box *Box) End() vector2.Vector2 {
 	return vector2.Vector2{
-		X: b.pos.X + b.size.X/2,
-		Y: b.pos.Y + b.size.Y/2,
+		X: box.pos.X + box.halfSize.X,
+		Y: box.pos.Y + box.halfSize.Y,
 	}
 }
 
-func (b *Box) IsAround(v vector2.Vector2) bool {
-	return v.X >= b.Start().X && v.X <= b.End().X &&
-		v.Y >= b.Start().Y && v.Y <= b.End().Y
+func (box *Box) IsAround(v vector2.Vector2) bool {
+	return v.X >= box.Start().X && v.X <= box.End().X &&
+		v.Y >= box.Start().Y && v.Y <= box.End().Y
 }
 
-func (b *Box) Overlaps(b2 *Box) bool {
-	A := []float64{b.Start().X, b.Start().Y, b.End().X, b.End().Y}
+func (box *Box) Overlaps(b2 *Box) bool {
+	A := []float64{box.Start().X, box.Start().Y, box.End().X, box.End().Y}
 	B := []float64{b2.Start().X, b2.Start().Y, b2.End().X, b2.End().Y}
 	// True if intersecting
 	return !(A[0] > B[2] || A[2] < B[0] || A[1] > B[3] || A[3] < B[1])
 }
 
-func (b *Box) Clone() *Box {
-	copy := NewBox(*b.pos, *b.size, *b.color, b.tt)
-	copy.health = b.health
-	return copy
+func (box *Box) Clone() *Box {
+	clone := NewBox(*box.pos, *box.size, *box.color, box.tt)
+	clone.health = box.health
+	return clone
 }
 
-func (b *Box) Corners() []vector2.Vector2 {
+func (box *Box) Corners() []vector2.Vector2 {
 	return []vector2.Vector2{
-		vector2.Vector2{
-			X: b.Start().X,
-			Y: b.Start().Y,
+		{
+			X: box.Start().X,
+			Y: box.Start().Y,
 		},
-		vector2.Vector2{
-			X: b.End().X,
-			Y: b.Start().Y,
+		{
+			X: box.End().X,
+			Y: box.Start().Y,
 		},
-		vector2.Vector2{
-			X: b.End().X,
-			Y: b.End().Y,
+		{
+			X: box.End().X,
+			Y: box.End().Y,
 		},
-		vector2.Vector2{
-			X: b.Start().X,
-			Y: b.End().Y,
+		{
+			X: box.Start().X,
+			Y: box.End().Y,
 		},
 	}
 }
 
 const largeNum = 1000000
 
-func (b *Box) BoxCollisionShortestDistance(boxes []*Box) vector2.Vector2 {
+func (box *Box) BoxCollisionShortestDistance(boxes []*Box) vector2.Vector2 {
 	Assert(len(boxes) > 0)
 	minDist := &vector2.Vector2{
-		largeNum,
-		largeNum,
+		X: largeNum,
+		Y: largeNum,
 	}
 	for _, b2 := range boxes {
-		distance := b.Distance(b2)
+		distance := box.Distance(b2)
 		if math.Abs(distance.X) < math.Abs(minDist.X) {
 			minDist.X = distance.X
 		}
@@ -111,12 +116,12 @@ func (b *Box) BoxCollisionShortestDistance(boxes []*Box) vector2.Vector2 {
 	return *minDist
 }
 
-func (b *Box) Distance(b2 *Box) vector2.Vector2 {
+func (box *Box) Distance(b2 *Box) vector2.Vector2 {
 	shortest := vector2.Vector2{
-		largeNum,
-		largeNum,
+		X: largeNum,
+		Y: largeNum,
 	}
-	for _, c1 := range b.Corners() {
+	for _, c1 := range box.Corners() {
 		for _, c2 := range b2.Corners() {
 			d := c1.Sub(&c2)
 			if d.Magnitude() < shortest.Magnitude() {
@@ -130,12 +135,37 @@ func (b *Box) Distance(b2 *Box) vector2.Vector2 {
 	return shortest
 }
 
-func (b *Box) WithTT(tt TT) *Box {
-	box2 := b.Clone()
+func (box *Box) WithTT(tt TT) *Box {
+	box2 := box.Clone()
 	box2.tt = tt
 	box2.health = tt.health
 	box2.color = &tt.color
 	return box2
+}
+
+func (box *Box) Draw(g *Game, screen *ebiten.Image) {
+
+	//if box.debugColl {
+	//	g.FilledRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y,
+	//		&color.RGBA{R: 0xff, A: 0xff}, false)
+	//} else {
+	if box.health > 0 {
+
+		hpPercent := float64(box.health)/float64(box.tt.health)*0.5 + 0.5
+		g.FilledRect(screen, box.Start().X, box.Start().Y, box.size.X*hpPercent, box.size.Y*hpPercent, box.color,
+			false)
+	}
+	//}
+
+	for _, d := range box.debugBoxesCollisions {
+		vector.StrokeRect(screen, float32(d.Start().X), float32(d.Start().Y), float32(d.size.X), float32(d.size.Y),
+			1, d.color, true)
+	}
+
+	for _, d := range box.debugLines {
+		vector.StrokeLine(screen, float32(d.start.X), float32(d.start.Y), float32(d.end.X), float32(d.end.Y),
+			1, d.col, true)
+	}
 }
 
 //func (b *Box) OverlapDistance() vector2.Vector2 {

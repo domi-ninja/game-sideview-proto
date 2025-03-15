@@ -64,10 +64,12 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	g.HandleInputDirect(p)
 	p.box.pos = p.box.pos.Add(p.vel)
-	p.MoveAndSlide(g)
+
+	p.GetBoxCollisions(g)
+	//p.MoveAndSlide(g)
 }
 
-func (p *Player) MoveAndSlide(g *Game) {
+func (p *Player) MoveAndSlide(g *Game, againstBoxes []*Box) {
 	var movedBox = p.box.Clone()
 
 	movedBox.pos = movedBox.pos.Add(p.vel)
@@ -83,8 +85,11 @@ func (p *Player) GetBoxCollisions(g *Game) {
 	if !inLevel {
 		return
 	}
-	for x1 := -1; x1 < 1; x1++ {
-		for y1 := -1; y1 <= 1; y1++ {
+	playerBoxesWidth := int(math.Ceil(p.box.size.X / BoxSize * 0.5))
+	playerBoxesHeight := int(math.Ceil(p.box.size.Y / BoxSize * 0.5))
+
+	for x1 := -playerBoxesWidth - 1; x1 < playerBoxesWidth*2; x1++ {
+		for y1 := -playerBoxesHeight - 2; y1 < playerBoxesHeight*2+1; y1++ {
 			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
 			if tile != nil {
 				clone := tile.Box.Clone()

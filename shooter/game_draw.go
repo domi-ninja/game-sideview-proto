@@ -9,6 +9,23 @@ import (
 	"math"
 )
 
+func (g *Game) Draw(screen *ebiten.Image) {
+	//g.cameraPos = &vector2.Vector2{g.player.box.pos.X - ScreenWidth/2, g.player.box.pos.Y - ScreenHeight/2}
+
+	screen.Fill(bgColor)
+
+	g.DrawLevel(screen)
+
+	g.DrawEnemies(screen)
+
+	g.player.Draw(g, screen)
+
+	g.DrawBullets(screen)
+
+	g.DrawDebug(screen)
+
+}
+
 func (g *Game) DrawDebug(screen *ebiten.Image) {
 	col := &color.RGBA{255, 0, 129, 255}
 	for _, debug := range g.actorCollisionDebugBoxes {

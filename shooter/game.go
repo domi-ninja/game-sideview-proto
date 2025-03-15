@@ -108,10 +108,10 @@ func (g *Game) Update() error {
 	g.bulletsHolder.Clean()
 	time1_bulletHolder_clean := time.Since(start)
 	start = time.Now()
+
 	// Update mouse position
 	mouseX, mouseY := ebiten.CursorPosition()
 	g.mouse = vector2.Vector2{float64(mouseX), float64(mouseY)}
-	Assert(g.player.box.pos.X != 0)
 	g.player.UpdatePlayer(g)
 	time2_UpdatePlayer := time.Since(start)
 	start = time.Now()
@@ -137,23 +137,6 @@ var colorBullet = randomColor(0xff)
 var colorPlayer = randomColor(0xff)
 var colorLine = randomColor(0xff)
 var bgColor = randomColor(0x44)
-
-func (g *Game) Draw(screen *ebiten.Image) {
-	//g.cameraPos = &vector2.Vector2{g.player.box.pos.X - ScreenWidth/2, g.player.box.pos.Y - ScreenHeight/2}
-
-	screen.Fill(bgColor)
-
-	g.DrawLevel(screen)
-
-	g.DrawEnemies(screen)
-
-	g.player.Draw(g, screen)
-
-	g.DrawBullets(screen)
-
-	g.DrawDebug(screen)
-
-}
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight

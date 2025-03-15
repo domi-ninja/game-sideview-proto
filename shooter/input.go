@@ -1,6 +1,10 @@
 ﻿package shooter
 
-import "github.com/hajimehoshi/ebiten/v2"
+import (
+	"github.com/deeean/go-vector/vector2"
+	"github.com/hajimehoshi/ebiten/v2"
+	"math"
+)
 
 func (g *Game) HandleInputDirect(p *Player) {
 
@@ -13,6 +17,14 @@ func (g *Game) HandleInputDirect(p *Player) {
 	//		p.vel.Y = jumpForce
 	//	}
 	//}
+
+	Assert(g.player.box.pos.X != 0)
+
+	angle := p.Angle(g, &g.mouse)
+	p.aim = &vector2.Vector2{
+		p.box.pos.X + math.Cos(angle)*3000,
+		p.box.pos.Y + math.Sin(angle)*3000,
+	}
 
 	if ebiten.IsKeyPressed(ebiten.Key1) {
 		p.gun = GunTypes[0]

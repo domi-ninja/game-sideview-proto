@@ -51,8 +51,10 @@ func (g *Game) DrawStrokeRect(img *ebiten.Image, x, y, w, h, sw float64, col *co
 	vector.StrokeRect(img, float32(x-g.cameraPos.X), float32(y-g.cameraPos.Y), float32(w), float32(h), float32(sw), col, aa)
 }
 
-func DrawLine(g *Game, screen *ebiten.Image, x, y, x2, y2, sw float64, col *color.RGBA, aa bool) {
-	vector.StrokeLine(screen, float32(x-g.cameraPos.X), float32(y-g.cameraPos.Y), float32(x2-g.cameraPos.X), float32(y2-g.cameraPos.Y), float32(sw), col, aa)
+func (g *Game) DrawLine(screen *ebiten.Image,
+	x float64, y float64, x2 float64, y2 float64, sw float64, col *color.RGBA, aa bool) {
+	vector.StrokeLine(screen, float32(x-g.cameraPos.X), float32(y-g.cameraPos.Y),
+		float32(x2-g.cameraPos.X), float32(y2-g.cameraPos.Y), float32(sw), col, aa)
 }
 
 func DrawCircle(g *Game, screen *ebiten.Image, x, y, r float64, col *color.RGBA, aa bool) {

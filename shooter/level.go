@@ -12,7 +12,7 @@ import (
 type Level struct {
 	width, height int
 	data          [][]*TT
-	boxes         [][]*Box
+	tiles         [][]*Tile
 }
 
 func NewLevel(width, height int) *Level {
@@ -20,12 +20,12 @@ func NewLevel(width, height int) *Level {
 		width:  width,
 		height: height,
 		data:   make([][]*TT, width*height),
-		boxes:  make([][]*Box, width*height),
+		tiles:  make([][]*Tile, width*height),
 	}
 
 	for x := 0; x < width; x++ {
 		l.data[x] = make([]*TT, height)
-		l.boxes[x] = make([]*Box, height)
+		l.tiles[x] = make([]*Tile, height)
 
 	}
 
@@ -101,7 +101,7 @@ func (l *Level) PosFromCoords(x, y float64) (inLevel bool, gridX, gridY int) {
 //	if pos == -1 {
 //		return nil
 //	}
-//	return l.boxes[pos]
+//	return l.tiles[pos]
 //}
 
 func (l *Level) Noise() []float64 {
@@ -122,7 +122,7 @@ func (l *Level) generateBoxes() {
 				if tt.HasFlag(TTF_Air) {
 					continue
 				}
-				newBox := NewBox(
+				newBox := NewTile(
 					vector2.Vector2{
 						(float64(x) + 0.5) * BoxSize,
 						(float64(y) + 0.5) * BoxSize,
@@ -134,16 +134,16 @@ func (l *Level) generateBoxes() {
 					tt.color,
 					*tt,
 				)
-				l.boxes[x][y] = newBox
+				l.tiles[x][y] = newBox
 			}
 		}
 	}
 
 }
 
-func (l *Level) GetBoxSafe(gridX, gridY int) *Box {
+func (l *Level) GetBoxSafe(gridX, gridY int) *Tile {
 	if gridX < 0 || gridX >= l.width || gridY < 0 || gridY >= l.height {
 		return nil
 	}
-	return l.boxes[gridX][gridY]
+	return l.tiles[gridX][gridY]
 }

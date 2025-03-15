@@ -25,6 +25,8 @@ const (
 
 	LevelWidth  = 100
 	LevelHeight = 100
+
+	cameraSpeed = 10
 )
 
 type Game struct {
@@ -61,7 +63,7 @@ func HandlePlayerInput() {}
 
 func NewGame() *Game {
 
-	// Create level layout with boxes
+	// Create level layout with tiles
 	//level := NewLevel(LevelWidth, LevelHeight)
 	level := LevelFromImage("levels/1.png")
 	player := NewPlayer()
@@ -114,9 +116,6 @@ func (g *Game) Update() error {
 	return nil
 }
 
-type Tile struct {
-}
-
 var colorBullet = randomColor(0xff)
 var colorPlayer = randomColor(0xff)
 var colorLine = randomColor(0xff)
@@ -134,15 +133,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes.Milliseconds(),
 		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds()))
 
-	// Draw boxes
-	for x := 0; x < g.level.width; x++ {
-		for y := 0; y < g.level.height; y++ {
-			box := g.level.boxes[x][y]
-			if box != nil {
-				g.DrawFilledBox(screen, box, false)
-			}
-		}
-	}
+	g.DrawLevel(screen)
 
 	g.DrawEnemies(screen)
 
@@ -207,11 +198,11 @@ func (g *Game) BoxCollisionShortestDistance(box *Box) {
 
 func (g *Game) UpdateBoxes() {
 	//l := 1000
-	//if g.level.boxes != nil {
-	//	l = len(g.level.boxes)
+	//if g.level.tiles != nil {
+	//	l = len(g.level.tiles)
 	//}
 	//newBoxes := make([]*Box, l)
-	//for _, box := range g.level.boxes {
+	//for _, box := range g.level.tiles {
 	//	if box == nil {
 	//		continue
 	//	}
@@ -227,7 +218,7 @@ func (g *Game) UpdateBoxes() {
 	//	newBoxes = append(newBoxes, box)
 	//}
 	//
-	//g.level.boxes = newBoxes
+	//g.level.tiles = newBoxes
 }
 
 func (g *Game) DrawDebug(screen *ebiten.Image) {
@@ -237,4 +228,42 @@ func (g *Game) DrawDebug(screen *ebiten.Image) {
 	}
 
 	g.actorCollisionDebugBoxes = make([]*Box, 0)
+}
+
+func (g *Game) DrawLevel(screen *ebiten.Image) {
+
+	bounds := g.CamBounds()
+	bx1 := bounds.Start().X
+	by1 := bounds.Start().Y
+	bx2 := bounds.End().X
+	by2 := bounds.End().Y
+
+	// Draw tiles
+	for x := 0; x < g.level.width; x++ {
+		for y := 0; y < g.level.height; y++ {
+			box := g.level.tiles[x][y]
+			if box != nil {
+				if box.pos.X < bx1 ||
+					box.pos.Y < by1 ||
+					box.pos.X > bx2 ||
+					box.pos.Y > by2 {
+					continue
+				}
+				g.DrawTile(screen, box, false)
+			}
+		}
+	}
+}
+
+func (g *Game) CamBounds() *Box {
+	return NewBox(
+		*g.cameraPos.Add(&vector2.Vector2{
+			float64(ScreenWidth)*0.5 + 20,
+			float64(ScreenHeight)*0.5 + 20,
+		}),
+		vector2.Vector2{
+			float64(ScreenWidth) - 200,
+			float64(ScreenHeight) - 200,
+		},
+	)
 }

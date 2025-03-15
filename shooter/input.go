@@ -1,0 +1,74 @@
+﻿package shooter
+
+import "github.com/hajimehoshi/ebiten/v2"
+
+func (g *Game) HandleInputDirect(p *Player) {
+
+	//state := p.State()
+
+	//// Jump when space is pressed and player is grounded
+	//if ebiten.IsKeyPressed(ebiten.KeySpace) && state.grounded {
+	//	p.stateMachine.Fire(ptNoground)
+	//	if !ebiten.IsKeyPressed(ebiten.KeyS) {
+	//		p.vel.Y = jumpForce
+	//	}
+	//}
+
+	if ebiten.IsKeyPressed(ebiten.Key1) {
+		p.gun = GunTypes[0]
+	}
+	if ebiten.IsKeyPressed(ebiten.Key2) {
+		p.gun = GunTypes[1]
+	}
+	if ebiten.IsKeyPressed(ebiten.Key3) {
+		p.gun = GunTypes[2]
+	}
+	if ebiten.IsKeyPressed(ebiten.Key4) {
+		p.gun = GunTypes[3]
+	}
+
+	if ebiten.IsKeyPressed(ebiten.KeyShift) {
+		// Horizontal movement
+		if ebiten.IsKeyPressed(ebiten.KeyA) {
+			g.cameraPos.X -= cameraSpeed
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyD) {
+			g.cameraPos.X += cameraSpeed
+		}
+
+		if ebiten.IsKeyPressed(ebiten.KeyW) {
+			g.cameraPos.Y -= cameraSpeed
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyS) {
+			g.cameraPos.Y += cameraSpeed
+		}
+
+	} else {
+		// Horizontal movement
+		if ebiten.IsKeyPressed(ebiten.KeyA) {
+			p.vel.X -= playerSpeedX
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyD) {
+			p.vel.X += playerSpeedX
+		}
+
+		if ebiten.IsKeyPressed(ebiten.KeyW) {
+			p.vel.Y -= playerSpeedX
+		}
+		if ebiten.IsKeyPressed(ebiten.KeyS) {
+			p.vel.Y += playerSpeedX
+		}
+	}
+
+	p.vel.X *= playerFrictionX
+
+	//// Update shooting with delay
+	//if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {
+	//	angle := p.Angle(g, &g.mouse)
+	//	p.SpawnBullet(g, angle)
+	//	p.shotCool = p.gun.cooldown
+	//}
+	//if p.shotCool > 0 {
+	//	p.shotCool--
+	//}
+}

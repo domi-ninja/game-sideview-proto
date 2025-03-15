@@ -2,7 +2,6 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
-	"github.com/hajimehoshi/ebiten/v2"
 	"image/color"
 	"math"
 )
@@ -14,26 +13,15 @@ type Line struct {
 }
 
 type Box struct {
-	pos                  *vector2.Vector2
-	size                 *vector2.Vector2
-	color                *color.RGBA
-	debugColl            bool
-	debugBoxesCollisions []*Box
-	debugLines           []Line
-	health               int
-	tt                   TT
-	halfSize             *vector2.Vector2
+	pos      *vector2.Vector2
+	size     *vector2.Vector2
+	halfSize *vector2.Vector2
 }
 
-func NewBox(pos, size vector2.Vector2, color color.RGBA, tt TT) *Box {
+func NewBox(pos, size vector2.Vector2) *Box {
 	return &Box{
-		pos:                  &pos,
-		size:                 &size,
-		color:                &color,
-		debugBoxesCollisions: make([]*Box, 0),
-		debugLines:           make([]Line, 0),
-		health:               tt.health,
-		tt:                   tt,
+		pos:  &pos,
+		size: &size,
 
 		halfSize: size.MulScalar(0.5),
 	}
@@ -53,9 +41,9 @@ func (box *Box) End() vector2.Vector2 {
 	}
 }
 
-func (box *Box) IsAround(v vector2.Vector2) bool {
-	return v.X >= box.Start().X && v.X <= box.End().X &&
-		v.Y >= box.Start().Y && v.Y <= box.End().Y
+func (box *Box) IsAround(pos *vector2.Vector2) bool {
+	return pos.X >= box.Start().X && pos.X <= box.End().X &&
+		pos.Y >= box.Start().Y && pos.Y <= box.End().Y
 }
 
 func (box *Box) Overlaps(b2 *Box) bool {
@@ -66,8 +54,7 @@ func (box *Box) Overlaps(b2 *Box) bool {
 }
 
 func (box *Box) Clone() *Box {
-	clone := NewBox(*box.pos, *box.size, *box.color, box.tt)
-	clone.health = box.health
+	clone := NewBox(*box.pos, *box.size)
 	return clone
 }
 
@@ -132,29 +119,6 @@ func (box *Box) Distance(b2 *Box) vector2.Vector2 {
 	Assert(shortest.X != largeNum)
 	Assert(shortest.Y != largeNum)
 	return shortest
-}
-
-func (box *Box) WithTT(tt TT) *Box {
-	box2 := box.Clone()
-	box2.tt = tt
-	box2.health = tt.health
-	box2.color = &tt.color
-	return box2
-}
-
-func (box *Box) Draw(g *Game, screen *ebiten.Image) {
-
-	//if box.debugColl {
-	//	g.FilledRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y,
-	//		&color.RGBA{R: 0xff, A: 0xff}, false)
-	//} else {
-	if box.health > 0 {
-
-		hpPercent := float64(box.health)/float64(box.tt.health)*0.5 + 0.5
-		g.DrawFilledRect(screen, box.Start().X, box.Start().Y, box.size.X*hpPercent, box.size.Y*hpPercent, box.color,
-			false)
-	}
-
 }
 
 //func (b *Box) OverlapDistance() vector2.Vector2 {

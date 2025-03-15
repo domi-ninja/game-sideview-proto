@@ -19,37 +19,35 @@ type Player struct {
 	box          *Box
 	gun          GunType
 	faction      int
+	color        *color.RGBA
 }
 
-func NewEnemy(pos vector2.Vector2) *Player {
-	p := &Player{
-		box: NewBox(
-			pos,
-			vector2.Vector2{playerSizeX, playerSizeY},
-			colorPlayer,
-			TT{
-				health: 1,
-			},
-		),
-		vel: &vector2.Vector2{0, 0},
-		gun: GunTypes[0],
-	}
-	return p
-}
+//func NewEnemy(pos vector2.Vector2) *Player {
+//	p := &Player{
+//		box: NewBox(
+//			pos,
+//			vector2.Vector2{playerSizeX, playerSizeY},
+//			colorPlayer,
+//			TT{
+//				health: 1,
+//			},
+//		),
+//		vel: &vector2.Vector2{0, 0},
+//		gun: GunTypes[0],
+//	}
+//	return p
+//}
 
 func NewPlayer() *Player {
 	p := &Player{
 		box: NewBox(
 			vector2.Vector2{
 				ScreenWidth / 4,
-				100,
+				500,
 			},
 			vector2.Vector2{playerSizeX, playerSizeY},
-			colorPlayer,
-			TT{
-				health: 1,
-			},
 		),
+		color:   &colorPlayer,
 		vel:     &vector2.Vector2{0, 0},
 		gun:     GunTypes[0],
 		faction: 1,
@@ -64,6 +62,8 @@ func NewPlayer() *Player {
 
 func (p *Player) UpdatePlayer(g *Game) {
 
+	g.HandleInputDirect(p)
+	p.box.pos = p.box.pos.Add(p.vel)
 	p.MoveAndSlide(g)
 }
 
@@ -85,12 +85,9 @@ func (p *Player) GetBoxCollisions(g *Game) {
 	}
 	for x1 := -1; x1 < 1; x1++ {
 		for y1 := -1; y1 <= 1; y1++ {
-			box := g.level.GetBoxSafe(gridX+x1, gridY+y1)
-			if box != nil {
-				clone := box.Clone()
-				clone.color = &color.RGBA{
-					150, 150, 150, 255,
-				}
+			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
+			if tile != nil {
+				clone := tile.Box.Clone()
 				g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, clone)
 			}
 		}
@@ -175,55 +172,10 @@ func (p *Player) GetBoxCollisions(g *Game) {
 //	p.HandleInputDirect(g)
 //}
 
-func (p *Player) HandleInputDirect(g *Game) {
-
-	state := p.State()
-
-	// Jump when space is pressed and player is grounded
-	if ebiten.IsKeyPressed(ebiten.KeySpace) && state.grounded {
-		p.stateMachine.Fire(ptNoground)
-		if !ebiten.IsKeyPressed(ebiten.KeyS) {
-			p.vel.Y = jumpForce
-		}
-	}
-
-	if ebiten.IsKeyPressed(ebiten.Key1) {
-		p.gun = GunTypes[0]
-	}
-	if ebiten.IsKeyPressed(ebiten.Key2) {
-		p.gun = GunTypes[1]
-	}
-	if ebiten.IsKeyPressed(ebiten.Key3) {
-		p.gun = GunTypes[2]
-	}
-	if ebiten.IsKeyPressed(ebiten.Key4) {
-		p.gun = GunTypes[3]
-	}
-	// Horizontal movement
-	if ebiten.IsKeyPressed(ebiten.KeyA) {
-		p.vel.X -= playerSpeedX
-	}
-	if ebiten.IsKeyPressed(ebiten.KeyD) {
-		p.vel.X += playerSpeedX
-	}
-	p.vel.X *= playerFrictionX
-
-	// Update shooting with delay
-	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {
-		angle := p.Angle(g, &g.mouse)
-		p.SpawnBullet(g, angle)
-		p.shotCool = p.gun.cooldown
-	}
-	if p.shotCool > 0 {
-		p.shotCool--
-	}
-}
-
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
 	angle := p.Angle(g, &g.mouse)
-
-	p.box.Draw(g, screen)
+	g.DrawFilledRect(screen, p.box.Start().X, p.box.Start().Y, p.box.size.X, p.box.size.Y, p.color, false)
 
 	Assert(!math.IsNaN(p.box.pos.X))
 	if p.box.pos.X > ScreenWidth || p.box.pos.Y > ScreenHeight || p.box.pos.X < 0 || p.box.pos.Y < 0 {

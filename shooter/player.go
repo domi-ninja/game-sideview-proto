@@ -175,7 +175,7 @@ func (p *Player) GetBoxCollisions(g *Game) {
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
 	angle := p.Angle(g, &g.mouse)
-	g.DrawFilledRect(screen, p.box.Start().X, p.box.Start().Y, p.box.size.X, p.box.size.Y, p.color, false)
+	g.DrawFilledBox(screen, p.box, *p.color, false)
 
 	Assert(!math.IsNaN(p.box.pos.X))
 	if p.box.pos.X > ScreenWidth || p.box.pos.Y > ScreenHeight || p.box.pos.X < 0 || p.box.pos.Y < 0 {

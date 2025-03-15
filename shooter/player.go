@@ -43,7 +43,7 @@ func NewPlayer() *Player {
 		box: NewBox(
 			vector2.Vector2{
 				ScreenWidth / 4,
-				500,
+				460,
 			},
 			vector2.Vector2{playerSizeX, playerSizeY},
 		),

@@ -28,14 +28,14 @@ func (g *Game) DrawTile(img *ebiten.Image, tile *Tile, aa bool) {
 }
 
 func (g *Game) DrawText(screen *ebiten.Image, s string, x, y float64, col *color.RGBA, font *text.GoTextFace) {
+	colorScale := ebiten.ColorScale{}
+	colorScale.SetR(float32(col.R) / 255)
+	colorScale.SetG(float32(col.G) / 255)
+	colorScale.SetB(float32(col.B) / 255)
+
 	op := &text.DrawOptions{
 		DrawImageOptions: ebiten.DrawImageOptions{
-			//ColorScale: ebiten.ColorScale{
-			//	float32(col.R) / 255.,
-			//	float32(col.G) / 255.,
-			//	float32(col.B) / 255.,
-			//	1.,
-			//},
+			ColorScale: colorScale,
 		},
 		LayoutOptions: text.LayoutOptions{},
 	}

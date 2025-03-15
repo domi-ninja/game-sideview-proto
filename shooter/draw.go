@@ -58,29 +58,3 @@ func DrawLine(g *Game, screen *ebiten.Image, x, y, x2, y2, sw float64, col *colo
 func DrawCircle(g *Game, screen *ebiten.Image, x, y, r float64, col *color.RGBA, aa bool) {
 	vector.DrawFilledCircle(screen, float32(x-g.cameraPos.X), float32(y-g.cameraPos.Y), float32(r), col, aa)
 }
-
-func (g *Game) DrawBullets(screen *ebiten.Image) {
-	// Draw bullets
-	for _, e := range g.bulletsHolder.entities {
-		if e.data == nil {
-			continue
-		}
-		bullet := e.data
-		DrawLine(g, screen, bullet.prevX, bullet.prevY, bullet.pos.X, bullet.pos.Y, 1., &colorBullet, false)
-		if !bullet.destroyed {
-			DrawCircle(g, screen, bullet.pos.X, bullet.pos.Y, 3, &colorBullet, false)
-		} else {
-			DrawCircle(g, screen, bullet.pos.X, bullet.pos.Y, bullet.gunType.explosiveRange, &colorBullet, false)
-		}
-	}
-}
-
-func (g *Game) DrawEnemies(screen *ebiten.Image) {
-	//// Draw bullets
-	//for _, e := range g.enemiesHolder.entities {
-	//	if e.data == nil {
-	//		continue
-	//	}
-	//	e.data.box.Draw(g, screen)
-	//}
-}

@@ -5,7 +5,9 @@ import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"image/color"
 	"math"
+	"time"
 )
 
 const (
@@ -35,7 +37,24 @@ type Game struct {
 	debugSlowdown int
 	enemiesHolder *EntityHolder[Player]
 
+	boxes     [][]*OptGridCell
 	cameraPos *vector2.Vector2
+
+	debugTimes               DebugTimes
+	actorCollisionDebugBoxes []*Box
+}
+
+type DebugTimes struct {
+	time1_bulletHolder_clean time.Duration
+	time2_UpdatePlayer       time.Duration
+	time3_UpdateBullets      time.Duration
+	time4_UpdateBoxes        time.Duration
+	time5_UpdateEnemies      time.Duration
+}
+
+type OptGridCell struct {
+	level *Level
+	hit   bool
 }
 
 func HandlePlayerInput() {}
@@ -45,7 +64,6 @@ func NewGame() *Game {
 	// Create level layout with boxes
 	//level := NewLevel(LevelWidth, LevelHeight)
 	level := LevelFromImage("levels/1.png")
-	level.GenerateBoxes()
 	player := NewPlayer()
 	Assert(player.box.pos.X != 0)
 	game := &Game{
@@ -67,16 +85,32 @@ func (g *Game) Update() error {
 		return nil
 	}
 
+	start := time.Now()
 	g.bulletsHolder.Clean()
-
+	time1_bulletHolder_clean := time.Since(start)
+	start = time.Now()
 	// Update mouse position
 	mouseX, mouseY := ebiten.CursorPosition()
 	g.mouse = vector2.Vector2{float64(mouseX), float64(mouseY)}
 	Assert(g.player.box.pos.X != 0)
 	g.player.UpdatePlayer(g)
+	time2_UpdatePlayer := time.Since(start)
+	start = time.Now()
 	g.UpdateBullets()
-	g.UpdateBoxes()
-	g.UpdateEnemies()
+	time3_UpdateBullets := time.Since(start)
+	start = time.Now()
+	//g.UpdateBoxes()
+	time4_UpdateBoxes := time.Since(start)
+	start = time.Now()
+	//g.UpdateEnemies()
+	time5_UpdateEnemies := time.Since(start)
+	start = time.Now()
+
+	g.debugTimes.time1_bulletHolder_clean = time1_bulletHolder_clean
+	g.debugTimes.time2_UpdatePlayer = time2_UpdatePlayer
+	g.debugTimes.time3_UpdateBullets = time3_UpdateBullets
+	g.debugTimes.time4_UpdateBoxes = time4_UpdateBoxes
+	g.debugTimes.time5_UpdateEnemies = time5_UpdateEnemies
 	return nil
 }
 
@@ -89,14 +123,25 @@ var colorLine = randomColor(0xff)
 var bgColor = randomColor(0x44)
 
 func (g *Game) Draw(screen *ebiten.Image) {
+	//g.cameraPos = &vector2.Vector2{g.player.box.pos.X - ScreenWidth/2, g.player.box.pos.Y - ScreenHeight/2}
 
 	screen.Fill(bgColor)
 	ebitenutil.DebugPrint(screen, fmt.Sprint("cam=", g.cameraPos, " fps=", math.Floor(ebiten.ActualFPS()),
-		" player:", g.player.box.pos, ",", g.player.DebugStateStr()))
+		" player:", g.player.box.pos, ",", g.player.DebugStateStr(),
+		"\ntime1_bulletHolder_clean:", g.debugTimes.time1_bulletHolder_clean.Milliseconds(),
+		"\ntime2_UpdatePlayer:", g.debugTimes.time2_UpdatePlayer.Milliseconds(),
+		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets.Milliseconds(),
+		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes.Milliseconds(),
+		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds()))
 
 	// Draw boxes
-	for _, box := range g.level.boxes {
-		box.Draw(g, screen)
+	for x := 0; x < g.level.width; x++ {
+		for y := 0; y < g.level.height; y++ {
+			box := g.level.boxes[x][y]
+			if box != nil {
+				g.DrawFilledBox(screen, box, false)
+			}
+		}
 	}
 
 	g.DrawEnemies(screen)
@@ -105,28 +150,12 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	g.DrawBullets(screen)
 
-	g.cameraPos = &vector2.Vector2{g.player.box.pos.X - ScreenWidth/2, g.player.box.pos.Y - ScreenHeight/2}
+	//g.DrawDebug(screen)
 
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight
-}
-
-func (g *Game) GetPlayerCollisions(box1 *Box) []*Box {
-	results := make([]*Box, 0)
-	collided := false
-	for _, box2 := range g.level.boxes {
-		box2.debugColl = false
-		if o := box2.Overlaps(box1); o {
-			box2.debugColl = true
-			results = append(results, box2)
-			collided = true
-		}
-	}
-
-	Assert(!collided || len(results) > 0)
-	return results
 }
 
 func (g *Game) DebugInputs() bool {
@@ -177,26 +206,35 @@ func (g *Game) BoxCollisionShortestDistance(box *Box) {
 }
 
 func (g *Game) UpdateBoxes() {
-	l := 1000
-	if g.level.boxes != nil {
-		l = len(g.level.boxes)
+	//l := 1000
+	//if g.level.boxes != nil {
+	//	l = len(g.level.boxes)
+	//}
+	//newBoxes := make([]*Box, l)
+	//for _, box := range g.level.boxes {
+	//	if box == nil {
+	//		continue
+	//	}
+	//
+	//	if box.health <= 0 {
+	//		if box.tt.HasFlag(TTF_DestroysIntoStairs) {
+	//			newBoxes = append(newBoxes, box.WithTT(stairs))
+	//		}
+	//		continue
+	//
+	//	}
+	//
+	//	newBoxes = append(newBoxes, box)
+	//}
+	//
+	//g.level.boxes = newBoxes
+}
+
+func (g *Game) DrawDebug(screen *ebiten.Image) {
+	col := &color.RGBA{255, 0, 129, 255}
+	for _, debug := range g.actorCollisionDebugBoxes {
+		g.DrawStrokeBox(screen, debug, 1, col, false)
 	}
-	newBoxes := make([]*Box, l)
-	for _, box := range g.level.boxes {
-		if box == nil {
-			continue
-		}
 
-		if box.health <= 0 {
-			if box.tt.HasFlag(TTF_DestroysIntoStairs) {
-				newBoxes = append(newBoxes, box.WithTT(stairs))
-			}
-			continue
-
-		}
-
-		newBoxes = append(newBoxes, box)
-	}
-
-	g.level.boxes = newBoxes
+	g.actorCollisionDebugBoxes = make([]*Box, 0)
 }

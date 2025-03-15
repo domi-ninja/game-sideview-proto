@@ -3,7 +3,6 @@
 import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image/color"
 	"math"
 )
@@ -152,20 +151,10 @@ func (box *Box) Draw(g *Game, screen *ebiten.Image) {
 	if box.health > 0 {
 
 		hpPercent := float64(box.health)/float64(box.tt.health)*0.5 + 0.5
-		g.FilledRect(screen, box.Start().X, box.Start().Y, box.size.X*hpPercent, box.size.Y*hpPercent, box.color,
+		g.DrawFilledRect(screen, box.Start().X, box.Start().Y, box.size.X*hpPercent, box.size.Y*hpPercent, box.color,
 			false)
 	}
-	//}
 
-	for _, d := range box.debugBoxesCollisions {
-		vector.StrokeRect(screen, float32(d.Start().X), float32(d.Start().Y), float32(d.size.X), float32(d.size.Y),
-			1, d.color, true)
-	}
-
-	for _, d := range box.debugLines {
-		vector.StrokeLine(screen, float32(d.start.X), float32(d.start.Y), float32(d.end.X), float32(d.end.Y),
-			1, d.col, true)
-	}
 }
 
 //func (b *Box) OverlapDistance() vector2.Vector2 {

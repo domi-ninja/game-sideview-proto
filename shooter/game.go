@@ -12,17 +12,18 @@ import (
 )
 
 const (
-	ScreenWidth         = 1600
-	ScreenHeight        = 800
-	playerSizeX         = 30
-	playerSizeY         = 40
-	playerSpeedX        = .5
-	gravity             = 1
-	playerJumpVelocityY = -10.0
+	ScreenWidth          = 1600
+	ScreenHeight         = 800
+	playerSizeX          = 30
+	playerSizeY          = 40
+	playerSpeedX         = 10
+	gravity              = 1
+	playerJumpVelocityY  = -10.0
+	playerSpeedXSlowdown = 0.8
 
 	bounceFactorX   = 0.5
 	playerFrictionX = 0.95
-	BoxSize         = 20
+	BoxSize         = 10
 
 	LevelWidth  = 100
 	LevelHeight = 100
@@ -82,7 +83,10 @@ func NewGame() *Game {
 	// Create level layout with tiles
 	//level := NewLevel(LevelWidth, LevelHeight)
 	level := LevelFromImage("levels/1.png")
-	player := NewPlayer()
+	player := NewPlayer(vector2.Vector2{
+		ScreenWidth / 4,
+		600,
+	})
 	Assert(player.box.pos.X != 0)
 	game := &Game{
 		player:        player,

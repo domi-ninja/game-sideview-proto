@@ -42,13 +42,10 @@ type Player struct {
 //	return p
 //}
 
-func NewPlayer() *Player {
+func NewPlayer(spawnPos vector2.Vector2) *Player {
 	p := &Player{
 		box: NewBox(
-			vector2.Vector2{
-				ScreenWidth / 4,
-				1200,
-			},
+			spawnPos,
 			vector2.Vector2{playerSizeX, playerSizeY},
 		),
 		color: &colorPlayer,
@@ -178,6 +175,7 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	p.runCollision(g, againstBoxes)
 	p.box.pos = p.box.pos.Add(p.debugVel)
+	g.cameraPos = p.box.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
 }
 
 //func (p *Player) MoveAndSlideTest(g *Game, againstBoxes []*Box) (*Box, *Box) {

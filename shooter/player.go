@@ -6,6 +6,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/qmuntal/stateless"
 	"image/color"
+	"log"
 	"math"
 )
 
@@ -21,6 +22,8 @@ type Player struct {
 	faction      int
 	color        *color.RGBA
 	aim          *vector2.Vector2
+	debugVelX    float64
+	debugVelY    float64
 }
 
 //func NewEnemy(pos vector2.Vector2) *Player {
@@ -68,44 +71,68 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	p.box.pos = p.box.pos.Add(p.vel)
 
-	p.GetBoxCollisions(g)
-	//p.MoveAndSlide(g)
+	againstBoxes := p.GetBoxCollisions(g, &vector2.Vector2{0, 200})
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, againstBoxes...)
 
 	debugHit := g.level.CollisionVectorToTile(p.box.pos, p.aim)
 	if debugHit != nil {
 		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, debugHit.Box)
 	}
 
+	p.vel = p.vel.MulScalar(0.9)
+	test, test2 := p.MoveAndSlideTest(g, againstBoxes)
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, test, test2)
 }
 
-func (p *Player) MoveAndSlide(g *Game, againstBoxes []*Box) {
+func (p *Player) MoveAndSlideTest(g *Game, againstBoxes []*Box) (*Box, *Box) {
 	var movedBox = p.box.Clone()
+	var collidedBox = p.box.Clone()
 
-	movedBox.pos = movedBox.pos.Add(p.vel)
+	movedBox.pos = movedBox.pos.Add(p.vel).Add(&vector2.Vector2{p.debugVelX, p.debugVelY})
 
 	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, movedBox)
-	//for d := 0.; d < p.vel.Magnitude(); d++ {
-	//	collX, collY := p.GetBoxCollisions(g)
-	//}
-}
 
-func (p *Player) GetBoxCollisions(g *Game) {
-	inLevel, gridX, gridY := g.level.PosFromCoords(p.box.pos.X, p.box.pos.Y)
-	if !inLevel {
-		return
-	}
-	playerBoxesWidth := int(math.Ceil(p.box.size.X / BoxSize * 0.5))
-	playerBoxesHeight := int(math.Ceil(p.box.size.Y / BoxSize * 0.5))
+	signX, signY := 1, 1
+	minY := float64(g.level.height * BoxSize)
+	if signX > 0 && signY > 0 {
+		for _, b := range againstBoxes {
+			if b.Start().X > movedBox.End().X || b.End().X < movedBox.Start().X {
+				continue
+			}
 
-	for x1 := -playerBoxesWidth - 1; x1 < playerBoxesWidth*2; x1++ {
-		for y1 := -playerBoxesHeight - 2; y1 < playerBoxesHeight*2+1; y1++ {
-			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
-			if tile != nil {
-				clone := tile.Box.Clone()
-				g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, clone)
+			if b.Start().Y < minY {
+				minY = b.Start().Y
+				g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, b)
 			}
 		}
 	}
+
+	log.Print(movedBox.pos.Y, ",", collidedBox.pos.Y, ",", minY)
+	collidedBox.pos = collidedBox.pos.Add(&vector2.Vector2{0, minY - p.box.End().Y})
+	return movedBox, collidedBox
+}
+
+func (p *Player) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box {
+	result := []*Box{}
+	inLevel, gridX, gridY := g.level.PosFromCoords(p.box.pos.X, p.box.pos.Y)
+	if !inLevel {
+		return result
+	}
+	playerBoxesWidth := int(math.Ceil(p.box.size.X / BoxSize * 0.5))
+	playerBoxesHeight := int(math.Ceil(p.box.size.Y / BoxSize * 0.5))
+	paddingYS := int(math.Min(0, math.Ceil(paddingSpeed.Y/float64(BoxSize))))
+	paddingYE := int(math.Max(0, math.Ceil(paddingSpeed.Y/float64(BoxSize))))
+
+	for x1 := -playerBoxesWidth - 1; x1 < playerBoxesWidth*2; x1++ {
+		for y1 := -playerBoxesHeight - 2 - paddingYS; y1 < playerBoxesHeight*2+1+paddingYE; y1++ {
+			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
+			if tile != nil {
+				clone := tile.Box.Clone()
+				result = append(result, clone)
+			}
+		}
+	}
+	return result
 }
 
 //func (p *Player) UpdatePlayer(g *Game) {
@@ -201,12 +228,12 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
 }
 
-func (p *Player) Angle(g *Game, toScreenPos *vector2.Vector2) float64 {
+func (p *Player) ScreencordsVector(g *Game, toScreenPos *vector2.Vector2) (dx, dy float64) {
 
 	// Calculate player angle based on toScreenPos position
-	dx := float64(toScreenPos.X+g.cameraPos.X) - p.box.pos.X
-	dy := float64(toScreenPos.Y+g.cameraPos.Y) - p.box.pos.Y
-	return math.Atan2(dy, dx)
+	dx = float64(toScreenPos.X) - p.box.pos.X
+	dy = float64(toScreenPos.Y) - p.box.pos.Y
+	return dx, dy
 }
 
 func (p *Player) State() PlayerState {

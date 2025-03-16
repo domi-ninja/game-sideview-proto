@@ -3,7 +3,6 @@
 import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
-	"math"
 )
 
 func (g *Game) HandleInputDirect(p *Player) {
@@ -20,10 +19,18 @@ func (g *Game) HandleInputDirect(p *Player) {
 
 	Assert(g.player.box.pos.X != 0)
 
-	angle := p.Angle(g, &g.mouse)
+	dx, dy := p.ScreencordsVector(g, &g.mouse)
+	//angle := math.Atan2(dy, dx)
 	p.aim = &vector2.Vector2{
-		p.box.pos.X + math.Cos(angle)*3000,
-		p.box.pos.Y + math.Sin(angle)*3000,
+		dx,
+		dy,
+		//p.box.pos.X + math.Cos(angle)*3000,
+		//p.box.pos.Y + math.Sin(angle)*3000,
+	}
+
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
+		p.debugVelX = dx
+		p.debugVelY = dy
 	}
 
 	if ebiten.IsKeyPressed(ebiten.Key1) {

@@ -249,6 +249,11 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 	g.DrawLine(screen, p.box.pos.X, p.box.pos.Y,
 		p.box.pos.X+p.aim.X, p.box.pos.Y+p.aim.Y, 2., &colorLine, true)
 
+	// debug coll draw
+	for _, c := range p.box.Corners() {
+		g.DrawLine(screen, c.X, c.Y, c.X+p.debugVelX, c.Y+p.debugVelY, 2., rgba(0xff00ff), false)
+	}
+
 }
 
 func (p *Player) ScreencordsVector(g *Game, toScreenPos *vector2.Vector2) (dx, dy float64) {

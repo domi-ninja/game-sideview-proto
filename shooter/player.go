@@ -7,6 +7,7 @@ import (
 	"github.com/qmuntal/stateless"
 	"image/color"
 	"math"
+	"slices"
 )
 
 type Player struct {
@@ -66,7 +67,7 @@ func NewPlayer() *Player {
 	return p
 }
 
-func (p *Player) ResolvePlayerRectVsRect(fTimeStep float64, r_static *Box) (collides bool) {
+func (p *Player) ResolvePlayerRectVsRect(g *Game, fTimeStep float64, r_static *Box) (collides bool) {
 
 	var r_dynamic *Box = p.box
 
@@ -99,7 +100,8 @@ func (p *Player) ResolvePlayerRectVsRect(fTimeStep float64, r_static *Box) (coll
 			math.Abs(p.debugVel.X),
 			math.Abs(p.debugVel.Y),
 		}
-		p.debugVel2 = p.debugVel.Add(contact_normal.Mul(&velAbs).MulScalar(1. - contact_time))
+		p.debugVel = p.debugVel.Add(contact_normal.Mul(&velAbs).MulScalar(1. - contact_time))
+
 		return true
 	}
 
@@ -161,6 +163,9 @@ func (p *Player) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box
 
 func (p *Player) UpdatePlayer(g *Game) {
 
+	if !p.grounded {
+		p.debugVel = p.debugVel.Add(&vector2.Vector2{0, gravity})
+	}
 	g.HandleInputDirect(p)
 
 	//debugHit := g.level.CollisionVectorToTile(p.box.pos, p.aim)
@@ -172,7 +177,7 @@ func (p *Player) UpdatePlayer(g *Game) {
 	//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, againstBoxes...)
 
 	p.runCollision(g, againstBoxes)
-
+	p.box.pos = p.box.pos.Add(p.debugVel)
 }
 
 //func (p *Player) MoveAndSlideTest(g *Game, againstBoxes []*Box) (*Box, *Box) {
@@ -353,21 +358,27 @@ func (p *Player) SpawnBullet(g *Game, angle float64) {
 	g.SpawnBullet(p.box.pos.X, p.box.pos.Y, angle, p.faction, p.gun)
 }
 
-func (p *Player) runCollision(g *Game, againstBoxes []*Box) {
+type Coll struct {
+	contact_time float64
+	staticBox    *Box
+}
+
+func (p *Player) runCollision(g *Game, staticBoxes []*Box) {
 
 	// Sort collisions in order of distance
 	//t := 0
 	//min_t := math.Inf(1)
 
-	z := map[int]float64{}
+	colls := make([]Coll, len(staticBoxes))
 
-	// Work out collision point, add it to vector along with rect ID
-	for i, rect := range againstBoxes {
+	p.grounded = false
+
+	// Work out collision point, add it to vector along with staticBox ID
+	for i, staticBox := range staticBoxes {
 		//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
-		//	rect, rgba(0xffaa00)))
-		hit, contact_point, _, contact_time := p.PlayerVsStaticRect(1.0, rect)
+		//	staticBox, rgba(0xffaa00)))
+		hit, contact_point, collision_norm, contact_time := p.PlayerVsStaticRect(1.0, staticBox)
 		if hit {
-			z[i] = contact_time
 			collAt := p.box.Clone()
 			collAt.pos = contact_point
 			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes,
@@ -376,20 +387,44 @@ func (p *Player) runCollision(g *Game, againstBoxes []*Box) {
 					rgba(0xff00aa),
 				),
 			)
+
+			colls[i].contact_time = contact_time
+			colls[i].staticBox = staticBox
+
+			if collision_norm.Y == 1 {
+				p.grounded = true
+			}
 		}
+
 	}
 
-	//// Do the sort
-	//std::sort(z.begin(), z.end(), [](const std::pair<int, float>& a, const std::pair<int, float>& b)
-	//{
-	//return a.second < b.second;
-	//});
+	slices.SortFunc(colls, func(c1, c2 Coll) int {
+		if c1.contact_time > c2.contact_time {
+			return 1
+		} else {
+			return -1
+		}
+	})
 
-	//// Now resolve the collision in correct order
-	//for  _, _ :=range z {
-	//
-	//	//p.ResolvePlayerRectVsRect(1.0, &vRects[j.first]);
-	//}
+	first := true
+	// Now resolve the collision in correct order
+	for _, coll := range colls {
+		if coll.staticBox == nil {
+			continue
+		}
+		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xffff00)))
+		if first {
+			first = false
+			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xfffffff)))
+		}
+		p.ResolvePlayerRectVsRect(g, 1.0, coll.staticBox)
+	}
+
+	debugVel2Box := p.box.Clone()
+	debugVel2Box.pos = debugVel2Box.pos.Add(p.debugVel2)
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
+		debugVel2Box, rgba(0x00ff55)))
+
 	//
 	//// Embellish the "in contact" rectangles in yellow
 	//for ( i := 0; i < 4; i++)	{

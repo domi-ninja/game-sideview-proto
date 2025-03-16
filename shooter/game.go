@@ -12,17 +12,17 @@ import (
 )
 
 const (
-	ScreenWidth  = 1600
-	ScreenHeight = 800
-	playerSizeX  = 30
-	playerSizeY  = 40
-	playerSpeedX = .5
-	gravity      = 1
-	jumpForce    = -10.0
+	ScreenWidth         = 1600
+	ScreenHeight        = 800
+	playerSizeX         = 30
+	playerSizeY         = 40
+	playerSpeedX        = .5
+	gravity             = 1
+	playerJumpVelocityY = -10.0
 
 	bounceFactorX   = 0.5
 	playerFrictionX = 0.95
-	BoxSize         = 10
+	BoxSize         = 20
 
 	LevelWidth  = 100
 	LevelHeight = 100

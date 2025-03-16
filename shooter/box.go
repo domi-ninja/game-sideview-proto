@@ -13,9 +13,10 @@ type Line struct {
 }
 
 type Box struct {
-	pos      *vector2.Vector2
-	size     *vector2.Vector2
-	halfSize *vector2.Vector2
+	pos  *vector2.Vector2
+	size *vector2.Vector2
+	//halfSize *vector2.Vector2
+	contact [4]*Box
 }
 
 func NewBox(pos, size vector2.Vector2) *Box {
@@ -23,21 +24,23 @@ func NewBox(pos, size vector2.Vector2) *Box {
 		pos:  &pos,
 		size: &size,
 
-		halfSize: size.MulScalar(0.5),
+		//halfSize: size.MulScalar(0.5),
 	}
 }
 
 func (box *Box) Start() vector2.Vector2 {
+	halfSize := box.size.MulScalar(0.5)
 	return vector2.Vector2{
-		X: box.pos.X - box.halfSize.X,
-		Y: box.pos.Y - box.halfSize.Y,
+		X: box.pos.X - halfSize.X,
+		Y: box.pos.Y - halfSize.Y,
 	}
 }
 
 func (box *Box) End() vector2.Vector2 {
+	halfSize := box.size.MulScalar(0.5)
 	return vector2.Vector2{
-		X: box.pos.X + box.halfSize.X,
-		Y: box.pos.Y + box.halfSize.Y,
+		X: box.pos.X + halfSize.X,
+		Y: box.pos.Y + halfSize.Y,
 	}
 }
 
@@ -121,6 +124,86 @@ func (box *Box) Distance(b2 *Box) vector2.Vector2 {
 	return shortest
 }
 
-//func (b *Box) OverlapDistance() vector2.Vector2 {
-//
-//}
+func RayVsRect(ray_origin *vector2.Vector2, ray_dir *vector2.Vector2, target *Box) (
+	collides bool,
+	contact_point *vector2.Vector2,
+	contact_normal *vector2.Vector2,
+	t_hit_near float64) {
+
+	contact_normal = &vector2.Vector2{0, 0}
+	contact_point = &vector2.Vector2{0, 0}
+
+	// Cache division
+	invdir := vector2.New(1., 1.).Div(ray_dir) // 1.0 / ray_dir;
+
+	// Calculate intersections with rectangle bounding axes
+	ts := target.Start()
+	te := target.End()
+	t_near := (ts.Sub(ray_origin)).Mul(invdir)
+	t_far := (te.Sub(ray_origin)).Mul(invdir)
+
+	// misses
+	if math.IsNaN(t_far.Y) || math.IsNaN(t_far.X) {
+		return
+	}
+	if math.IsNaN(t_near.Y) || math.IsNaN(t_near.X) {
+		return
+	}
+
+	// Sort distances
+	if t_near.X > t_far.X {
+		t_near.X, t_far.X = t_far.X, t_near.X
+	}
+	if t_near.Y > t_far.Y {
+		t_near.Y, t_far.Y = t_far.Y, t_near.Y
+	}
+
+	// Early rejection
+	if t_near.X > t_far.Y || t_near.Y > t_far.X {
+		return
+	}
+
+	// Closest 'time' will be the first contact
+	t_hit_near = math.Max(t_near.X, t_near.Y)
+
+	// Furthest 'time' is contact on opposite side of target
+	t_hit_far := math.Min(t_far.X, t_far.Y)
+
+	// Reject if ray direction is pointing away from object
+	if t_hit_far < 0 {
+		return
+	}
+
+	collides = true
+
+	// Contact point of collision from parametric line equation
+	contact_point = ray_origin.Add(ray_dir.MulScalar(t_hit_near))
+
+	if t_near.X > t_near.Y {
+		if invdir.X < 0 {
+			contact_normal = &vector2.Vector2{
+				1, 0,
+			}
+		} else {
+			contact_normal = &vector2.Vector2{
+				-1, 0,
+			}
+		}
+
+	} else if t_near.X < t_near.Y {
+		if invdir.Y < 0 {
+			contact_normal = &vector2.Vector2{
+				0, 1,
+			}
+		} else {
+			contact_normal = &vector2.Vector2{
+				0, -1,
+			}
+		}
+	}
+
+	// Note if t_near == t_far, collision is principly in a diagonal
+	// so pointless to resolve. By returning a CN={0,0} even though its
+	// considered a hit, the resolver wont change anything.
+	return
+}

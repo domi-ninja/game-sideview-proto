@@ -5,7 +5,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
-	"image/color"
 	"math"
 )
 
@@ -27,20 +26,20 @@ func (g *Game) Draw(screen *ebiten.Image) {
 }
 
 func (g *Game) DrawDebug(screen *ebiten.Image) {
-	col := &color.RGBA{255, 0, 129, 255}
+	//col := &color.RGBA{255, 0, 129, 255}
 	for _, debug := range g.actorCollisionDebugBoxes {
-		g.DrawStrokeBox(screen, debug, 1, col, false)
+		g.DrawStrokeBox(screen, debug.Box, 1, debug.color, false)
 	}
 
-	g.actorCollisionDebugBoxes = make([]*Box, 0)
+	g.actorCollisionDebugBoxes = make([]*DebugCollBox, 0)
 
 	ebitenutil.DebugPrint(screen, fmt.Sprint("cam=", g.cameraPos, " fps=", math.Floor(ebiten.ActualFPS()),
 		" player:", g.player.box.pos, ",", g.player.DebugStateStr(),
-		"\ntime1_bulletHolder_clean:", g.debugTimes.time1_bulletHolder_clean.Milliseconds(),
-		"\ntime2_UpdatePlayer:", g.debugTimes.time2_UpdatePlayer.Milliseconds(),
-		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets.Milliseconds(),
-		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes.Milliseconds(),
-		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds(),
+		"\ntime1_bulletHolder_clean:", g.debugTimes.time1_bulletHolder_clean,
+		"\ntime2_UpdatePlayer:", g.debugTimes.time2_UpdatePlayer,
+		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets,
+		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes,
+		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies,
 	))
 
 }

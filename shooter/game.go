@@ -6,6 +6,7 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/examples/resources/fonts"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"image/color"
 	"log"
 	"time"
 )
@@ -30,6 +31,18 @@ const (
 	levelDrawPadding = 50
 )
 
+type DebugCollBox struct {
+	*Box
+	color *color.RGBA
+}
+
+func NewDebugCollBox(box *Box, col *color.RGBA) *DebugCollBox {
+	return &DebugCollBox{
+		Box:   box,
+		color: col,
+	}
+}
+
 type Game struct {
 	player        *Player
 	level         *Level
@@ -43,18 +56,18 @@ type Game struct {
 	boxes     [][]*OptGridCell
 	cameraPos *vector2.Vector2
 
-	debugTimes               DebugTimes
-	actorCollisionDebugBoxes []*Box
+	actorCollisionDebugBoxes []*DebugCollBox
+	debugTimes               *DebugTimes
 
 	font *text.GoTextFace
 }
 
 type DebugTimes struct {
-	time1_bulletHolder_clean time.Duration
-	time2_UpdatePlayer       time.Duration
-	time3_UpdateBullets      time.Duration
-	time4_UpdateBoxes        time.Duration
-	time5_UpdateEnemies      time.Duration
+	time1_bulletHolder_clean int64
+	time2_UpdatePlayer       int64
+	time3_UpdateBullets      int64
+	time4_UpdateBoxes        int64
+	time5_UpdateEnemies      int64
 }
 
 type OptGridCell struct {
@@ -77,7 +90,9 @@ func NewGame() *Game {
 		bulletsHolder: NewEntityHolder[Bullet](),
 		enemiesHolder: NewEntityHolder[Player](),
 
-		cameraPos: &vector2.Vector2{0, 0},
+		cameraPos: &vector2.Vector2{0, 1000},
+
+		debugTimes: &DebugTimes{},
 	}
 	game.LoadFonts()
 	//game.SpawnEnemies()
@@ -125,11 +140,12 @@ func (g *Game) Update() error {
 	time5_UpdateEnemies := time.Since(start)
 	start = time.Now()
 
-	g.debugTimes.time1_bulletHolder_clean = time1_bulletHolder_clean
-	g.debugTimes.time2_UpdatePlayer = time2_UpdatePlayer
-	g.debugTimes.time3_UpdateBullets = time3_UpdateBullets
-	g.debugTimes.time4_UpdateBoxes = time4_UpdateBoxes
-	g.debugTimes.time5_UpdateEnemies = time5_UpdateEnemies
+	g.debugTimes = &DebugTimes{}
+	g.debugTimes.time1_bulletHolder_clean = time1_bulletHolder_clean.Milliseconds()
+	g.debugTimes.time2_UpdatePlayer = time2_UpdatePlayer.Milliseconds()
+	g.debugTimes.time3_UpdateBullets = time3_UpdateBullets.Milliseconds()
+	g.debugTimes.time4_UpdateBoxes = time4_UpdateBoxes.Milliseconds()
+	g.debugTimes.time5_UpdateEnemies = time5_UpdateEnemies.Milliseconds()
 	return nil
 }
 

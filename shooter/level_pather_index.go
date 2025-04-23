@@ -12,7 +12,7 @@ func (p *Pather) GetIndexCached(params PatherIndexParams) *PatherIndex {
 	idx, ok := PatherIndexesCache[params]
 	if !ok {
 		idx = NewIndex(p, params)
-		idx.index()
+		idx.createIndex()
 	}
 	PatherIndexesCache[params] = idx
 	return idx
@@ -51,7 +51,7 @@ func (i *PatherIndex) HasFlag(x int, y int, flag PatherIndexFlag) bool {
 	return (v & int(flag)) != 0
 }
 
-func (i *PatherIndex) index() {
+func (i *PatherIndex) createIndex() {
 	for x := 0; x < i.pather.level.width; x++ {
 		for y := 0; y < i.pather.level.height; y++ {
 			i.data[x][y] = 0

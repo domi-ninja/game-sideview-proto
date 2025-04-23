@@ -11,6 +11,7 @@ type TT struct {
 	flags       int
 	health      int
 	destroyInto string
+	gfxName     string
 }
 
 func (tt TT) HasFlag(flag int) bool {
@@ -75,10 +76,11 @@ func TileTypes() map[color.RGBA]TT {
 			},
 
 			*rgba(0x555555): TT{
-				name:   "stairs",
-				color:  *rgba(0x22bb00),
-				flags:  TTF_Stairs,
-				health: 100,
+				name:    "stairs",
+				color:   *rgba(0x22bb00),
+				flags:   TTF_Stairs,
+				health:  100,
+				gfxName: "stairs",
 			},
 
 			*rgba(0xff8800): TT{

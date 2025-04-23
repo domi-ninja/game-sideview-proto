@@ -69,8 +69,10 @@ func (p *Pather) calcPath(x, y, tx, ty int) {
 
 	if p.index == nil {
 		p.index = p.GetIndexCached(PatherIndexParams{4, p.jumpHeightBlocks})
+	} else {
+		// TODO performance, buggyness
+		p.index.createIndex()
 	}
-
 	p.tx = tx
 	p.ty = ty
 
@@ -208,7 +210,7 @@ func (p Pather) DrawDebug(g *Game) {
 		p.collisionBoxes = make([]*DebugCollBox, 0)
 		for x := 0; x < p.level.width; x++ {
 			for y := 0; y < p.level.height; y++ {
-				if p.data[x][y] == 0 {
+				if p.data[x][y] == 0 && !(g.patherDebugModeValid && p.HasMapindexFlag(x, y, PatherIndexFlag_ValidPath)) {
 					continue
 				}
 
@@ -225,12 +227,12 @@ func (p Pather) DrawDebug(g *Game) {
 
 				color := 0
 				draw := false
-				if p.HasFlag(x, y, PatherFlag_Visited) && g.patherDebugModeVisited {
-					color += 0x005500
+				if p.HasMapindexFlag(x, y, PatherIndexFlag_ValidPath) && g.patherDebugModeValid {
+					color += 0xaa0000
 					draw = true
 				}
-				if p.HasMapindexFlag(x, y, PatherIndexFlag_ValidPath) && g.patherDebugModeValid {
-					color += 0x330000
+				if p.HasFlag(x, y, PatherFlag_Visited) && g.patherDebugModeVisited {
+					color += 0x00aa00
 					draw = true
 				}
 				if p.HasFlag(x, y, PatherFlag_Path) && g.patherDebugModePath {

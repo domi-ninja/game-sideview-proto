@@ -2,7 +2,9 @@
 
 import (
 	"image/color"
+	"log"
 	"math/rand/v2"
+	"runtime/debug"
 )
 
 func randomColor(scale int) color.RGBA {
@@ -11,6 +13,14 @@ func randomColor(scale int) color.RGBA {
 	b := byte(rand.Int()%scale + 0x0F)
 
 	return color.RGBA{r, g, b, 0xFF}
+}
+
+func (g *Game) AssertStop(test bool) {
+	if !test {
+		log.Println("stopped by assertion failure")
+		debug.PrintStack()
+		g.stopped = true
+	}
 }
 
 func Assert(test bool) {

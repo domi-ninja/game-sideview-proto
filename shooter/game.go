@@ -3,6 +3,7 @@ package shooter
 import (
 	"fmt"
 	"image/color"
+	"log"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -80,59 +81,65 @@ func (g *Game) Update() error {
 
 	// Apply gravity and vertical movement
 	g.player.velY += gravity
-	newY := g.player.y + g.player.velY
-	newX := g.player.x + g.player.velX
-
 	// Box collision detection
 	g.player.grounded = false
 
-	for _, box := range g.level.boxes {
-		box.topColl = false
-		box.botColl = false
+	var newX float64
+	var newY float64
 
-		playerLeft := newX - playerSizeX/2
-		playerRight := newX + playerSizeX/2
-		playerTop := newY - playerSizeY/2
-		playerBottom := newY + playerSizeY/2
+	steps := int(math.Ceil(math.Max(g.player.velY/float64(BoxSize), g.player.velX/float64(BoxSize))))
+	log.Print(steps)
+	for step := 0; step < steps; step++ {
+		f := (float64(step) + 1) / float64(steps)
+		log.Print(f)
 
-		// Check if player overlaps with box
-		if playerBottom > box.Y && playerTop < box.Y+BoxSize && playerRight > box.X && playerLeft < box.X+BoxSize {
-			if g.player.velY > 0 && playerBottom >= box.Y {
-				// Landing on top of box
-				newY = box.Y - playerSizeY/2
-				g.player.velY = 0
-				g.player.grounded = true
-				box.topColl = true
-				continue
-			} else if g.player.velY < 0 && g.player.y-playerSizeY/2 >= box.Y+BoxSize {
-				// // Hitting bottom of box
-				newY = box.Y + BoxSize + playerSizeY/2
-				g.player.velY = 0
-				box.botColl = true
-				continue
+		newY = g.player.y + g.player.velY*f
+		newX = g.player.x + g.player.velX*f
+
+		g.player.newY = newY
+		g.player.newX = newX
+
+		coll := false
+
+		for _, box := range g.level.boxes {
+			box.topColl = false
+			box.botColl = false
+
+			playerLeft := newX - playerSizeX/2
+			playerRight := newX + playerSizeX/2
+			playerTop := newY - playerSizeY/2
+			playerBottom := newY + playerSizeY/2
+
+			// Check if player overlaps with box
+			if playerBottom > box.Y && playerTop < box.Y+BoxSize && playerRight > box.X && playerLeft < box.X+BoxSize {
+				coll = true
+				if g.player.velY > 0 && playerBottom >= box.Y {
+					// Landing on top of box
+					newY = box.Y - playerSizeY/2
+					g.player.velY = 0
+					g.player.grounded = true
+					box.topColl = true
+				} else if g.player.velY < 0 && g.player.y-playerSizeY/2 >= box.Y+BoxSize {
+					// // Hitting bottom of box
+					newY = box.Y + BoxSize + playerSizeY/2
+					g.player.velY = 0
+					box.botColl = true
+				}
+
+				// if playerRight > box.X {
+				// 	newX = box.X - playerSizeX/2 - 10
+				// 	g.player.velX = 0
+				// }
+				// if playerLeft < box.X+BoxSize {
+				// 	newX = box.X + BoxSize + playerSizeX/2 + 10
+				// 	g.player.velX = 0
+				// }
+
 			}
 		}
-	}
 
-	for _, box := range g.level.boxes {
-		box.topColl = false
-		box.botColl = false
-
-		playerLeft := newX - playerSizeX/2
-		playerRight := newX + playerSizeX/2
-		playerTop := newY - playerSizeY/2
-		playerBottom := newY + playerSizeY/2
-
-		// Check if player overlaps with box
-		if playerBottom > box.Y && playerTop < box.Y+BoxSize && playerRight > box.X && playerLeft < box.X+BoxSize {
-			if playerRight > box.X {
-				newX = box.X - playerSizeX/2 - 5
-				g.player.velX = 0
-			} else if playerLeft < box.X+BoxSize {
-				newX = box.X + BoxSize + playerSizeX/2 + 5
-				g.player.velX = 0
-			}
-
+		if coll {
+			break
 		}
 	}
 
@@ -228,10 +235,10 @@ func (g *Game) CheckCollision(x, y float64) *CollResult {
 	return nil
 }
 
-var colorBullet = randomColor()
-var colorPlayer = randomColor()
-var colorLine = randomColor()
-var bgColor = randomColor()
+var colorBullet = randomColor(0xff)
+var colorPlayer = randomColor(0xff)
+var colorLine = randomColor(0xff)
+var bgColor = randomColor(0x44)
 
 func (g *Game) Draw(screen *ebiten.Image) {
 
@@ -250,12 +257,14 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	}
 
 	// Draw player
+	ebitenutil.DrawRect(screen, g.player.newX-playerSizeX/2, g.player.newY-playerSizeY/2, playerSizeX, playerSizeY, color.RGBA{0xff, 0xaa, 0x00, 0xff})
 	ebitenutil.DrawRect(screen, g.player.x-playerSizeX/2, g.player.y-playerSizeY/2, playerSizeX, playerSizeY, colorPlayer)
+	ebitenutil.DrawLine(screen, g.player.x, g.player.y, g.player.x+g.player.velX*5, g.player.y+g.player.velY*5, color.RGBA{0xff, 0xff, 0xff, 0xff})
 
 	// Draw aim line
 	ebitenutil.DrawLine(screen, g.player.x, g.player.y,
-		g.player.x+math.Cos(g.player.angle)*300,
-		g.player.y+math.Sin(g.player.angle)*300, colorLine)
+		g.player.x+math.Cos(g.player.angle)*3000,
+		g.player.y+math.Sin(g.player.angle)*3000, colorLine)
 
 	// Draw bullets
 	for _, bullet := range g.bullets {

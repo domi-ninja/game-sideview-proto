@@ -366,5 +366,8 @@ func (p *Pather) Clear() {
 }
 
 func (p *Pather) HasMapindexFlag(x int, y int, flag PatherIndexFlag) bool {
+	if p.index == nil {
+		return false
+	}
 	return p.index.HasFlag(x, y, flag)
 }

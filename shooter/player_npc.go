@@ -94,3 +94,7 @@ func (p *Npc) ScreencordsVector(g *Game, toScreenPos *vector2.Vector2) (dx, dy f
 	dy = float64(toScreenPos.Y) - p.actor.pos.Y + g.cameraPos.Y
 	return dx, dy
 }
+
+func (p *Npc) Gun() *GunType {
+	return p.gun
+}

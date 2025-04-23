@@ -1,6 +1,7 @@
 ﻿package shooter
 
 type GunType struct {
+	name           string
 	bulletSize     float64
 	bulletLife     int
 	bulletSpeed    float64
@@ -12,28 +13,32 @@ type GunType struct {
 
 var GunTypes = []*GunType{
 	{
+		name:           "paintball machine gun",
 		bulletSize:     3,
 		bulletLife:     20,
 		bulletSpeed:    100,
 		tileDamage:     1,
-		explosiveRange: 5,
+		explosiveRange: 10,
 		cooldown:       5,
 	},
 	{
+		name:           "HE grenade launcher",
 		bulletSize:     5,
 		bulletLife:     100,
 		bulletSpeed:    20,
 		tileDamage:     100,
 		explosiveRange: 20,
 		cooldown:       20,
+		punchPoints:    0,
 	},
 	{
+		name:           "anti tank sniper rifle",
 		bulletSize:     3,
 		bulletLife:     1000,
 		bulletSpeed:    200,
-		tileDamage:     1000,
+		tileDamage:     100,
 		explosiveRange: 10,
 		cooldown:       20,
-		punchPoints:    1000,
+		punchPoints:    500,
 	},
 }

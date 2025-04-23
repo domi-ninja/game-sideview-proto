@@ -25,6 +25,10 @@ type Player struct {
 	actor *Actor
 }
 
+func (p *Player) Gun() *GunType {
+	return p.gun
+}
+
 func (p *Player) Actor() *Actor {
 	return p.actor
 }

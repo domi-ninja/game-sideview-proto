@@ -73,23 +73,7 @@ func (g *Game) UpdateBullets() {
 					f := (tileHit.pos.X - bullet.pos.X) / bullet.speed.X
 					bullet.pos = bullet.pos.Add(bullet.speed.MulScalar(f))
 					bullet.lifeTime = deathAnimationLength
-
-					wx := int(math.Floor(bullet.gunType.explosiveRange / BoxSize))
-					wy := int(math.Floor(bullet.gunType.explosiveRange / BoxSize))
-					for dx := -wx; dx <= wx; dx++ {
-						for dy := -wy; dy <= wy; dy++ {
-							tile := g.level.GetTileSafe(gx+dx, gy+dy)
-							if tile == nil {
-								continue
-							}
-							tile.health -= bullet.gunType.tileDamage
-							g.level.touched[gx+dx][gy+dy] = true
-							if tile.health <= 0 {
-								g.level.tiles[gx+dx][gy+dy] = nil
-							}
-
-						}
-					}
+					g.level.explode(g, gx, gy, bullet.gunType)
 					break
 				}
 			} else {
@@ -98,6 +82,9 @@ func (g *Game) UpdateBullets() {
 			if bullet.punchPoints <= 0 {
 				break
 			}
+		}
+		if bullet.destroyed {
+			continue
 		}
 
 		bullet.prevPos.X = bullet.pos.X

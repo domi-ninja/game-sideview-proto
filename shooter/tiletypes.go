@@ -2,12 +2,15 @@
 
 import (
 	"image/color"
+	"maps"
 )
 
 type TT struct {
-	color  color.RGBA
-	flags  int
-	health int
+	name        string
+	color       color.RGBA
+	flags       int
+	health      int
+	destroyInto string
 }
 
 func (tt TT) HasFlag(flag int) bool {
@@ -35,17 +38,30 @@ func rgba(c int) *color.RGBA {
 
 var tileTypes map[color.RGBA]TT
 
+func getTileType(name string) *TT {
+	for t := range maps.Values(tileTypes) {
+		if t.name == name {
+			return &t
+		}
+	}
+
+	return nil
+}
+
 func TileTypes() map[color.RGBA]TT {
 	if tileTypes == nil {
 		tileTypes = map[color.RGBA]TT{
 			*rgba(0xffffff): TT{
+				name:  "air",
 				color: color.RGBA{255, 0, 255, 0},
 				flags: TTF_Air,
 			},
 			*rgba(0x000000): TT{
-				color:  color.RGBA{0x99, 0x99, 0x99, 0xff},
-				flags:  TTF_DestroysIntoStairs | TTF_Pinned,
-				health: 100,
+				name:        "wall",
+				color:       color.RGBA{0x99, 0x99, 0x99, 0xff},
+				flags:       TTF_DestroysIntoStairs | TTF_Pinned,
+				health:      100,
+				destroyInto: "stairs",
 			},
 			*rgba(0x0000ff): TT{
 				color:  color.RGBA{0x99, 0x99, 0xff, 0xff},
@@ -60,14 +76,15 @@ func TileTypes() map[color.RGBA]TT {
 			},
 
 			*rgba(0x555555): TT{
+				name:   "stairs",
 				color:  *rgba(0x555555),
 				flags:  TTF_Stairs,
-				health: 10000,
+				health: 100,
 			},
 
 			*rgba(0xff8800): TT{
 				color:  *rgba(0xff8800),
-				health: 10,
+				health: 200,
 			},
 
 			*rgba(0x331100): TT{

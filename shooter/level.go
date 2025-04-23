@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/png"
 	"log"
+	"math"
 	"math/rand/v2"
 	"os"
 	"path"
@@ -263,4 +264,32 @@ func (l *Level) spawnNpcs(filename string, g *Game) {
 		g.playerHolder.AddEntity(&npc)
 	}
 
+}
+
+func (l *Level) explode(g *Game, gx int, gy int, gunType *GunType) {
+	wx := int(math.Floor(gunType.explosiveRange / BoxSize))
+	wy := int(math.Floor(gunType.explosiveRange / BoxSize))
+	for dx := -wx; dx <= wx; dx++ {
+		for dy := -wy; dy <= wy; dy++ {
+			l.damageTile(g, gx+dx, gy+dy, gunType)
+		}
+	}
+}
+
+func (l *Level) damageTile(g *Game, gx int, gy int, gunType *GunType) {
+	tile := g.level.GetTileSafe(gx, gy)
+	if tile == nil {
+		return
+	}
+	tile.health -= gunType.tileDamage
+	g.level.touched[gx][gy] = true
+	if tile.health <= 0 {
+		if tile.tt.destroyInto != "" {
+			//g.level.tiles[gx][gy] =
+			tile.color = &getTileType(tile.tt.destroyInto).color
+			tile.tt = *getTileType(tile.tt.destroyInto)
+			return
+		}
+		g.level.tiles[gx][gy] = nil
+	}
 }

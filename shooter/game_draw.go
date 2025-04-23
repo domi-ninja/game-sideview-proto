@@ -41,8 +41,8 @@ func (g *Game) DrawDebug(screen *ebiten.Image) {
 		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets,
 		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes,
 		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies,
+		"\ngun: ", fmt.Sprintf("%+v", g.player.Gun()),
 	))
-
 }
 
 func (g *Game) DrawLevel(screen *ebiten.Image) {

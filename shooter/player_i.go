@@ -7,4 +7,5 @@ type PlayerI interface {
 	Draw(g *Game, screen *ebiten.Image)
 	Update(g *Game)
 	DebugStateStr() string
+	Gun() *GunType
 }

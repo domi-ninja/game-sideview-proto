@@ -151,7 +151,7 @@ func (g *Game) Update() error {
 	return nil
 }
 
-var colorBullet = randomColor(0xff)
+var colorBullet = *rgba(0xffff00)
 var colorPlayer = randomColor(0xff)
 var colorLine = randomColor(0xff)
 var bgColor = randomColor(0x44)

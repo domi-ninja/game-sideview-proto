@@ -20,6 +20,7 @@ type Player struct {
 	gun          GunType
 	faction      int
 	color        *color.RGBA
+	aim          *vector2.Vector2
 }
 
 //func NewEnemy(pos vector2.Vector2) *Player {
@@ -51,6 +52,7 @@ func NewPlayer() *Player {
 		vel:     &vector2.Vector2{0, 0},
 		gun:     GunTypes[0],
 		faction: 1,
+		aim:     &vector2.Vector2{0, 0},
 	}
 
 	Assert(p.box.pos.X != 0)
@@ -63,10 +65,17 @@ func NewPlayer() *Player {
 func (p *Player) UpdatePlayer(g *Game) {
 
 	g.HandleInputDirect(p)
+
 	p.box.pos = p.box.pos.Add(p.vel)
 
 	p.GetBoxCollisions(g)
 	//p.MoveAndSlide(g)
+
+	debugHit := g.level.CollisionVectorToTile(p.box.pos, p.aim)
+	if debugHit != nil {
+		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, debugHit.Box)
+	}
+
 }
 
 func (p *Player) MoveAndSlide(g *Game, againstBoxes []*Box) {
@@ -179,17 +188,16 @@ func (p *Player) GetBoxCollisions(g *Game) {
 
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
-	angle := p.Angle(g, &g.mouse)
 	g.DrawFilledBox(screen, p.box, *p.color, false)
 
 	Assert(!math.IsNaN(p.box.pos.X))
 	if p.box.pos.X > ScreenWidth || p.box.pos.Y > ScreenHeight || p.box.pos.X < 0 || p.box.pos.Y < 0 {
-		DrawLine(g, screen, ScreenWidth/2, ScreenHeight/2, p.box.pos.X, p.box.pos.Y, 2., rgba(0xff00ff), true)
+		g.DrawLine(screen, ScreenWidth/2, ScreenHeight/2, p.box.pos.X, p.box.pos.Y,
+			2., rgba(0xff00ff), true)
 	}
 	// Draw aim line
-	DrawLine(g, screen, p.box.pos.X, p.box.pos.Y,
-		g.player.box.pos.X+math.Cos(angle)*3000,
-		g.player.box.pos.Y+math.Sin(angle)*3000, 2., &colorLine, true)
+	g.DrawLine(screen, p.box.pos.X, p.box.pos.Y,
+		p.box.pos.X+p.aim.X, p.box.pos.Y+p.aim.Y, 2., &colorLine, true)
 
 }
 

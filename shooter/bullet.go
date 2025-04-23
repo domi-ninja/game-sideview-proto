@@ -122,7 +122,7 @@ func (g *Game) DrawBullets(screen *ebiten.Image) {
 			continue
 		}
 		bullet := e.data
-		DrawLine(g, screen, bullet.prevX, bullet.prevY, bullet.pos.X, bullet.pos.Y, 1., &colorBullet, false)
+		g.DrawLine(screen, bullet.prevX, bullet.prevY, bullet.pos.X, bullet.pos.Y, 1., &colorBullet, false)
 		if !bullet.destroyed {
 			DrawCircle(g, screen, bullet.pos.X, bullet.pos.Y, 3, &colorBullet, false)
 		} else {

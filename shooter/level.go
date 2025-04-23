@@ -75,12 +75,23 @@ func LevelFromImage(filename string) *Level {
 	return level
 }
 
-func (l *Level) CollisionVectorToBox(position vector2.Vector2, vector vector2.Vector2) *Box {
-	//delta:=vector.Sub(&position)
-	//deltaLength:=delta.Magnitude()
-	//norm:=delta.Normalize()
-	//step:=norm.MulScalar(BoxSize*0.5)
-	//for l:=0; l<deltaLength; l+=
+func (l *Level) CollisionVectorToTile(position *vector2.Vector2, vector *vector2.Vector2) *Tile {
+	vectorLength := vector.Magnitude()
+	vectorNorm := vector.Normalize()
+	vectorStep := vectorNorm.MulScalar(BoxSize * 0.5)
+	v := &vector2.Vector2{}
+	for v.Magnitude() < vectorLength {
+		v = v.Add(vectorStep)
+		ok, gridX, gridY := l.PosFromCoords(position.X+v.X, position.Y+v.Y)
+		if !ok {
+			continue
+		}
+		box := l.GetBoxSafe(gridX, gridY)
+		if box != nil {
+			return box
+		}
+
+	}
 
 	return nil
 }

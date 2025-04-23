@@ -4,23 +4,25 @@ import (
 	"image/color"
 	"log"
 	"math"
+	"math/rand"
 	"slices"
 
 	"github.com/deeean/go-vector/vector2"
 )
 
 type Pather struct {
-	data           [][]int
-	level          *Level
-	target         vector2.Vector2
-	tx             int
-	ty             int
-	collisionBoxes []*DebugCollBox
-	pathIndexed    bool
-	nav            []pos
-	currentNavIdx  int
-	currentNavIter int
-	jumpHeight     int
+	data              [][]int
+	level             *Level
+	target            vector2.Vector2
+	tx                int
+	ty                int
+	collisionBoxes    []*DebugCollBox
+	pathIndexed       bool
+	nav               []pos
+	currentNavIdx     int
+	currentNavIter    int
+	currentNavRetries int
+	jumpHeightBlocks  int
 }
 
 func NewPather(level *Level, jumpHeight int) *Pather {
@@ -33,7 +35,7 @@ func NewPather(level *Level, jumpHeight int) *Pather {
 		p.data[x] = make([]int, level.height)
 	}
 
-	p.jumpHeight = jumpHeight
+	p.jumpHeightBlocks = jumpHeight
 
 	return p
 }
@@ -52,11 +54,7 @@ func (p *Pather) HasFlag(x int, y int, flag Flag) bool {
 }
 
 func (p *Pather) SetTarget(start vector2.Vector2, target vector2.Vector2) {
-	for x := 0; x < p.level.width; x++ {
-		for y := 0; y < p.level.height; y++ {
-			p.data[x][y] = p.data[x][y] & int(PatherFlag_ValidPath)
-		}
-	}
+
 	ok, gx, gy := p.level.PosFromCoords(start.X, start.Y)
 	ok2, gx2, gy2 := p.level.PosFromCoords(target.X, target.Y)
 	p.tx = gx2
@@ -68,6 +66,12 @@ func (p *Pather) SetTarget(start vector2.Vector2, target vector2.Vector2) {
 }
 
 func (p *Pather) calcPath(x, y, tx, ty int) {
+	for x := 0; x < p.level.width; x++ {
+		for y := 0; y < p.level.height; y++ {
+			p.data[x][y] = p.data[x][y] & int(PatherFlag_ValidPath)
+		}
+	}
+
 	p.tx = tx
 	p.ty = ty
 	if !p.pathIndexed {
@@ -83,6 +87,7 @@ func (p *Pather) calcPath(x, y, tx, ty int) {
 
 	p.currentNavIdx = 0
 	p.currentNavIter = 0
+	p.currentNavRetries = 0
 }
 
 type pos struct {
@@ -156,7 +161,6 @@ func (p Pather) Bfs(x, y int) *pos {
 
 func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 	navPoints := make([]pos, 0)
-	slidDownTrail := make([]pos, 0)
 	var prev *pos = nil
 	for {
 		if ll == nil {
@@ -168,7 +172,7 @@ func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 			prev: prev,
 		}
 		i := 0
-		// p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
+		skipPoint := false
 		for !p.level.standable(tp.x, tp.y) {
 			i++
 			tp.y++
@@ -177,9 +181,9 @@ func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 				break
 			}
 		}
-		// p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
-		slidDownTrail = append(slidDownTrail, *tp)
-		navPoints = append(navPoints, *tp)
+		if !skipPoint {
+			navPoints = append(navPoints, *tp)
+		}
 		prev = tp
 		ll = ll.prev
 	}
@@ -296,7 +300,7 @@ func (p *Pather) pathIndex() {
 			}
 
 			jumpable := false
-			for jh := 1; jh <= p.jumpHeight; jh++ {
+			for jh := 1; jh <= p.jumpHeightBlocks; jh++ {
 				if p.level.standable(x, y+jh) {
 					jumpable = true
 					break
@@ -336,18 +340,28 @@ func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, drop, left, right bool)
 
 	p.currentNavIter++
 	if p.currentNavIter > 50 {
-		pos := p.level.PosFromCoords(reachedBox.pos.X, reachedBox.pos.Y)
-		p.CalcPath()
-		//if targetPos.Y < reachedBox.pos.Y {
-		//	if p.currentNavIdx > 0 {
-		//		p.currentNavIdx--
-		//	}
-		//} else {
-		//	if p.currentNavIdx <= len(p.nav) {
-		//		p.currentNavIdx++
-		//	}
-		//}
-		p.currentNavIter = 0
+		inLevel, x, y := p.level.PosFromCoords(reachedBox.pos.X, reachedBox.pos.Y)
+		if inLevel {
+
+			//if targetPos.Y < reachedBox.pos.Y {
+			up := rand.Float64() > 0.5
+			if up {
+				if p.currentNavIdx > 0 {
+					p.currentNavIdx--
+				}
+			} else {
+				if p.currentNavIdx <= len(p.nav) {
+					p.currentNavIdx++
+				}
+			}
+			p.currentNavIter = 0
+			p.currentNavRetries++
+			if p.currentNavRetries > 5 {
+				p.calcPath(x, y, p.tx, p.ty)
+			}
+		} else {
+			Assert(false)
+		}
 	}
 
 	targetPos = p.level.CoordsFromPos(targetPosGrid.x, targetPosGrid.y)
@@ -381,7 +395,7 @@ func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, drop, left, right bool)
 			}
 		}
 	}
-	log.Print("idx:", p.currentNavIdx, " iter:", p.currentNavIter, jump, drop, left, right)
+	log.Print("nav:", len(p.nav), " idx:", p.currentNavIdx, " iter:", p.currentNavIter, jump, drop, left, right)
 
 	return
 }

@@ -34,7 +34,7 @@ func jumpHeight(vy float64) float64 {
 	h := 0.
 	for vy > 0 {
 		h += vy
-		vy += gravity
+		vy -= gravity
 	}
 	return h
 }

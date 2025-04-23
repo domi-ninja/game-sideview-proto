@@ -21,6 +21,8 @@ type Level struct {
 	spawns        map[int][]*vector2.Vector2
 	fg            *ebiten.Image
 	touched       [][]bool
+
+	tilesDestoyedCount int
 }
 
 func NewLevel(width, height int) *Level {
@@ -251,7 +253,7 @@ func (l *Level) spawnNpcs(levelName string, g *Game) {
 
 		// randomSpawn := l.spawns[SPAWN_DEFENDER][rand.Int()%len(l.spawns[SPAWN_DEFENDER])]
 		// npc.(*Npc).moveTarget = randomSpawn
-		jumpHeightBlocks := int(jumpHeight(-playerJumpVelocityY) / BoxSize)
+		jumpHeightBlocks := int(jumpHeight(playerJumpVelocityY) / BoxSize)
 		pather := NewPather(l, jumpHeightBlocks)
 		npc.(*Npc).pather = pather
 		//_, tx, ty := l.PosFromCoords(randomSpawn.X, randomSpawn.Y)
@@ -295,6 +297,7 @@ func (l *Level) damageTile(g *Game, gx int, gy int, gunType *GunType) {
 			return
 		}
 		g.level.tiles[gx][gy] = nil
+		l.tilesDestoyedCount++
 	}
 }
 
@@ -314,4 +317,19 @@ func (l *Level) standable(x int, y int) bool {
 
 func (l *Level) CoordsFromPos(gx int, gy int) *vector2.Vector2 {
 	return &vector2.Vector2{float64(gx)*BoxSize + BoxSize/2, float64(gy)*BoxSize + BoxSize/2}
+}
+
+const tilesDestroyedEnemyUpdateTresh = 30
+
+func (l *Level) Update(g *Game) {
+	if l.tilesDestoyedCount > tilesDestroyedEnemyUpdateTresh {
+		l.tilesDestoyedCount = 0
+		var player *PlayerI
+		for player = range g.playerHolder.Each() {
+			var pather *Pather = (*player).Pather()
+			if pather != nil {
+				pather.pathIndexed = false
+			}
+		}
+	}
 }

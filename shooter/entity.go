@@ -2,6 +2,7 @@
 
 import (
 	"github.com/google/uuid"
+	"iter"
 )
 
 type Entity interface {
@@ -67,4 +68,18 @@ func (eh *EntityHolder[T]) Clean() {
 		}
 	}
 	eh.entities = entities
+}
+
+func (eh *EntityHolder[T]) Each() iter.Seq[*T] {
+	return func(yield func(*T) bool) {
+		for _, ee := range eh.entities {
+			if ee.data == nil {
+				continue
+			}
+
+			if !yield(ee.data) {
+				return
+			}
+		}
+	}
 }

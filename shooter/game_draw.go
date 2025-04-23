@@ -48,6 +48,7 @@ func (g *Game) DrawDebug(screen *ebiten.Image) {
 			"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes,
 			"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies,
 			"\ngun: ", fmt.Sprintf("%+v", g.player.Gun()),
+			"\nlevel.tilesDestoyedCount:", fmt.Sprint(g.level.tilesDestoyedCount),
 		))
 	}
 }

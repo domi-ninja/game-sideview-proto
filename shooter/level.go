@@ -271,6 +271,14 @@ func (l *Level) explode(g *Game, gx int, gy int, gunType *GunType) {
 	wy := int(math.Floor(gunType.explosiveRange / BoxSize))
 	for dx := -wx; dx <= wx; dx++ {
 		for dy := -wy; dy <= wy; dy++ {
+			tile := g.level.GetTileSafe(gx+dx, gy+dy)
+			if tile == nil {
+				continue
+			}
+			if float64(dx*dx*BoxSize)+float64(dy*dy*BoxSize) >
+				gunType.explosiveRange*gunType.explosiveRange {
+				continue
+			}
 			l.damageTile(g, gx+dx, gy+dy, gunType)
 		}
 	}
@@ -286,7 +294,8 @@ func (l *Level) damageTile(g *Game, gx int, gy int, gunType *GunType) {
 	if tile.health <= 0 {
 		if tile.tt.destroyInto != "" {
 			//g.level.tiles[gx][gy] =
-			tile.color = &getTileType(tile.tt.destroyInto).color
+			tt := getTileType(tile.tt.destroyInto)
+			g.level.tiles[gx][gy] = NewTile(*tile.pos, *tile.size, tt.color, *tt)
 			tile.tt = *getTileType(tile.tt.destroyInto)
 			return
 		}

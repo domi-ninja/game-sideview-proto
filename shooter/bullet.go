@@ -18,7 +18,7 @@ type Bullet struct {
 	faction     int
 }
 
-const deathAnimationLength = 10
+const deathAnimationLength = 20
 
 func (g *Game) SpawnBullet(pos vector2.Vector2, angle float64, faction int, gunType *GunType) {
 	b := &Bullet{
@@ -62,12 +62,8 @@ func (g *Game) UpdateBullets() {
 			if tileHit != nil {
 				_, gx, gy := g.level.PosFromCoords(tileHit.pos.X, tileHit.pos.Y)
 				g.level.touched[gx][gy] = true
-				tileHit.health -= bullet.gunType.tileDamage
-				if tileHit.health <= 0 {
-					g.level.tiles[gx][gy] = nil
-					tileHit.health = 0
-				}
 				bullet.punchPoints -= tileHit.health
+				g.level.damageTile(g, gx, gy, bullet.gunType)
 				if bullet.punchPoints <= 0 {
 					bullet.destroyed = true
 					f := (tileHit.pos.X - bullet.pos.X) / bullet.speed.X

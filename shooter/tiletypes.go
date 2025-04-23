@@ -18,13 +18,12 @@ func (tt TT) HasFlag(flag int) bool {
 }
 
 const (
-	TTF_Air                = 1
-	TTF_Pinned             = 2
-	TTF_Glass              = 4
-	TTF_Stairs             = 8
-	TTF_DestroysIntoStairs = 16
-	TTF_SpawnDefender      = 32
-	TTF_SpawnAssaulter     = 64
+	TTF_Air            = 1
+	TTF_Pinned         = 2
+	TTF_Glass          = 4
+	TTF_Stairs         = 8
+	TTF_SpawnDefender  = 32
+	TTF_SpawnAssaulter = 64
 )
 
 func rgba(c int) *color.RGBA {
@@ -59,7 +58,7 @@ func TileTypes() map[color.RGBA]TT {
 			*rgba(0x000000): TT{
 				name:        "wall",
 				color:       color.RGBA{0x99, 0x99, 0x99, 0xff},
-				flags:       TTF_DestroysIntoStairs | TTF_Pinned,
+				flags:       TTF_Pinned,
 				health:      100,
 				destroyInto: "stairs",
 			},
@@ -77,7 +76,7 @@ func TileTypes() map[color.RGBA]TT {
 
 			*rgba(0x555555): TT{
 				name:   "stairs",
-				color:  *rgba(0x555555),
+				color:  *rgba(0x22bb00),
 				flags:  TTF_Stairs,
 				health: 100,
 			},

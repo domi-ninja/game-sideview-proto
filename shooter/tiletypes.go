@@ -19,8 +19,10 @@ const (
 	TTF_Glass              = 2
 	TTF_Stairs             = 4
 	TTF_DestroysIntoStairs = 8
-	TTF_SpawnEnemy         = 16
-	TTF_Pinned             = 32
+	TTF_SpawnDefender      = 16
+	TTF_SpawnAssault       = 32
+	TTF_SpawnThird         = 64
+	TTF_Pinned             = 512
 )
 
 var stairs = TT{
@@ -57,7 +59,7 @@ func TTs() map[color.RGBA]TT {
 
 		*rgba(0xff0000): TT{
 			color: *rgba(0xff0000),
-			flags: TTF_SpawnEnemy | TTF_Air,
+			flags: TTF_SpawnDefender | TTF_Air,
 		},
 	}
 }

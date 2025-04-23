@@ -52,7 +52,7 @@ func NewGame() *Game {
 		enemiesHolder: NewEntityHolder[Player](),
 	}
 	game.SpawnEnemies()
-
+	game.enemiesHolder.AddEntity(player)
 	return game
 }
 
@@ -106,7 +106,7 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight
 }
 
-func (g *Game) GetBoxCollisions(box1 *Box) []*Box {
+func (g *Game) GetPlayerCollisions(box1 *Box) []*Box {
 	results := make([]*Box, 0)
 	collided := false
 	for _, box2 := range g.level.boxes {
@@ -117,6 +117,7 @@ func (g *Game) GetBoxCollisions(box1 *Box) []*Box {
 			collided = true
 		}
 	}
+
 	Assert(!collided || len(results) > 0)
 	return results
 }

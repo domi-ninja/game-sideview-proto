@@ -18,6 +18,7 @@ type Player struct {
 	vel          *vector2.Vector2
 	box          *Box
 	gun          GunType
+	faction      int
 }
 
 func NewEnemy(pos vector2.Vector2) *Player {
@@ -49,8 +50,9 @@ func NewPlayer() *Player {
 				health: 1,
 			},
 		),
-		vel: &vector2.Vector2{0, 0},
-		gun: GunTypes[0],
+		vel:     &vector2.Vector2{0, 0},
+		gun:     GunTypes[0],
+		faction: 1,
 	}
 
 	Assert(p.box.pos.X != 0)
@@ -79,7 +81,7 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	var movedBox = p.box.Clone()
 
-	//resCurrent := g.GetBoxCollisions(p.box)
+	//resCurrent := g.GetPlayerCollisions(p.box)
 	//stuck := len(resCurrent) > 0
 	//g.AssertStop(!stuck)
 
@@ -104,7 +106,7 @@ func (p *Player) UpdatePlayer(g *Game) {
 		//line.start.Sub(&line.end).Dot()
 	}
 
-	allCollidedBoxes := g.GetBoxCollisions(movedBox)
+	allCollidedBoxes := g.GetPlayerCollisions(movedBox)
 	collidedBoxes := make([]*Box, 0)
 	for _, cb := range allCollidedBoxes {
 		if cb.tt.HasFlag(TTF_Stairs) {
@@ -127,7 +129,7 @@ func (p *Player) UpdatePlayer(g *Game) {
 		p.box.pos = movedBox.pos
 		legBox := p.box.Clone()
 		legBox.pos.Y += 2 + p.vel.Y
-		legColl := g.GetBoxCollisions(legBox)
+		legColl := g.GetPlayerCollisions(legBox)
 		if len(legColl) == 0 {
 			p.stateMachine.Fire(ptNoground)
 		} else {
@@ -220,5 +222,5 @@ func (p *Player) State() PlayerState {
 
 func (p *Player) SpawnBullet(g *Game, target vector2.Vector2) {
 	angle := p.Angle(target)
-	g.SpawnBullet(p.box.pos.X, p.box.pos.Y, angle, p.gun)
+	g.SpawnBullet(p.box.pos.X, p.box.pos.Y, angle, p.faction, p.gun)
 }

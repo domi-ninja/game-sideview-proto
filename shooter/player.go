@@ -1,7 +1,6 @@
 ﻿package shooter
 
 import (
-	"context"
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
@@ -20,10 +19,8 @@ type Player struct {
 	box          *Box
 }
 
-const (
-	psIdle = iota
-	psMove
-)
+const bounceFactorX = 0.5
+const playerFrictionX = 0.95
 
 func NewPlayer() *Player {
 	p := &Player{
@@ -45,40 +42,6 @@ func NewPlayer() *Player {
 	return p
 }
 
-func (p *Player) NewPlayerStateMachine() *stateless.StateMachine {
-	sm := stateless.NewStateMachine(
-		PlayerState{
-			id:       psIdle,
-			grounded: true,
-			moving:   false,
-		})
-	//sm.Configure(psIdle).Permit(p.onInput, moving)
-
-	//sm.Configure(stateRinging).
-	//	OnEntryFrom(triggerCallDialed, func(_ context.Context, args ...any) error {
-	//		onDialed(args[0].(string))
-	//		return nil
-	//	}).
-	//	Permit(triggerCallConnected, stateConnected)
-	//
-	//sm.Configure(stateConnected).
-	//	OnEntry(func(_ context.Context, _ ...any) error {
-	//		startCallTimer()
-	//		return nil
-	//	}).
-	//	OnExit(func(_ context.Context, _ ...any) error {
-	//		stopCallTimer()
-	//		return nil
-	//	}).
-	//	Permit(triggerLeftMessage, stateOffHook).
-	//	Permit(triggerPlacedOnHold, stateOnHold)
-	//
-	//// ...
-
-	//sm.Fire(triggerCallDialed, "qmuntal")
-	return sm
-}
-
 func (p *Player) UpdatePlayer(g *Game) {
 
 	log.Print("update1 ", p.box.pos)
@@ -93,7 +56,6 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	var movedBox = p.box.Clone()
 
-	coll := false
 	//steps := int(math.Ceil(math.Max(p.vel.Y/float64(BoxSize), p.vel.X/float64(BoxSize)))) + 1
 
 	//for step := 0; step < steps; step++ {
@@ -105,28 +67,24 @@ func (p *Player) UpdatePlayer(g *Game) {
 		p.vel.Y * f,
 	})
 
-	for _, box := range g.level.boxes {
-		box.debugColl = false
-		if box.Overlaps(movedBox) {
-			box.debugColl = true
-			coll = true
-			break
-		}
+	coll, _ := g.GetBoxCollisions(movedBox)
+
+	legBox := p.box.Clone()
+	legBox.pos.Y += 5
+	legColl, _ := g.GetBoxCollisions(legBox)
+	if !legColl {
+		p.stateMachine.Fire(ptNoground)
+	} else {
+		p.stateMachine.Fire(ptGround)
 	}
 
-	//	if coll {
-	//		break
-	//	}
-	//}
-
 	if coll {
-		p.vel = &vector2.Vector2{0, 0}
+		p.vel = &vector2.Vector2{-bounceFactorX * p.vel.X, 0}
 	} else {
 		p.box.pos = movedBox.pos
 	}
 
 	p.HandleInputDirect(g)
-
 }
 
 func (p *Player) HandleInputDirect(g *Game) {
@@ -138,12 +96,12 @@ func (p *Player) HandleInputDirect(g *Game) {
 
 	// Horizontal movement
 	if ebiten.IsKeyPressed(ebiten.KeyA) {
-		p.vel.X -= playerSpeed
+		p.vel.X -= playerSpeedX
 	}
 	if ebiten.IsKeyPressed(ebiten.KeyD) {
-		p.vel.X += playerSpeed
+		p.vel.X += playerSpeedX
 	}
-	p.vel.X *= 0.9
+	p.vel.X *= playerFrictionX
 
 	// Update shooting with delay
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {
@@ -179,18 +137,4 @@ func (p *Player) Angle(toScreenPos vector2.Vector2) float64 {
 	dx := float64(toScreenPos.X) - p.box.pos.X
 	dy := float64(toScreenPos.Y) - p.box.pos.Y
 	return math.Atan2(dy, dx)
-}
-
-type PlayerState struct {
-	grounded bool
-	moving   bool
-	id       int
-}
-
-func (p *Player) IsGrounded() bool {
-	state, err := p.stateMachine.State(context.Background())
-	if err != nil {
-		log.Fatal(err)
-	}
-	return state.(PlayerState).grounded
 }

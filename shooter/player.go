@@ -65,7 +65,7 @@ func NewPlayer(spawnPos vector2.Vector2) *Player {
 	return p
 }
 
-func (p *Player) UpdatePlayer(g *Game) {
+func (p *Player) Update(g *Game) {
 
 	if p.actor.grounded {
 		p.actor.pos = p.actor.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
@@ -88,10 +88,7 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 	g.DrawFilledBox(screen, p.actor.Box, *p.color, false)
 
 	Assert(!math.IsNaN(p.actor.pos.X))
-	if p.actor.pos.X > ScreenWidth || p.actor.pos.Y > ScreenHeight || p.actor.pos.X < 0 || p.actor.pos.Y < 0 {
-		g.DrawLine(screen, ScreenWidth/2, ScreenHeight/2, p.actor.pos.X, p.actor.pos.Y,
-			2., rgba(0xff00ff), true)
-	}
+
 	// Draw aim line
 	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y,
 		p.actor.pos.X+p.aim.X, p.actor.pos.Y+p.aim.Y, 2., &colorLine, true)

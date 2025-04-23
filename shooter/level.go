@@ -239,8 +239,8 @@ func (l *Level) spawnNpcs(filename string, g *Game) {
 		}
 		npcTypeId := levelNpcs[spawnIdx]
 		npcType := npcTypes[npcTypeId]
-		npc := NewNpc(*spawnPos, npcType)
-		g.playerHolder.AddEntity(npc)
+		var npc PlayerI = NewNpc(*spawnPos, npcType)
+		g.playerHolder.AddEntity(&npc)
 	}
 
 }

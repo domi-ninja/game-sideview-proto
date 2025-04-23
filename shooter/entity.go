@@ -32,7 +32,7 @@ func (e *EntityEntry[T]) Void() {
 	e.data = nil
 }
 
-func (eh *EntityHolder[T]) AddEntity(data T) {
+func (eh *EntityHolder[T]) AddEntity(data *T) {
 
 	inserted := false
 	for i, e := range eh.entities {
@@ -41,7 +41,7 @@ func (eh *EntityHolder[T]) AddEntity(data T) {
 			newEntity := &EntityEntry[T]{
 				index: i,
 				id:    uuid.New(),
-				data:  &data,
+				data:  data,
 			}
 
 			eh.entities[i] = newEntity
@@ -54,7 +54,7 @@ func (eh *EntityHolder[T]) AddEntity(data T) {
 			&EntityEntry[T]{
 				index: len(eh.entities),
 				id:    uuid.New(),
-				data:  &data,
+				data:  data,
 			})
 	}
 }

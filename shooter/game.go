@@ -46,7 +46,6 @@ func NewDebugCollBox(box *Box, col *color.RGBA) *DebugCollBox {
 }
 
 type Game struct {
-	player        *Player
 	level         *Level
 	bulletsHolder *EntityHolder[Bullet]
 	mouse         vector2.Vector2
@@ -64,6 +63,7 @@ type Game struct {
 	font *text.GoTextFace
 
 	playerHolder *EntityHolder[PlayerI]
+	player       PlayerI
 }
 
 type DebugTimes struct {
@@ -78,8 +78,6 @@ type OptGridCell struct {
 	level *Level
 	hit   bool
 }
-
-func HandlePlayerInput() {}
 
 func NewGame() *Game {
 
@@ -96,8 +94,9 @@ func NewGame() *Game {
 	}
 
 	g.level = LevelFromImage("levels/1.png", g)
-	g.player = NewPlayer(*g.level.spawns[SPAWN_DEFENDER][0])
-	g.playerHolder.AddEntity(g.player)
+	var player PlayerI = NewPlayer(*g.level.spawns[SPAWN_DEFENDER][0])
+	g.player = player
+	g.playerHolder.AddEntity(&player)
 	g.level.spawnNpcs("levels/1.png", g)
 
 	g.LoadFonts()
@@ -131,8 +130,7 @@ func (g *Game) Update() error {
 	// Update mouse position
 	mouseX, mouseY := ebiten.CursorPosition()
 	g.mouse = vector2.Vector2{float64(mouseX), float64(mouseY)}
-	g.player.UpdatePlayer(g)
-	time2_UpdatePlayer := time.Since(start)
+
 	start = time.Now()
 	g.UpdateBullets()
 	time3_UpdateBullets := time.Since(start)
@@ -140,16 +138,16 @@ func (g *Game) Update() error {
 	//g.UpdateBoxes()
 	time4_UpdateBoxes := time.Since(start)
 	start = time.Now()
-	//g.UpdateEnemies()
-	time5_UpdateEnemies := time.Since(start)
+	g.UpdatePlayers()
+	time5_UpdatePlayers := time.Since(start)
 	start = time.Now()
 
 	g.debugTimes = &DebugTimes{}
 	g.debugTimes.time1_bulletHolder_clean = time1_bulletHolder_clean.Milliseconds()
-	g.debugTimes.time2_UpdatePlayer = time2_UpdatePlayer.Milliseconds()
 	g.debugTimes.time3_UpdateBullets = time3_UpdateBullets.Milliseconds()
 	g.debugTimes.time4_UpdateBoxes = time4_UpdateBoxes.Milliseconds()
-	g.debugTimes.time5_UpdateEnemies = time5_UpdateEnemies.Milliseconds()
+	g.debugTimes.time5_UpdateEnemies = time5_UpdatePlayers.Milliseconds()
+
 	return nil
 }
 
@@ -232,4 +230,13 @@ func (g *Game) UpdateBoxes() {
 	//}
 	//
 	//g.level.tiles = newBoxes
+}
+
+func (g *Game) UpdatePlayers() {
+	for _, p := range g.playerHolder.entities {
+		if p.data == nil {
+			continue
+		}
+		(*p.data).Update(g)
+	}
 }

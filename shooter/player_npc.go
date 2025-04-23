@@ -20,6 +20,11 @@ type Npc struct {
 	shotCool int
 }
 
+func (p *Npc) DebugStateStr() string {
+	//TODO implement me
+	panic("implement me")
+}
+
 func NewNpc(spawnPos vector2.Vector2, npcType *NpcType) *Npc {
 	p := &Npc{
 		color: &colorPlayer,
@@ -28,7 +33,7 @@ func NewNpc(spawnPos vector2.Vector2, npcType *NpcType) *Npc {
 		faction: npcType.Faction,
 		aim:     &vector2.Vector2{0, 0},
 		actor: NewActor(*NewBox(
-			spawnPos,
+			*spawnPos.Add(&vector2.Vector2{0, -playerSizeY * 0.5}),
 			vector2.Vector2{playerSizeX, playerSizeY},
 		)),
 	}
@@ -42,7 +47,7 @@ func (p *Npc) Actor() *Actor {
 	return p.actor
 }
 
-func (p *Player) Update(g *Game) {
+func (p *Npc) Update(g *Game) {
 
 	if p.actor.grounded {
 		p.actor.pos = p.actor.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
@@ -52,12 +57,10 @@ func (p *Player) Update(g *Game) {
 	} else {
 		p.actor.Vel = p.actor.Vel.Add(&vector2.Vector2{0, gravity})
 	}
-	g.HandleInputDirect(p)
 
 	againstBoxes := p.actor.GetBoxCollisions(g, &vector2.Vector2{p.actor.Vel.X, p.actor.Vel.Y})
 	p.actor.runCollision(g, againstBoxes)
 	p.actor.pos = p.actor.pos.Add(p.actor.Vel)
-	g.cameraPos = p.actor.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
 }
 
 func (p *Npc) Draw(g *Game, screen *ebiten.Image) {
@@ -65,10 +68,7 @@ func (p *Npc) Draw(g *Game, screen *ebiten.Image) {
 	g.DrawFilledBox(screen, p.actor.Box, *p.color, false)
 
 	Assert(!math.IsNaN(p.actor.pos.X))
-	if p.actor.pos.X > ScreenWidth || p.actor.pos.Y > ScreenHeight || p.actor.pos.X < 0 || p.actor.pos.Y < 0 {
-		g.DrawLine(screen, ScreenWidth/2, ScreenHeight/2, p.actor.pos.X, p.actor.pos.Y,
-			2., rgba(0xff00ff), true)
-	}
+
 	// Draw aim line
 	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y,
 		p.actor.pos.X+p.aim.X, p.actor.pos.Y+p.aim.Y, 2., &colorLine, true)

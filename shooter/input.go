@@ -18,7 +18,7 @@ func (g *Game) HandleInputDirect(p *Player) {
 	//	}
 	//}
 
-	Assert(g.player.actor.pos.X != 0)
+	Assert(g.player.Actor().pos.X != 0)
 
 	dx, dy := p.ScreencordsVector(g, &g.mouse)
 	//angle := math.Atan2(dy, dx)
@@ -85,7 +85,7 @@ func (g *Game) HandleInputDirect(p *Player) {
 			p.actor.Vel.X *= playerSpeedXSlowdown
 		}
 
-		if inpututil.IsKeyJustPressed(ebiten.KeySpace) && g.player.actor.grounded {
+		if inpututil.IsKeyJustPressed(ebiten.KeySpace) && g.player.Actor().grounded {
 			p.actor.Vel = &vector2.Vector2{p.actor.Vel.X, playerJumpVelocityY}
 		}
 		//if ebiten.IsKeyPressed(ebiten.KeyW) {

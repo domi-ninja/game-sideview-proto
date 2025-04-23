@@ -11,8 +11,6 @@ import (
 	"math"
 	"math/rand/v2"
 	"os"
-	"path"
-	"strings"
 )
 
 type Level struct {
@@ -240,8 +238,7 @@ func LevelNpcs(levelName string) map[string][]int {
 	}
 }
 
-func (l *Level) spawnNpcs(filename string, g *Game) {
-	levelName := strings.ReplaceAll(path.Base(filename), ".png", "")
+func (l *Level) spawnNpcs(levelName string, g *Game) {
 
 	levelNpcs := LevelNpcs(levelName)[levelName]
 	npcTypes := NpcTypes()

@@ -97,7 +97,7 @@ func NewGame() *Game {
 	var player PlayerI = NewPlayer(*g.level.spawns[SPAWN_DEFENDER][0])
 	g.player = player
 	g.playerHolder.AddEntity(&player)
-	g.level.spawnNpcs("levels/1.png", g)
+	g.level.spawnNpcs("1", g)
 
 	g.LoadFonts()
 	return g

@@ -1,20 +1,25 @@
 package shooter
 
 import (
+	"bytes"
 	"fmt"
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
+	"github.com/hajimehoshi/ebiten/v2/examples/resources/fonts"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image/color"
+	"log"
 	"math"
 	"time"
 )
 
 const (
-	ScreenWidth  = 1920
-	ScreenHeight = 1080
-	playerSizeX  = 20
-	playerSizeY  = 30
+	ScreenWidth  = 1600
+	ScreenHeight = 800
+	playerSizeX  = 30
+	playerSizeY  = 40
 	playerSpeedX = .5
 	gravity      = 1
 	jumpForce    = -10.0
@@ -26,7 +31,8 @@ const (
 	LevelWidth  = 100
 	LevelHeight = 100
 
-	cameraSpeed = 10
+	cameraSpeed      = 10
+	levelDrawPadding = 50
 )
 
 type Game struct {
@@ -44,6 +50,8 @@ type Game struct {
 
 	debugTimes               DebugTimes
 	actorCollisionDebugBoxes []*Box
+
+	font *text.GoTextFace
 }
 
 type DebugTimes struct {
@@ -76,9 +84,23 @@ func NewGame() *Game {
 
 		cameraPos: &vector2.Vector2{0, 0},
 	}
+	game.LoadFonts()
 	//game.SpawnEnemies()
 	game.enemiesHolder.AddEntity(player)
 	return game
+}
+
+func (g *Game) LoadFonts() {
+	fontSrc, err := text.NewGoTextFaceSource(bytes.NewReader(fonts.PressStart2P_ttf))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	g.font = &text.GoTextFace{
+		Source: fontSrc,
+		Size:   10,
+	}
+
 }
 
 func (g *Game) Update() error {
@@ -131,7 +153,8 @@ func (g *Game) Draw(screen *ebiten.Image) {
 		"\ntime2_UpdatePlayer:", g.debugTimes.time2_UpdatePlayer.Milliseconds(),
 		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets.Milliseconds(),
 		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes.Milliseconds(),
-		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds()))
+		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds(),
+	))
 
 	g.DrawLevel(screen)
 
@@ -141,7 +164,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	g.DrawBullets(screen)
 
-	//g.DrawDebug(screen)
+	g.DrawDebug(screen)
 
 }
 
@@ -232,12 +255,18 @@ func (g *Game) DrawDebug(screen *ebiten.Image) {
 
 func (g *Game) DrawLevel(screen *ebiten.Image) {
 
-	bounds := g.CamBounds()
-	bx1 := bounds.Start().X
-	by1 := bounds.Start().Y
-	bx2 := bounds.End().X
-	by2 := bounds.End().Y
+	g.DrawStrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,
+		ScreenHeight-levelDrawPadding*2, 2., rgba(0x666666), false)
+	vector.StrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,
+		ScreenHeight-levelDrawPadding*2, 1, rgba(0xffffff), false)
 
+	bx1 := g.cameraPos.X + levelDrawPadding
+	by1 := g.cameraPos.Y + levelDrawPadding
+	bx2 := g.cameraPos.X + ScreenWidth - levelDrawPadding
+	by2 := g.cameraPos.Y + ScreenHeight - levelDrawPadding
+
+	var first *Tile = nil
+	var firstX, firstY int
 	// Draw tiles
 	for x := 0; x < g.level.width; x++ {
 		for y := 0; y < g.level.height; y++ {
@@ -249,21 +278,30 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 					box.pos.Y > by2 {
 					continue
 				}
+
+				if first == nil {
+					first = box
+					firstX = x
+					firstY = y
+				}
 				g.DrawTile(screen, box, false)
 			}
 		}
 	}
+
+	text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
+	g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xffffff), g.font)
 }
 
-func (g *Game) CamBounds() *Box {
-	return NewBox(
-		*g.cameraPos.Add(&vector2.Vector2{
-			float64(ScreenWidth)*0.5 + 20,
-			float64(ScreenHeight)*0.5 + 20,
-		}),
-		vector2.Vector2{
-			float64(ScreenWidth) - 200,
-			float64(ScreenHeight) - 200,
-		},
-	)
-}
+//func (g *Game) CamBounds() *Box {
+//	return NewBox(
+//		*g.cameraPos.Add(&vector2.Vector2{
+//			float64(ScreenWidth) + levelDrawPadding,
+//			float64(ScreenHeight) + levelDrawPadding,
+//		}),
+//		vector2.Vector2{
+//			float64(ScreenWidth) - levelDrawPadding*2,
+//			float64(ScreenHeight) - levelDrawPadding*2,
+//		},
+//	)
+//}

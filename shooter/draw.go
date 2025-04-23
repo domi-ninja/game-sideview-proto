@@ -2,18 +2,22 @@
 
 import (
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image/color"
 )
 
 func (g *Game) DrawFilledBox(img *ebiten.Image, box *Box, col color.RGBA, aa bool) {
-	//
-	//if !g.CamBounds().IsAround(box.pos) {
-	//	return
-	//}
-	//vector.DrawFilledRect(img,
-	//	float32(box.Start().X-g.cameraPos.X), float32(box.Start().Y-g.cameraPos.Y),
-	//	float32(box.size.X), float32(box.size.Y), col, aa)
+
+	vector.DrawFilledRect(img,
+		float32(box.Start().X-g.cameraPos.X), float32(box.Start().Y-g.cameraPos.Y),
+		float32(box.size.X), float32(box.size.Y), col, aa)
+}
+
+func (g *Game) DrawFilledRect(img *ebiten.Image, x, y, w, h float64, col *color.RGBA, aa bool) {
+	vector.DrawFilledRect(img,
+		float32(x), float32(y), float32(w), float32(h),
+		col, aa)
 }
 
 func (g *Game) DrawTile(img *ebiten.Image, tile *Tile, aa bool) {
@@ -23,20 +27,24 @@ func (g *Game) DrawTile(img *ebiten.Image, tile *Tile, aa bool) {
 		float32(tile.size.X), float32(tile.size.Y), tile.color, aa)
 }
 
-func (g *Game) DrawFilledRect(img *ebiten.Image, x, y, w, h float64, col *color.RGBA, aa bool) {
-	rx := float32(x - g.cameraPos.X)
-	ry := float32(y - g.cameraPos.Y)
-
-	if rx < 0 || rx > float32(ScreenHeight) || ry < 0 || ry > float32(ScreenWidth) {
-		return
+func (g *Game) DrawText(screen *ebiten.Image, s string, x, y float64, col *color.RGBA, font *text.GoTextFace) {
+	op := &text.DrawOptions{
+		DrawImageOptions: ebiten.DrawImageOptions{
+			//ColorScale: ebiten.ColorScale{
+			//	float32(col.R) / 255.,
+			//	float32(col.G) / 255.,
+			//	float32(col.B) / 255.,
+			//	1.,
+			//},
+		},
+		LayoutOptions: text.LayoutOptions{},
 	}
-	vector.DrawFilledRect(img,
-		rx, ry, float32(w), float32(h),
-		col, aa)
+	op.GeoM.Translate(x-g.cameraPos.X, y-g.cameraPos.Y)
+	text.Draw(screen, s, font, op)
 }
 
 func (g *Game) DrawStrokeBox(img *ebiten.Image, box *Box, sw float64, col *color.RGBA, aa bool) {
-	vector.StrokeRect(img, float32(box.Start().X-g.cameraPos.X), float32(box.Start().X-g.cameraPos.Y), float32(box.size.X), float32(box.size.Y), float32(sw), col, aa)
+	vector.StrokeRect(img, float32(box.Start().X-g.cameraPos.X), float32(box.Start().Y-g.cameraPos.Y), float32(box.size.X), float32(box.size.Y), float32(sw), col, aa)
 }
 
 func (g *Game) DrawStrokeRect(img *ebiten.Image, x, y, w, h, sw float64, col *color.RGBA, aa bool) {

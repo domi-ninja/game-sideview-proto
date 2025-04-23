@@ -1,0 +1,244 @@
+﻿package shooter
+
+import (
+	"github.com/deeean/go-vector/vector2"
+	"log"
+)
+
+type Pather struct {
+	data           [][]int
+	level          *Level
+	tx             int
+	ty             int
+	collisionBoxes []*DebugCollBox
+	pathIndexed    bool
+}
+
+type Flag int
+
+const (
+	PatherFlag_ValidPath Flag = 1
+	PatherFlag_Visited   Flag = 2
+	PatherFlag_Path      Flag = 4
+)
+
+func (p *Pather) HasFlag(x int, y int, flag Flag) bool {
+	v := p.data[x][y]
+	return (v & int(flag)) != 0
+}
+
+func (p Pather) CalcPath(x, y, tx, ty int) {
+	p.tx = tx
+	p.ty = ty
+	if !p.pathIndexed {
+		p.pathIndexed = true
+		p.pathIndex()
+	}
+
+	trail := p.Bfs(x, y)
+	for _, np := range navPointsFromTrail(trail) {
+		log.Print(np)
+		p.data[np.x][np.y] = p.data[np.x][np.y] | int(PatherFlag_Path)
+	}
+
+}
+
+type pos struct {
+	x, y int
+	prev *pos
+}
+
+var deltas = []pos{
+	{-1, 0, nil},
+	{1, 0, nil},
+	{0, -1, nil},
+	{0, 1, nil},
+}
+
+func (p Pather) Bfs(x, y int) *pos {
+	queue := []*pos{{x, y, nil}}
+	timeout := 100000
+	found := false
+	var currentPos *pos = nil
+
+	for {
+		timeout--
+		if timeout < 0 {
+			break //not found
+		}
+
+		if len(queue) > 0 {
+			currentPos = queue[0]
+			x, y = queue[0].x, queue[0].y
+			queue = queue[1:] //next
+		} else {
+			break // not found
+		}
+
+		if x == p.tx && y == p.ty {
+			found = true
+			break
+		}
+
+		if x < 0 || x >= p.level.width || y < 0 || y >= p.level.height {
+			continue
+		}
+
+		if p.HasFlag(x, y, PatherFlag_Visited) {
+			continue
+		}
+
+		if !p.HasFlag(x, y, PatherFlag_ValidPath) {
+			continue
+		}
+
+		p.data[x][y] = p.data[x][y] | int(PatherFlag_Visited)
+
+		for _, d := range deltas {
+			x2, y2 := x+d.x, y+d.y
+
+			if x2 < 0 || x2 >= p.level.width || y2 < 0 || y2 >= p.level.height {
+				continue
+			}
+
+			queue = append(queue, &pos{x2, y2, currentPos})
+		}
+
+	}
+
+	if found {
+		for currentPos.prev != nil {
+			//p.data[currentPos.x][currentPos.y] = p.data[currentPos.x][currentPos.y] | int(PatherFlag_Path)
+			currentPos = currentPos.prev
+
+		}
+		return currentPos
+	}
+	return nil
+}
+
+func navPointsFromTrail(ll *pos) []pos {
+	navPoints := make([]pos, 0)
+
+	dx, dy, pdx, pdy := 0, 0, 0, 0
+	for {
+		if ll == nil {
+			break
+		}
+		
+		if ll.prev == nil {
+			navPoints = append(navPoints, *ll)
+			break
+		}
+		dx, dy = ll.x-ll.prev.x, ll.y-ll.prev.y
+		log.Println(dx, dy)
+		if dx != pdx || dy != pdy {
+			pdx = dx
+			pdy = dy
+			navPoints = append(navPoints, *ll)
+
+		}
+
+		ll = ll.prev
+	}
+
+	return navPoints
+}
+
+func traversable(tt TT) bool {
+	return (tt.HasFlag(TTF_Air) ||
+		tt.HasFlag(TTF_Stairs))
+}
+
+func (p Pather) DrawDebug(g *Game) {
+
+	if p.collisionBoxes == nil {
+		p.collisionBoxes = make([]*DebugCollBox, 0)
+		for x := 0; x < p.level.width; x++ {
+			for y := 0; y < p.level.height; y++ {
+				if p.data[x][y] == 0 {
+					continue
+				}
+
+				newBox := NewBox(
+					vector2.Vector2{
+						(float64(x) + 0.5) * BoxSize,
+						(float64(y) + 0.5) * BoxSize,
+					},
+					vector2.Vector2{
+						X: BoxSize,
+						Y: BoxSize,
+					},
+				)
+
+				color := 0
+				if p.HasFlag(x, y, PatherFlag_Visited) {
+					color += 0x00ff00
+				}
+				if p.HasFlag(x, y, PatherFlag_ValidPath) {
+					color += 0xff0000
+				}
+				if p.HasFlag(x, y, PatherFlag_Path) {
+					color += 0x0000ff
+				}
+				p.collisionBoxes = append(p.collisionBoxes, NewDebugCollBox(
+					newBox,
+					rgba(color),
+				),
+				)
+			}
+		}
+	}
+
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, p.collisionBoxes...)
+
+}
+
+func (p *Pather) pathIndex() {
+	for x := 0; x < p.level.width; x++ {
+		for y := 0; y < p.level.height; y++ {
+			fatUp := 3
+			if !p.level.passable(x, y) {
+				continue
+			}
+
+			jumpable := false
+			for jh := 1; jh <= 7; jh++ {
+				if p.level.standable(x, y+jh) {
+					jumpable = true
+					break
+				}
+			}
+			if !jumpable {
+				continue
+			}
+
+			valid := true
+			for fy := 1; fy < fatUp; fy++ {
+				if !p.level.passable(x, y-fy) {
+					//passable
+					valid = false
+					break
+				}
+			}
+
+			if valid {
+				p.data[x][y] = p.data[x][y] | int(PatherFlag_ValidPath)
+			}
+		}
+	}
+
+}
+
+func NewPather(level *Level) *Pather {
+	p := &Pather{
+		level: level,
+		data:  make([][]int, level.width*level.height),
+	}
+
+	for x := 0; x < level.width; x++ {
+		p.data[x] = make([]int, level.height)
+	}
+
+	return p
+}

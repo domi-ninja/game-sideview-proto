@@ -299,3 +299,17 @@ func (l *Level) damageTile(g *Game, gx int, gy int, gunType *GunType) {
 		g.level.tiles[gx][gy] = nil
 	}
 }
+
+func (l *Level) passable(x int, y int) bool {
+	if tile := l.GetTileSafe(x, y); tile == nil || (tile.tt.HasFlag(TTF_Air) || tile.tt.HasFlag(TTF_Stairs)) {
+		return true
+	}
+	return false
+}
+
+func (l *Level) standable(x int, y int) bool {
+	if tile := l.GetTileSafe(x, y); tile != nil && !(tile.tt.HasFlag(TTF_Air)) {
+		return true
+	}
+	return false
+}

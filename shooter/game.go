@@ -30,7 +30,7 @@ const (
 	LevelHeight = 100
 
 	cameraSpeed      = 10
-	levelDrawPadding = 50
+	levelDrawPadding = 10
 )
 
 type DebugCollBox struct {

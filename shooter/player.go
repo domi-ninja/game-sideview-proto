@@ -67,7 +67,7 @@ func NewPlayer(spawnPos vector2.Vector2) *Player {
 			vector2.Vector2{playerSizeX, playerSizeY},
 		)),
 
-		gfx: NewPlayerGfx("player"),
+		gfx: NewPlayerGfx("human1"),
 	}
 
 	Assert(p.actor.pos.X != 0)
@@ -97,7 +97,7 @@ func (p *Player) Update(g *Game) {
 
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
-	g.DrawFilledBox(screen, p.actor.Box, *p.color, false)
+	//g.DrawFilledBox(screen, p.actor.Box, *p.color, false)
 
 	Assert(!math.IsNaN(p.actor.pos.X))
 
@@ -105,15 +105,26 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y,
 		p.actor.pos.X+p.aim.X, p.actor.pos.Y+p.aim.Y, 2., &colorLine, true)
 
-	// debug coll draw
-	for _, c := range p.actor.Corners() {
-		g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1., rgba(0xff00ff), false)
-	}
+	//// debug coll draw
+	//for _, c := range p.actor.Corners() {
+	//	g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1., rgba(0xff00ff), false)
+	//}
 
 	start := p.actor.Start()
-	start = *start.Add(&vector2.Vector2{-6, 0})
-	flipped := !p.actor.right && p.actor.left
-	g.DrawImage(screen, p.gfx.Image(PlayerAnimation_run), start, flipped)
+	start = *start.Add(&vector2.Vector2{-14, -8})
+	if !p.actor.grounded {
+		g.DrawImage(screen, p.gfx.Image(PlayerAnimation_jumping, 1), start, p.actor.lastLeft)
+	} else {
+		if math.Abs(p.actor.Vel.X) < 0.2 {
+			if p.actor.dropping {
+				g.DrawImage(screen, p.gfx.Image(PlayerAnimation_crouching, 1), start, p.actor.lastLeft)
+			} else {
+				g.DrawImage(screen, p.gfx.Image(PlayerAnimation_idle, 1), start, p.actor.lastLeft)
+			}
+		} else {
+			g.DrawImage(screen, p.gfx.Image(PlayerAnimation_run, math.Abs(p.actor.Vel.X)/playerSpeedX), start, p.actor.lastLeft)
+		}
+	}
 
 }
 

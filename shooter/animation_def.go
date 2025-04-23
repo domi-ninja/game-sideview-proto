@@ -3,17 +3,14 @@
 import "github.com/hajimehoshi/ebiten/v2"
 
 type AnimationDef struct {
-	start, end int
-	images     []*ebiten.Image
+	images    []*ebiten.Image
+	fpsFactor float64
+	len       int
 }
 
-func (a AnimationDef) FramesCount() int {
-	return a.end - a.start + 1
-}
-
-func NewAnimationDef(start int, end int) *AnimationDef {
+func NewAnimationDef(len int, fps int) *AnimationDef {
 	return &AnimationDef{
-		start: start,
-		end:   end,
+		len:       len,
+		fpsFactor: float64(fps) / 60.,
 	}
 }

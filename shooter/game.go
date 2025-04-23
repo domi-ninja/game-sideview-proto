@@ -16,7 +16,7 @@ const (
 	ScreenWidth          = 1600
 	ScreenHeight         = 800
 	playerSizeX          = 20
-	playerSizeY          = 32
+	playerSizeY          = 40
 	playerSpeedX         = 5
 	gravity              = 1
 	playerJumpVelocityY  = 10.0
@@ -24,7 +24,7 @@ const (
 
 	bounceFactorX   = 0.5
 	playerFrictionX = 0.95
-	BoxSize         = 10
+	BoxSize         = 8
 
 	LevelWidth  = 100
 	LevelHeight = 100
@@ -138,8 +138,8 @@ func (g *Game) Update() error {
 
 var colorBullet = *rgba(0xffff00)
 var colorPlayer = randomColor(0xff)
-var colorLine = randomColor(0xff)
-var bgColor = randomColor(0x44)
+var colorLine = *rgba(0xff0000)
+var bgColor = *rgba(0xaaaaff)
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight

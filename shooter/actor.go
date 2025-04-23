@@ -17,6 +17,7 @@ type Actor struct {
 	jumping  bool
 	left     bool
 	right    bool
+	lastLeft bool
 }
 
 func NewActor(box Box) *Actor {
@@ -199,8 +200,10 @@ func (p *Actor) ApplyInputs() {
 	if p.left && p.right {
 	} else if p.left {
 		p.Vel.X = -playerSpeedX
+		p.lastLeft = true
 	} else if p.right {
 		p.Vel.X = playerSpeedX
+		p.lastLeft = false
 	} else {
 		p.Vel.X *= playerSpeedXSlowdown
 	}

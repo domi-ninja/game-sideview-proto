@@ -5,42 +5,66 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"image"
 	"log"
+	"math"
 )
 
 type PlayerAnimation int
 
 const (
-	PlayerAnimation_idle    PlayerAnimation = iota
-	PlayerAnimation_run     PlayerAnimation = iota
-	PlayerAnimation_wounded PlayerAnimation = iota
-	PlayerAnimation_dead    PlayerAnimation = iota
+	PlayerAnimation_idle      PlayerAnimation = iota
+	PlayerAnimation_crouching PlayerAnimation = iota
+	PlayerAnimation_jumping   PlayerAnimation = iota
+	PlayerAnimation_run       PlayerAnimation = iota
+	PlayerAnimation_wounded   PlayerAnimation = iota
+	PlayerAnimation_dead      PlayerAnimation = iota
 
-	FrameSize = 32
+	FrameSize = 48
 )
 
-type PlayerGfx struct {
+type PlayerGfxDef struct {
 	animations map[PlayerAnimation]*AnimationDef
 	img        *ebiten.Image
 }
 
-func (g PlayerGfx) Image(playerAnimId PlayerAnimation) *ebiten.Image {
-	return g.animations[playerAnimId].images[0]
+func (g *PlayerGfx) Image(playerAnimId PlayerAnimation, animationSpeed float64) *ebiten.Image {
+	animation := g.PlayerGfxDef.animations[playerAnimId]
+	g.currentFrame += animationSpeed * animation.fpsFactor
+	if g.currentFrame >= float64(animation.len) {
+		g.currentFrame = 0
+	}
+	log.Print(playerAnimId, (math.Floor(g.currentFrame)))
+	return animation.images[int(math.Floor(g.currentFrame))]
+}
+
+type PlayerGfx struct {
+	*PlayerGfxDef
+	currentFrame float64
 }
 
 func NewPlayerGfx(atlasName string) *PlayerGfx {
+	gfx := &PlayerGfx{
+		// TODO not like this
+		PlayerGfxDef: NewPlayerGfxDef(atlasName),
+	}
+	return gfx
+}
+
+func NewPlayerGfxDef(atlasName string) *PlayerGfxDef {
 	atlasFileName := "levels/" + atlasName + ".png"
 	img, _, err := ebitenutil.NewImageFromFile(atlasFileName)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	gfx := &PlayerGfx{
+	gfx := &PlayerGfxDef{
 		img: img,
 		animations: map[PlayerAnimation]*AnimationDef{
-			PlayerAnimation_idle:    NewAnimationDef(1, 1),
-			PlayerAnimation_run:     NewAnimationDef(2, 4),
-			PlayerAnimation_wounded: NewAnimationDef(5, 5),
-			PlayerAnimation_dead:    NewAnimationDef(6, 6),
+			PlayerAnimation_idle:      NewAnimationDef(1, 15),
+			PlayerAnimation_crouching: NewAnimationDef(1, 15),
+			PlayerAnimation_jumping:   NewAnimationDef(2, 15),
+			PlayerAnimation_run:       NewAnimationDef(2, 15),
+			PlayerAnimation_wounded:   NewAnimationDef(1, 15),
+			PlayerAnimation_dead:      NewAnimationDef(1, 0),
 		},
 	}
 
@@ -49,12 +73,13 @@ func NewPlayerGfx(atlasName string) *PlayerGfx {
 	return gfx
 }
 
-func (g PlayerGfx) loadAnimationFrames(img *ebiten.Image) {
+func (g PlayerGfxDef) loadAnimationFrames(img *ebiten.Image) {
 	sheetIdx := 0
-	for _, animation := range g.animations {
-		animation.images = make([]*ebiten.Image, animation.FramesCount())
-		for af := 0; af < animation.FramesCount(); af++ {
-			animation.images[af] = img.SubImage(image.Rect(sheetIdx*FrameSize, 0, FrameSize, FrameSize)).(*ebiten.Image)
+	for animationId, animation := range g.animations {
+		animation.images = make([]*ebiten.Image, animation.len)
+		for af := 0; af < animation.len; af++ {
+			log.Print("animationId", animationId, sheetIdx*FrameSize)
+			animation.images[af] = img.SubImage(image.Rect(sheetIdx*FrameSize, 0, sheetIdx*FrameSize+FrameSize, FrameSize)).(*ebiten.Image)
 			sheetIdx++
 		}
 	}

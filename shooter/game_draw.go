@@ -55,6 +55,8 @@ func (g *Game) DrawDebug(screen *ebiten.Image) {
 
 func (g *Game) DrawLevel(screen *ebiten.Image) {
 
+	//screen.DrawImage()
+	
 	g.DrawStrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,
 		ScreenHeight-levelDrawPadding*2, 2., rgba(0x666666), false)
 	vector.StrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,

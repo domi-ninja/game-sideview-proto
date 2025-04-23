@@ -6,7 +6,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/qmuntal/stateless"
 	"image/color"
-	"log"
 	"math"
 )
 
@@ -47,15 +46,17 @@ func NewPlayer() *Player {
 		box: NewBox(
 			vector2.Vector2{
 				ScreenWidth / 4,
-				460,
+				1200,
 			},
 			vector2.Vector2{playerSizeX, playerSizeY},
 		),
-		color:   &colorPlayer,
-		vel:     &vector2.Vector2{0, 0},
-		gun:     GunTypes[0],
-		faction: 1,
-		aim:     &vector2.Vector2{0, 0},
+		color:     &colorPlayer,
+		vel:       &vector2.Vector2{0, 0},
+		gun:       GunTypes[0],
+		faction:   1,
+		aim:       &vector2.Vector2{0, 0},
+		debugVelX: 500,
+		debugVelY: 200,
 	}
 
 	Assert(p.box.pos.X != 0)
@@ -71,17 +72,17 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	p.box.pos = p.box.pos.Add(p.vel)
 
-	againstBoxes := p.GetBoxCollisions(g, &vector2.Vector2{p.debugVelX, p.debugVelY})
-	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, againstBoxes...)
+	//debugHit := g.level.CollisionVectorToTile(p.box.pos, p.aim)
+	//if debugHit != nil {
+	//	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, debugHit.Box)
+	//}
 
-	debugHit := g.level.CollisionVectorToTile(p.box.pos, p.aim)
-	if debugHit != nil {
-		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, debugHit.Box)
-	}
+	againstBoxes := p.GetBoxCollisions(g, &vector2.Vector2{p.debugVelX, p.debugVelY})
+	//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, againstBoxes...)
 
 	p.vel = p.vel.MulScalar(0.9)
 	test, test2 := p.MoveAndSlideTest(g, againstBoxes)
-	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, test, test2)
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(test, rgba(0xff0000)), NewDebugCollBox(test2, rgba(0x00ff00)))
 }
 
 func (p *Player) MoveAndSlideTest(g *Game, againstBoxes []*Box) (*Box, *Box) {
@@ -90,25 +91,43 @@ func (p *Player) MoveAndSlideTest(g *Game, againstBoxes []*Box) (*Box, *Box) {
 
 	movedBox.pos = movedBox.pos.Add(p.vel).Add(&vector2.Vector2{p.debugVelX, p.debugVelY})
 
-	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, movedBox)
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(movedBox, rgba(0x0000fff)))
 
+	vel := vector2.Vector2{p.debugVelX, p.debugVelY}
 	signX, signY := 1, 1
-	minY := float64(g.level.height * BoxSize)
 	if signX > 0 && signY > 0 {
 		for _, b := range againstBoxes {
-			if b.Start().X > movedBox.End().X || b.End().X < movedBox.Start().X {
+			boxCorner1 := b.Start()
+			boxCorner2 := b.Corners()[1]
+
+			playerCornerPos1 := g.player.box.Corners()[3]
+			playerCornerPos2 := g.player.box.End()
+			playerCornerToTopOfBoxVelFactor := (boxCorner1.Y - playerCornerPos1.Y) / vel.Y
+			potentialHitAtVelVector1 := vel.MulScalar(playerCornerToTopOfBoxVelFactor).Add(&playerCornerPos1)
+			potentialHitAtVelVector2 := vel.MulScalar(playerCornerToTopOfBoxVelFactor).Add(&playerCornerPos2)
+
+			if boxCorner1.X > potentialHitAtVelVector1.X && boxCorner1.X < potentialHitAtVelVector2.X {
+				g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(b, rgba(0x0055aa)))
+				//collision!
 				continue
 			}
 
-			if b.Start().Y < minY {
-				minY = b.Start().Y
-				g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, b)
+			if boxCorner2.X > potentialHitAtVelVector1.X && boxCorner2.X < potentialHitAtVelVector2.X {
+				g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(b, rgba(0xaa5500)))
+				//collision!
+				continue
 			}
 		}
+		//	if b.Start().X > movedBox.End().X || b.End().X < movedBox.Start().X {
+		//		continue
+		//	}
+		//
+		//	if b.Start().Y < minY {
+		//		minY = b.Start().Y
+		//		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, b)
+		//	}
 	}
 
-	log.Print(movedBox.pos.Y, ",", collidedBox.pos.Y, ",", minY)
-	collidedBox.pos = collidedBox.pos.Add(&vector2.Vector2{0, minY - p.box.End().Y})
 	return movedBox, collidedBox
 }
 
@@ -131,11 +150,11 @@ func (p *Player) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box
 		for y1 := -playerBoxesHeight - 2 + paddingYS; y1 < playerBoxesHeight*2+1+paddingYE; y1++ {
 			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
 			if tile != nil {
-				clone := tile.Box.Clone()
-				result = append(result, clone)
+				result = append(result, tile.Box)
 			}
 		}
 	}
+
 	return result
 }
 

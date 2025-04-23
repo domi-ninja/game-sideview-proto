@@ -78,7 +78,7 @@ func (g *Game) UpdateBullets() {
 					wy := int(math.Floor(bullet.gunType.explosiveRange / BoxSize))
 					for dx := -wx; dx <= wx; dx++ {
 						for dy := -wy; dy <= wy; dy++ {
-							tile := g.level.GetBoxSafe(gx+dx, gy+dy)
+							tile := g.level.GetTileSafe(gx+dx, gy+dy)
 							if tile == nil {
 								continue
 							}

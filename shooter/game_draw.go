@@ -99,22 +99,28 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 			if !g.level.touched[x][y] {
 				continue
 			}
-			box := &Box{
-				pos: &vector2.Vector2{
-					float64(x)*BoxSize + BoxSize/2,
-					float64(y)*BoxSize + BoxSize/2,
-				},
-				size: &vector2.Vector2{
-					BoxSize, BoxSize,
-				},
+			tile := g.level.GetTileSafe(x, y)
+			if tile == nil {
+				box := &Box{
+					pos: &vector2.Vector2{
+						float64(x)*BoxSize + BoxSize/2,
+						float64(y)*BoxSize + BoxSize/2,
+					},
+					size: &vector2.Vector2{
+						BoxSize, BoxSize,
+					},
+				}
+				if box.pos.X < bx1 ||
+					box.pos.Y < by1 ||
+					box.pos.X > bx2 ||
+					box.pos.Y > by2 {
+					continue
+				}
+
+				g.DrawFilledBox(screen, box, *rgba(0x440000), false)
+			} else {
+				g.DrawTile(screen, tile, false)
 			}
-			if box.pos.X < bx1 ||
-				box.pos.Y < by1 ||
-				box.pos.X > bx2 ||
-				box.pos.Y > by2 {
-				continue
-			}
-			g.DrawFilledBox(screen, box, *rgba(0x440000), false)
 		}
 	}
 }

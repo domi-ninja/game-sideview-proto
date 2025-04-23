@@ -109,7 +109,7 @@ func (p *Actor) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box 
 
 	for x1 := -playerBoxesWidth - 1 + paddingXS; x1 < playerBoxesWidth*2+paddingXE; x1++ {
 		for y1 := -playerBoxesHeight - 2 + paddingYS; y1 < playerBoxesHeight*2+1+paddingYE; y1++ {
-			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
+			tile := g.level.GetTileSafe(gridX+x1, gridY+y1)
 			if tile != nil {
 				if tile.tt.HasFlag(TTF_Air) {
 					continue

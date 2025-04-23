@@ -45,7 +45,7 @@ func (g *Game) DrawText(screen *ebiten.Image, s string, x, y float64, col *color
 
 func (g *Game) DrawStrokeBox(img *ebiten.Image, box *Box, strokeWidth float64, col *color.RGBA, aa bool) {
 	vector.StrokeRect(img, float32(box.Start().X-g.cameraPos.X),
-		float32(box.Start().Y-g.cameraPos.Y), float32(box.size.X), float32(box.size.Y), float32(strokeWidth), col, aa)
+		float32(box.Start().Y-g.cameraPos.Y), float32(box.size.X)-1, float32(box.size.Y)-1, float32(strokeWidth), col, aa)
 }
 
 func (g *Game) DrawStrokeRect(img *ebiten.Image, x, y, w, h, strokeWidth float64, col *color.RGBA, aa bool) {

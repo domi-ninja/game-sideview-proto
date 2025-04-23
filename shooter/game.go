@@ -20,7 +20,7 @@ const (
 	playerSizeY          = 40
 	playerSpeedX         = 5
 	gravity              = 1
-	playerJumpVelocityY  = -10.0
+	playerJumpVelocityY  = -15.0
 	playerSpeedXSlowdown = 0.8
 
 	bounceFactorX   = 0.5
@@ -65,6 +65,7 @@ type Game struct {
 
 	playerHolder           *EntityHolder[PlayerI]
 	player                 PlayerI
+	debugText              bool
 	debugLines             []*debugLine
 	patherDebugModeVisited bool
 	patherDebugModeValid   bool
@@ -196,14 +197,18 @@ func (g *Game) DebugInputs() bool {
 		return true
 	}
 
-	if ebiten.IsKeyPressed(ebiten.KeyF1) {
+	if ebiten.IsKeyPressed(ebiten.KeyF5) {
 		g.debugSlowdown = 100
 		g.stopped = false
 	}
 
-	if ebiten.IsKeyPressed(ebiten.KeyF2) {
+	if ebiten.IsKeyPressed(ebiten.KeyF6) {
 		g.debugSlowdown = 0
 		g.stopped = false
+	}
+
+	if ebiten.IsKeyPressed(ebiten.KeyF7) {
+		g.debugText = !g.debugText
 	}
 
 	if g.debugSlowdown != 0 {

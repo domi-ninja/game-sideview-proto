@@ -4,6 +4,7 @@ import (
 	"github.com/deeean/go-vector/vector2"
 	"image/color"
 	"log"
+	"math"
 	"slices"
 )
 
@@ -16,6 +17,8 @@ type Pather struct {
 	collisionBoxes []*DebugCollBox
 	pathIndexed    bool
 	nav            []pos
+	currentNavIdx  int
+	currentNavIter int
 }
 
 type Flag int
@@ -56,11 +59,13 @@ func (p *Pather) CalcPath(x, y, tx, ty int) {
 	}
 
 	ll := p.Bfs(x, y)
-	p.nav = navPointsFromTrail(ll)
+	p.nav = p.navPointsFromTrail(ll)
 	for _, np := range p.nav {
 		p.data[np.x][np.y] = p.data[np.x][np.y] | int(PatherFlag_Path)
 	}
 
+	p.currentNavIdx = 0
+	p.currentNavIter = 0
 }
 
 type pos struct {
@@ -132,30 +137,49 @@ func (p Pather) Bfs(x, y int) *pos {
 	return nil
 }
 
-func navPointsFromTrail(ll *pos) []pos {
-	
-	navPoints := make([]pos, 0)
+func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 
-	dx, dy, pdx, pdy := 0, 0, 0, 0
+	navPoints := make([]pos, 0)
+	slidDownTrail := make([]pos, 0)
+	var prev *pos = nil
 	for {
 		if ll == nil {
 			break
 		}
-
-		if ll.prev == nil {
-			navPoints = append(navPoints, *ll)
-			break
+		tp := &pos{
+			x:    ll.x,
+			y:    ll.y,
+			prev: prev,
 		}
-		dx, dy = ll.x-ll.prev.x, ll.y-ll.prev.y
-		if dx != pdx || dy != pdy {
-			pdx = dx
-			pdy = dy
-			navPoints = append(navPoints, *ll)
-
+		i := 0
+		p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
+		for !p.level.standable(tp.x, tp.y) {
+			Assert(i < 10)
+			i++
+			tp.y++
 		}
-
+		p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
+		slidDownTrail = append(slidDownTrail, *tp)
+		navPoints = append(navPoints, *tp)
+		prev = tp
 		ll = ll.prev
 	}
+
+	//dx, dy, pdx, pdy := 0, 0, 0, 0
+	//for i, t := range slidDownTrail {
+	//	if i == 0 {
+	//		continue
+	//	}
+	//
+	//	dx, dy = t.x-t.prev.x, t.y-t.prev.y
+	//	if dx != pdx || dy != pdy {
+	//		pdx = dx
+	//		pdy = dy
+	//		navPoints = append(navPoints, t)
+	//
+	//	}
+	//
+	//}
 
 	slices.Reverse(navPoints)
 	return navPoints
@@ -190,11 +214,11 @@ func (p Pather) DrawDebug(g *Game) {
 				color := 0
 				draw := false
 				if p.HasFlag(x, y, PatherFlag_Visited) && g.patherDebugModeVisited {
-					color += 0x00ff00
+					color += 0x005500
 					draw = true
 				}
 				if p.HasFlag(x, y, PatherFlag_ValidPath) && g.patherDebugModeValid {
-					color += 0xff0000
+					color += 0x330000
 					draw = true
 				}
 				if p.HasFlag(x, y, PatherFlag_Path) && g.patherDebugModePath {
@@ -248,7 +272,7 @@ func (p *Pather) pathIndex() {
 			}
 
 			jumpable := false
-			for jh := 1; jh <= 7; jh++ {
+			for jh := 1; jh <= 6; jh++ {
 				if p.level.standable(x, y+jh) {
 					jumpable = true
 					break
@@ -271,6 +295,48 @@ func (p *Pather) pathIndex() {
 				p.data[x][y] = p.data[x][y] | int(PatherFlag_ValidPath)
 			}
 		}
+	}
+
+}
+
+func (p *Pather) Stop() {
+	p.nav = []pos{}
+}
+
+func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, down, left, right bool) {
+
+	if len(p.nav) == 0 {
+		return
+	}
+
+	current := p.nav[p.currentNavIdx]
+	p.currentNavIter++
+	if p.currentNavIter > 20 && p.currentNavIdx > 0 {
+		p.currentNavIdx--
+	}
+	log.Print("idx:", p.currentNavIdx, " iter:", p.currentNavIter)
+
+	navPos := p.level.CoordsFromPos(current.x, current.y)
+
+	if reachedBox.IsAround(navPos) {
+		if p.currentNavIdx >= len(p.nav) {
+			p.Stop()
+			return
+		}
+		p.currentNavIter++
+	}
+	if math.Abs(navPos.X-reachedBox.pos.X)*2 > reachedBox.size.X {
+		if navPos.X > reachedBox.pos.X {
+			right = true
+		} else {
+			left = true
+		}
+	}
+
+	if math.Abs(navPos.Y-reachedBox.pos.Y)*2 > reachedBox.size.Y {
+		if navPos.Y < reachedBox.pos.Y {
+			jump = true
+			
 	}
 
 }

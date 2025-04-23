@@ -54,7 +54,7 @@ func (p *Npc) Actor() *Actor {
 
 func (p *Npc) Update(g *Game) {
 
-	p.SteerByPath()
+	p.SteerByPath(g)
 
 	if p.actor.grounded {
 		p.actor.pos = p.actor.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
@@ -82,10 +82,12 @@ func (p *Npc) Draw(g *Game, screen *ebiten.Image) {
 
 	// debug coll draw
 	for _, c := range p.actor.Corners() {
-		g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1., rgba(0xff00ff), false)
+		g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1.,
+			rgba(0xff00ff), false)
 	}
 
-	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y, p.pather.target.X, p.pather.target.Y, 1, rgba(0x00ffff), true)
+	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y, p.pather.target.X, p.pather.target.Y, 1,
+		rgba(0x00ffff), true)
 
 	p.pather.DrawDebug(g)
 }
@@ -102,33 +104,22 @@ func (p *Npc) Gun() *GunType {
 	return p.gun
 }
 
-func (p *Npc) SteerByPath() {
-	if len(p.pather.nav) == 0 {
-		p.actor.dropping = false
-		p.actor.Vel = &vector2.Vector2{}
-		return
-	}
-	first := p.pather.nav[0]
-	navPos := p.pather.level.CoordsFromPos(first.x, first.y)
-	if p.actor.IsAround(navPos) {
-		p.pather.nav = p.pather.nav[1:]
-	}
-	if math.Abs(navPos.X-p.actor.pos.X)*2 > playerSizeX {
-		if navPos.X > p.actor.pos.X {
-			p.actor.Vel.X += playerSpeedX
-		} else {
-			p.actor.Vel.X -= playerSpeedX
-		}
-	}
+func (p *Npc) SteerByPath(g *Game) {
+	reachedBox := NewBox(
+		vector2.Vector2{
+			p.actor.pos.X,
+			p.actor.End().Y + BoxSize,
+		},
+		vector2.Vector2{
+			playerSizeX,
+			BoxSize * 3,
+		},
+	)
 
-	if math.Abs(navPos.Y-p.actor.pos.Y)*2 > playerSizeY {
-		if navPos.Y < p.actor.pos.Y {
-			p.actor.TryJump()
-			p.actor.dropping = false
-		} else {
-			p.actor.dropping = true
-		}
-	}
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
+		reachedBox,
+		rgba(0xaaaaff),
+	))
+	jump, up, down, left, right := p.pather.ExecuteGetSteer(reachedBox)
 
-	p.actor.Vel = p.actor.Vel.MulScalar(playerSpeedXSlowdown)
 }

@@ -24,6 +24,7 @@ type Player struct {
 	aim       *vector2.Vector2
 	debugVel  *vector2.Vector2
 	debugVel2 *vector2.Vector2
+	dropping  bool
 }
 
 //func NewEnemy(pos vector2.Vector2) *Player {
@@ -150,6 +151,12 @@ func (p *Player) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box
 		for y1 := -playerBoxesHeight - 2 + paddingYS; y1 < playerBoxesHeight*2+1+paddingYE; y1++ {
 			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
 			if tile != nil {
+				if tile.tt.HasFlag(TTF_Air) {
+					continue
+				}
+				if tile.tt.HasFlag(TTF_Stairs) && (tile.Start().Y < p.box.End().Y || p.dropping) {
+					continue
+				}
 				result = append(result, tile.Box)
 			}
 		}

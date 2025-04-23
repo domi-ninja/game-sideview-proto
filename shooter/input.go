@@ -75,6 +75,12 @@ func (g *Game) HandleInputDirect(p *Player) {
 			p.debugVel.X = playerSpeedX
 			horzMove = true
 		}
+		if ebiten.IsKeyPressed(ebiten.KeyS) {
+			p.dropping = true
+		} else {
+			p.dropping = false
+		}
+
 		if !horzMove {
 			p.debugVel.X *= playerSpeedXSlowdown
 		}

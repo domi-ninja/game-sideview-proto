@@ -1,11 +1,12 @@
 ﻿package shooter
 
 import (
-	"github.com/deeean/go-vector/vector2"
 	"image/color"
 	"log"
 	"math"
 	"slices"
+
+	"github.com/deeean/go-vector/vector2"
 )
 
 type Pather struct {
@@ -19,9 +20,10 @@ type Pather struct {
 	nav            []pos
 	currentNavIdx  int
 	currentNavIter int
+	jumpHeight     int
 }
 
-func NewPather(level *Level) *Pather {
+func NewPather(level *Level, jumpHeight int) *Pather {
 	p := &Pather{
 		level: level,
 		data:  make([][]int, level.width*level.height),
@@ -30,6 +32,8 @@ func NewPather(level *Level) *Pather {
 	for x := 0; x < level.width; x++ {
 		p.data[x] = make([]int, level.height)
 	}
+
+	p.jumpHeight = jumpHeight
 
 	return p
 }
@@ -102,13 +106,13 @@ func (p Pather) Bfs(x, y int) *pos {
 	for {
 		timeout--
 		if timeout < 0 {
-			break //not found
+			break // not found
 		}
 
 		if len(queue) > 0 {
 			currentPos = queue[0]
 			x, y = queue[0].x, queue[0].y
-			queue = queue[1:] //next
+			queue = queue[1:] // next
 		} else {
 			break // not found
 		}
@@ -151,7 +155,6 @@ func (p Pather) Bfs(x, y int) *pos {
 }
 
 func (p *Pather) navPointsFromTrail(ll *pos) []pos {
-
 	navPoints := make([]pos, 0)
 	slidDownTrail := make([]pos, 0)
 	var prev *pos = nil
@@ -165,12 +168,12 @@ func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 			prev: prev,
 		}
 		i := 0
-		//p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
+		// p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
 		for !p.level.standable(tp.x, tp.y) {
 			i++
 			tp.y++
 		}
-		//p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
+		// p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
 		slidDownTrail = append(slidDownTrail, *tp)
 		navPoints = append(navPoints, *tp)
 		prev = tp
@@ -203,7 +206,6 @@ func traversable(tt TT) bool {
 }
 
 func (p Pather) DrawDebug(g *Game) {
-
 	if p.collisionBoxes == nil {
 		p.collisionBoxes = make([]*DebugCollBox, 0)
 		for x := 0; x < p.level.width; x++ {
@@ -290,7 +292,7 @@ func (p *Pather) pathIndex() {
 			}
 
 			jumpable := false
-			for jh := 1; jh <= 6; jh++ {
+			for jh := 1; jh <= p.jumpHeight; jh++ {
 				if p.level.standable(x, y+jh) {
 					jumpable = true
 					break
@@ -303,7 +305,7 @@ func (p *Pather) pathIndex() {
 			valid := true
 			for fy := 1; fy < fatUp; fy++ {
 				if !p.level.passable(x, y-fy) {
-					//passable
+					// passable
 					valid = false
 					break
 				}
@@ -314,7 +316,6 @@ func (p *Pather) pathIndex() {
 			}
 		}
 	}
-
 }
 
 func (p *Pather) Stop() {
@@ -322,7 +323,6 @@ func (p *Pather) Stop() {
 }
 
 func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, drop, left, right bool) {
-
 	if len(p.nav) == 0 || p.currentNavIdx >= len(p.nav) {
 		return
 	}

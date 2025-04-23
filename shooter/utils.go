@@ -25,6 +25,16 @@ func (g *Game) AssertStop(test bool) {
 
 func Assert(test bool) {
 	if !test {
-		panic("assertion failed")
+		panic("assertion failed, comment: ")
 	}
+}
+
+func jumpHeight(vy float64) float64 {
+	Assert(vy > 0)
+	h := 0.
+	for vy > 0 {
+		h += vy
+		vy += gravity
+	}
+	return h
 }

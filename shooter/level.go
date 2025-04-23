@@ -2,15 +2,16 @@
 
 import (
 	"fmt"
-	"github.com/deeean/go-vector/vector2"
-	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"image/color"
 	"image/png"
 	"log"
 	"math"
 	"math/rand/v2"
 	"os"
+
+	"github.com/deeean/go-vector/vector2"
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 )
 
 type Level struct {
@@ -59,7 +60,6 @@ const (
 )
 
 func LevelFromImage(levelName string, game *Game) *Level {
-
 	filename := "./levels/" + levelName + ".png"
 	bytes, err := os.Open(filename)
 	if err != nil {
@@ -198,7 +198,6 @@ func (l *Level) generateTiles() {
 			}
 		}
 	}
-
 }
 
 func (l *Level) GetTileSafe(gridX, gridY int) *Tile {
@@ -232,14 +231,13 @@ func NpcTypes() map[int]*NpcType {
 
 func LevelNpcs(levelName string) map[string][]int {
 	return map[string][]int{
-		"1": []int{
+		"1": {
 			NpcType_EnemyTest,
 		},
 	}
 }
 
 func (l *Level) spawnNpcs(levelName string, g *Game) {
-
 	levelNpcs := LevelNpcs(levelName)[levelName]
 	npcTypes := NpcTypes()
 	for spawnIdx, spawnPos := range l.spawns[SPAWN_DEFENDER] {
@@ -251,16 +249,16 @@ func (l *Level) spawnNpcs(levelName string, g *Game) {
 		npcType := npcTypes[npcTypeId]
 		var npc PlayerI = NewNpc(*spawnPos, npcType)
 
-		//randomSpawn := l.spawns[SPAWN_DEFENDER][rand.Int()%len(l.spawns[SPAWN_DEFENDER])]
-		//npc.(*Npc).moveTarget = randomSpawn
-		pather := NewPather(l)
+		// randomSpawn := l.spawns[SPAWN_DEFENDER][rand.Int()%len(l.spawns[SPAWN_DEFENDER])]
+		// npc.(*Npc).moveTarget = randomSpawn
+		jumpHeightBlocks := int(jumpHeight(-playerJumpVelocityY) / BoxSize)
+		pather := NewPather(l, jumpHeightBlocks)
 		npc.(*Npc).pather = pather
 		//_, tx, ty := l.PosFromCoords(randomSpawn.X, randomSpawn.Y)
 		//_, x, y := l.PosFromCoords(npc.(*Npc).actor.pos.X, npc.(*Npc).actor.pos.Y)
 		//pather.calcPath(x, y, tx, ty)
 		g.playerHolder.AddEntity(&npc)
 	}
-
 }
 
 func (l *Level) explode(g *Game, gx int, gy int, gunType *GunType) {
@@ -290,7 +288,7 @@ func (l *Level) damageTile(g *Game, gx int, gy int, gunType *GunType) {
 	g.level.touched[gx][gy] = true
 	if tile.health <= 0 {
 		if tile.tt.destroyInto != "" {
-			//g.level.tiles[gx][gy] =
+			// g.level.tiles[gx][gy] =
 			tt := getTileType(tile.tt.destroyInto)
 			g.level.tiles[gx][gy] = NewTile(*tile.pos, *tile.size, tt.color, *tt)
 			tile.tt = *getTileType(tile.tt.destroyInto)

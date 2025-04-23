@@ -1,10 +1,11 @@
 ﻿package shooter
 
 import (
-	"github.com/deeean/go-vector/vector2"
 	"log"
 	"math"
 	"slices"
+
+	"github.com/deeean/go-vector/vector2"
 )
 
 type Actor struct {
@@ -26,7 +27,6 @@ func NewActor(box Box) *Actor {
 }
 
 func (p *Actor) ResolveActorRectVsRect(g *Game, fTimeStep float64, r_static *Box) (collides bool) {
-
 	var r_dynamic *Box = p.Box
 
 	contact_time := 0.0
@@ -70,8 +70,9 @@ func (p *Actor) ActorVsStaticRect(fTimeStep float64, r_static *Box) (
 	hit bool,
 	contact_point *vector2.Vector2,
 	contact_normal *vector2.Vector2,
-	contact_time float64) {
-	var r_dynamic = p.Box
+	contact_time float64,
+) {
+	r_dynamic := p.Box
 	//// Check if dynamic rectangle is actually moving - we assume rectangles are NOT in collision to start
 	//if (r_dynamic->vel.x == 0 && r_dynamic->vel.y == 0)
 	//return false;
@@ -131,10 +132,9 @@ func (p *Actor) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box 
 }
 
 func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
-
 	// Sort collisions in order of distance
-	//t := 0
-	//min_t := math.Inf(1)
+	// t := 0
+	// min_t := math.Inf(1)
 
 	colls := make([]Coll, len(staticBoxes))
 
@@ -178,21 +178,20 @@ func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
 		if coll.staticBox == nil {
 			continue
 		}
-		//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xffff00)))
+		// g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xffff00)))
 		if first {
 			first = false
-			//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xfffffff)))
+			// g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xfffffff)))
 		}
 		p.ResolveActorRectVsRect(g, 1.0, coll.staticBox)
 	}
-
 }
 
 func (p *Actor) TryJump() {
 	log.Print("TryJump ", p.grounded)
 	if p.grounded {
 		p.grounded = false
-		p.Vel = &vector2.Vector2{p.Vel.X, playerJumpVelocityY}
+		p.Vel = &vector2.Vector2{p.Vel.X, -playerJumpVelocityY}
 	}
 }
 
@@ -209,7 +208,6 @@ func (p *Actor) ApplyInputs() {
 	if p.jumping {
 		p.TryJump()
 	}
-
 }
 
 func (p *Actor) ApplyGravity(g *Game) {

@@ -168,10 +168,10 @@ func (p *Player) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box
 func (p *Player) UpdatePlayer(g *Game) {
 
 	if p.grounded {
-		p.box.pos = p.box.pos.Add(&vector2.Vector2{0, -1.0 * float64(BoxSize)})
+		p.box.pos = p.box.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
 		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(p.box,
 			rgba(0xffffff)))
-		p.debugVel = p.debugVel.Add(&vector2.Vector2{0, 1.0 * float64(BoxSize)})
+		p.debugVel = p.debugVel.Add(&vector2.Vector2{0, 1.2 * float64(BoxSize)})
 	} else {
 		p.debugVel = p.debugVel.Add(&vector2.Vector2{0, gravity})
 	}

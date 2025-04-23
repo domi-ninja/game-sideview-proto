@@ -64,12 +64,19 @@ func (g *Game) HandleInputDirect(p *Player) {
 		}
 
 	} else {
+
+		horzMove := false
 		// Horizontal movement
 		if ebiten.IsKeyPressed(ebiten.KeyA) {
-			p.debugVel.X -= playerSpeedX
+			p.debugVel.X = -playerSpeedX
+			horzMove = true
 		}
 		if ebiten.IsKeyPressed(ebiten.KeyD) {
-			p.debugVel.X += playerSpeedX
+			p.debugVel.X = playerSpeedX
+			horzMove = true
+		}
+		if !horzMove {
+			p.debugVel.X *= playerSpeedXSlowdown
 		}
 
 		if inpututil.IsKeyJustPressed(ebiten.KeySpace) {

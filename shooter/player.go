@@ -20,6 +20,22 @@ type Player struct {
 	gun          GunType
 }
 
+func NewEnemy(pos vector2.Vector2) *Player {
+	p := &Player{
+		box: NewBox(
+			pos,
+			vector2.Vector2{playerSizeX, playerSizeY},
+			colorPlayer,
+			TT{
+				health: 1,
+			},
+		),
+		vel: &vector2.Vector2{0, 0},
+		gun: GunTypes[0],
+	}
+	return p
+}
+
 func NewPlayer() *Player {
 	p := &Player{
 		box: NewBox(
@@ -29,8 +45,9 @@ func NewPlayer() *Player {
 			},
 			vector2.Vector2{playerSizeX, playerSizeY},
 			colorPlayer,
-			100,
-			TT{},
+			TT{
+				health: 1,
+			},
 		),
 		vel: &vector2.Vector2{0, 0},
 		gun: GunTypes[0],
@@ -127,8 +144,10 @@ func (p *Player) HandleInputDirect(g *Game) {
 
 	// Jump when space is pressed and player is grounded
 	if ebiten.IsKeyPressed(ebiten.KeySpace) && state.grounded {
-		p.vel.Y = jumpForce
-		p.grounded = false
+		p.stateMachine.Fire(ptNoground)
+		if !ebiten.IsKeyPressed(ebiten.KeyS) {
+			p.vel.Y = jumpForce
+		}
 	}
 
 	if ebiten.IsKeyPressed(ebiten.Key1) {
@@ -181,7 +200,6 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 		g.player.box.pos.X+math.Cos(angle)*3000,
 		g.player.box.pos.Y+math.Sin(angle)*3000, colorLine)
 
-	g.DrawBullets(screen)
 }
 
 func (p *Player) Angle(toScreenPos vector2.Vector2) float64 {

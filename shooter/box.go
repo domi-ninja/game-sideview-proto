@@ -26,7 +26,7 @@ type Box struct {
 	tt                   TT
 }
 
-func NewBox(pos, size vector2.Vector2, color color.RGBA, health int, tt TT) *Box {
+func NewBox(pos, size vector2.Vector2, color color.RGBA, tt TT) *Box {
 	return &Box{
 		pos:                  &pos,
 		size:                 &size,
@@ -86,7 +86,9 @@ func (box *Box) Draw(screen *ebiten.Image) {
 }
 
 func (b *Box) Clone() *Box {
-	return NewBox(*b.pos, *b.size, *b.color, b.health, b.tt)
+	copy := NewBox(*b.pos, *b.size, *b.color, b.tt)
+	copy.health = b.health
+	return copy
 }
 
 func (b *Box) Corners() []vector2.Vector2 {

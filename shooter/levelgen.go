@@ -64,9 +64,6 @@ func LevelFromImage(filename string) *Level {
 				log.Fatal("TT not found by color=", c)
 			}
 
-			if tt.HasFlag(TTF_Air) {
-				continue
-			}
 			level.data[pos] = &tt
 
 		}
@@ -109,7 +106,6 @@ func (l *Level) GenerateBoxes() {
 						Y: BoxSize,
 					},
 					tt.color,
-					tt.health,
 					*tt,
 				)
 				boxes = append(boxes, newBox)

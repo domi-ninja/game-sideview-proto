@@ -21,6 +21,19 @@ type Pather struct {
 	currentNavIter int
 }
 
+func NewPather(level *Level) *Pather {
+	p := &Pather{
+		level: level,
+		data:  make([][]int, level.width*level.height),
+	}
+
+	for x := 0; x < level.width; x++ {
+		p.data[x] = make([]int, level.height)
+	}
+
+	return p
+}
+
 type Flag int
 
 const (
@@ -34,7 +47,7 @@ func (p *Pather) HasFlag(x int, y int, flag Flag) bool {
 	return (v & int(flag)) != 0
 }
 
-func (p *Pather) setTarget(start vector2.Vector2, target vector2.Vector2) {
+func (p *Pather) SetTarget(start vector2.Vector2, target vector2.Vector2) {
 	for x := 0; x < p.level.width; x++ {
 		for y := 0; y < p.level.height; y++ {
 			p.data[x][y] = p.data[x][y] & int(PatherFlag_ValidPath)
@@ -46,11 +59,11 @@ func (p *Pather) setTarget(start vector2.Vector2, target vector2.Vector2) {
 	p.ty = gy2
 	if ok && ok2 {
 		log.Print("calcpath", gx, gy, gx2, gy2)
-		p.CalcPath(gx, gy, gx2, gy2)
+		p.calcPath(gx, gy, gx2, gy2)
 	}
 }
 
-func (p *Pather) CalcPath(x, y, tx, ty int) {
+func (p *Pather) calcPath(x, y, tx, ty int) {
 	p.tx = tx
 	p.ty = ty
 	if !p.pathIndexed {
@@ -355,17 +368,4 @@ func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, drop, left, right bool)
 	log.Print("idx:", p.currentNavIdx, " iter:", p.currentNavIter, jump, drop, left, right)
 
 	return
-}
-
-func NewPather(level *Level) *Pather {
-	p := &Pather{
-		level: level,
-		data:  make([][]int, level.width*level.height),
-	}
-
-	for x := 0; x < level.width; x++ {
-		p.data[x] = make([]int, level.height)
-	}
-
-	return p
 }

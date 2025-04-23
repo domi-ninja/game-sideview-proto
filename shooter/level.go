@@ -257,7 +257,7 @@ func (l *Level) spawnNpcs(levelName string, g *Game) {
 		npc.(*Npc).pather = pather
 		//_, tx, ty := l.PosFromCoords(randomSpawn.X, randomSpawn.Y)
 		//_, x, y := l.PosFromCoords(npc.(*Npc).actor.pos.X, npc.(*Npc).actor.pos.Y)
-		//pather.CalcPath(x, y, tx, ty)
+		//pather.calcPath(x, y, tx, ty)
 		g.playerHolder.AddEntity(&npc)
 	}
 

@@ -33,7 +33,7 @@ func (g *Game) HandleInputDirect(p *Player) {
 				if pather != nil {
 
 					// TODO check
-					pather.setTarget(*npc.Actor().pos, *g.cameraPos.Add(&g.mouse))
+					pather.SetTarget(*npc.Actor().pos, *g.cameraPos.Add(&g.mouse))
 				}
 			}
 		}

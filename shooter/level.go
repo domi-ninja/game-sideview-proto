@@ -1,6 +1,7 @@
 ﻿package shooter
 
 import (
+	"fmt"
 	"github.com/deeean/go-vector/vector2"
 	"image/color"
 	"image/png"
@@ -13,6 +14,7 @@ type Level struct {
 	width, height int
 	data          [][]*TT
 	tiles         [][]*Tile
+	spawns        map[int][]*vector2.Vector2
 }
 
 func NewLevel(width, height int) *Level {
@@ -21,6 +23,7 @@ func NewLevel(width, height int) *Level {
 		height: height,
 		data:   make([][]*TT, width*height),
 		tiles:  make([][]*Tile, width*height),
+		spawns: make(map[int][]*vector2.Vector2),
 	}
 
 	for x := 0; x < width; x++ {
@@ -32,8 +35,8 @@ func NewLevel(width, height int) *Level {
 	return l
 }
 
-// fuck you
-func ColorShit(c color.Color) color.RGBA {
+// why
+func colorColorTocolorRGBA(c color.Color) color.RGBA {
 	r, g, b, a := c.RGBA()
 
 	return color.RGBA{
@@ -43,6 +46,11 @@ func ColorShit(c color.Color) color.RGBA {
 		A: uint8(a),
 	}
 }
+
+const (
+	SPAWN_DEFENDER = iota
+	SPAWN_ASSAULT
+)
 
 func LevelFromImage(filename string) *Level {
 	bytes, err := os.Open(filename)
@@ -57,13 +65,15 @@ func LevelFromImage(filename string) *Level {
 	width := png.Bounds().Size().X
 	height := png.Bounds().Size().Y
 	level := NewLevel(width, height)
+
+	// load data from image
 	for x := 0; x < width; x++ {
 		for y := 0; y < height; y++ {
-			c := ColorShit(png.At(x, y))
+			c := colorColorTocolorRGBA(png.At(x, y))
 
-			tt, exists := TTs()[c]
+			tt, exists := TileTypes()[c]
 			if !exists {
-				log.Fatal("TT not found by color=", c)
+				log.Fatal("TT not found by color=", rgbStr(c))
 			}
 
 			level.data[x][y] = &tt
@@ -71,8 +81,13 @@ func LevelFromImage(filename string) *Level {
 		}
 	}
 
-	level.generateBoxes()
+	level.generateTiles()
+	level.loadSpawns()
 	return level
+}
+
+func rgbStr(c color.RGBA) string {
+	return fmt.Sprintf("%x", c)
 }
 
 func (l *Level) CollisionVectorToTile(position *vector2.Vector2, vector *vector2.Vector2) *Tile {
@@ -124,13 +139,32 @@ func (l *Level) Noise() []float64 {
 	return level
 }
 
-func (l *Level) generateBoxes() {
+func (l *Level) loadSpawns() {
+	l.spawns[SPAWN_DEFENDER] = make([]*vector2.Vector2, 0)
+	l.spawns[SPAWN_ASSAULT] = make([]*vector2.Vector2, 0)
+	for x := 0; x < l.width; x++ {
+		for y := 0; y < l.height; y++ {
+			if l.tiles[x][y] != nil {
+				tt := l.data[x][y]
+				tile := l.tiles[x][y]
+				if tt.HasFlag(TTF_SpawnDefender) {
+					l.spawns[SPAWN_DEFENDER] = append(l.spawns[SPAWN_DEFENDER], tile.pos)
+				}
+				if tt.HasFlag(TTF_SpawnAssaulter) {
+					l.spawns[SPAWN_ASSAULT] = append(l.spawns[SPAWN_ASSAULT], tile.pos)
+				}
+			}
+		}
+	}
+}
+
+func (l *Level) generateTiles() {
 	Assert(len(l.data) > 0)
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
 			if l.data[x][y] != nil {
 				tt := l.data[x][y]
-				if tt.HasFlag(TTF_Air) {
+				if tt.color.A == 0 {
 					continue
 				}
 				newBox := NewTile(
@@ -145,6 +179,7 @@ func (l *Level) generateBoxes() {
 					tt.color,
 					*tt,
 				)
+
 				l.tiles[x][y] = newBox
 			}
 		}

@@ -83,10 +83,7 @@ func NewGame() *Game {
 	// Create level layout with tiles
 	//level := NewLevel(LevelWidth, LevelHeight)
 	level := LevelFromImage("levels/1.png")
-	player := NewPlayer(vector2.Vector2{
-		ScreenWidth / 4,
-		600,
-	})
+	player := NewPlayer(*level.spawns[SPAWN_DEFENDER][0])
 	Assert(player.box.pos.X != 0)
 	game := &Game{
 		player:        player,

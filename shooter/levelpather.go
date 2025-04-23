@@ -172,6 +172,10 @@ func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 		for !p.level.standable(tp.x, tp.y) {
 			i++
 			tp.y++
+			if i > p.jumpHeightBlocks {
+				skipPoint = true
+				break
+			}
 		}
 		// p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
 		slidDownTrail = append(slidDownTrail, *tp)
@@ -327,14 +331,26 @@ func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, drop, left, right bool)
 		return
 	}
 
-	current := p.nav[p.currentNavIdx]
+	targetPosGrid := p.nav[p.currentNavIdx]
+	targetPos := p.level.CoordsFromPos(targetPosGrid.x, targetPosGrid.y)
+
 	p.currentNavIter++
-	if p.currentNavIter > 50 && p.currentNavIdx > 0 {
-		p.currentNavIdx--
+	if p.currentNavIter > 50 {
+		pos := p.level.PosFromCoords(reachedBox.pos.X, reachedBox.pos.Y)
+		p.CalcPath()
+		//if targetPos.Y < reachedBox.pos.Y {
+		//	if p.currentNavIdx > 0 {
+		//		p.currentNavIdx--
+		//	}
+		//} else {
+		//	if p.currentNavIdx <= len(p.nav) {
+		//		p.currentNavIdx++
+		//	}
+		//}
 		p.currentNavIter = 0
 	}
 
-	targetPos := p.level.CoordsFromPos(current.x, current.y)
+	targetPos = p.level.CoordsFromPos(targetPosGrid.x, targetPosGrid.y)
 
 	if reachedBox.IsAround(targetPos) {
 		//if p.currentNavIdx >= len(p.nav) {

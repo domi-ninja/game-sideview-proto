@@ -12,7 +12,7 @@ const (
 	screenWidth     = 800
 	screenHeight    = 600
 	playerSize      = 30
-	fireDelayFrames = 250
+	fireDelayFrames = 5
 	playerSpeed     = 4.0
 	gravity         = 0.5
 	jumpForce       = -10.0
@@ -85,8 +85,7 @@ func (g *Game) Update() error {
 	g.player.x = math.Max(playerSize/2, math.Min(screenWidth-playerSize/2, g.player.x))
 
 	// Update shooting with delay
-	currentTime := ebiten.ActualFPS() * 1000
-	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && currentTime-g.player.shotCool <= 0 {
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && g.player.shotCool <= 0 {
 		g.bullets = append(g.bullets, Bullet{
 			x:     g.player.x,
 			y:     g.player.y,

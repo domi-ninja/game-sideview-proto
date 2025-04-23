@@ -220,6 +220,7 @@ const (
 type NpcType struct {
 	Faction int
 	GunType *GunType
+	Gfx     string
 }
 
 func NpcTypes() map[int]*NpcType {
@@ -227,20 +228,21 @@ func NpcTypes() map[int]*NpcType {
 		NpcType_EnemyTest: {
 			Faction: Faction_Enemy,
 			GunType: GunTypes[0],
+			Gfx:     "human1",
 		},
 	}
 }
 
-func LevelNpcs(levelName string) map[string][]int {
+func LevelNpcs(levelName string) []int {
 	return map[string][]int{
 		"1": {
 			NpcType_EnemyTest,
 		},
-	}
+	}[levelName]
 }
 
 func (l *Level) spawnNpcs(levelName string, g *Game) {
-	levelNpcs := LevelNpcs(levelName)[levelName]
+	levelNpcs := LevelNpcs(levelName)
 	npcTypes := NpcTypes()
 	for spawnIdx, spawnPos := range l.spawns[SPAWN_DEFENDER] {
 		if spawnIdx >= len(levelNpcs) {

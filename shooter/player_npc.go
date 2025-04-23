@@ -18,6 +18,7 @@ type Npc struct {
 	gun      *GunType
 	shotCool int
 	pather   *Pather
+	gfx      *PlayerGfx
 }
 
 func (p *Npc) Pather() *Pather {
@@ -41,6 +42,7 @@ func NewNpc(spawnPos vector2.Vector2, npcType *NpcType) *Npc {
 			*spawnPos.Add(&vector2.Vector2{0, -playerSizeY * 0.5}),
 			vector2.Vector2{playerSizeX, playerSizeY},
 		)),
+		gfx: NewPlayerGfx(npcType.Gfx),
 	}
 
 	Assert(p.actor.pos.X != 0)
@@ -67,7 +69,7 @@ func (p *Npc) Update(g *Game) {
 
 func (p *Npc) Draw(g *Game, screen *ebiten.Image) {
 
-	g.DrawFilledBox(screen, p.actor.Box, *p.color, false)
+	//g.DrawFilledBox(screen, p.actor.Box, *p.color, false)
 
 	Assert(!math.IsNaN(p.actor.pos.X))
 
@@ -75,14 +77,16 @@ func (p *Npc) Draw(g *Game, screen *ebiten.Image) {
 	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y,
 		p.actor.pos.X+p.aim.X, p.actor.pos.Y+p.aim.Y, 2., &colorLine, true)
 
-	// debug coll draw
-	for _, c := range p.actor.Corners() {
-		g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1.,
-			rgba(0xff00ff), false)
+	if g.Debug.patherDebugModePath {
+		for _, c := range p.actor.Corners() {
+			g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1.,
+				rgba(0xff00ff), false)
+		}
+		g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y, p.pather.target.X, p.pather.target.Y, 1,
+			rgba(0x00ffff), true)
 	}
 
-	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y, p.pather.target.X, p.pather.target.Y, 1,
-		rgba(0x00ffff), true)
+	p.actor.Draw(g, screen, p.gfx)
 
 	p.pather.DrawDebug(g)
 }

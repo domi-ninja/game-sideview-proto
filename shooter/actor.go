@@ -1,6 +1,7 @@
 ﻿package shooter
 
 import (
+	"github.com/hajimehoshi/ebiten/v2"
 	"log"
 	"math"
 	"slices"
@@ -27,12 +28,12 @@ func NewActor(box Box) *Actor {
 	}
 }
 
-func (p *Actor) ResolveActorRectVsRect(g *Game, fTimeStep float64, r_static *Box) (collides bool) {
-	var r_dynamic *Box = p.Box
+func (actor *Actor) ResolveActorRectVsRect(g *Game, fTimeStep float64, r_static *Box) (collides bool) {
+	var r_dynamic *Box = actor.Box
 
 	contact_time := 0.0
 
-	collides, _, contact_normal, contact_time := p.ActorVsStaticRect(fTimeStep, r_static)
+	collides, _, contact_normal, contact_time := actor.ActorVsStaticRect(fTimeStep, r_static)
 	if collides {
 		if contact_normal.Y > 0 {
 			r_dynamic.contact[0] = r_static
@@ -56,10 +57,10 @@ func (p *Actor) ResolveActorRectVsRect(g *Game, fTimeStep float64, r_static *Box
 		}
 
 		velAbs := vector2.Vector2{
-			math.Abs(p.Vel.X),
-			math.Abs(p.Vel.Y),
+			math.Abs(actor.Vel.X),
+			math.Abs(actor.Vel.Y),
 		}
-		p.Vel = p.Vel.Add(contact_normal.Mul(&velAbs).MulScalar(1. - contact_time))
+		actor.Vel = actor.Vel.Add(contact_normal.Mul(&velAbs).MulScalar(1. - contact_time))
 
 		return true
 	}
@@ -67,13 +68,13 @@ func (p *Actor) ResolveActorRectVsRect(g *Game, fTimeStep float64, r_static *Box
 	return false
 }
 
-func (p *Actor) ActorVsStaticRect(fTimeStep float64, r_static *Box) (
+func (actor *Actor) ActorVsStaticRect(fTimeStep float64, r_static *Box) (
 	hit bool,
 	contact_point *vector2.Vector2,
 	contact_normal *vector2.Vector2,
 	contact_time float64,
 ) {
-	r_dynamic := p.Box
+	r_dynamic := actor.Box
 	//// Check if dynamic rectangle is actually moving - we assume rectangles are NOT in collision to start
 	//if (r_dynamic->vel.x == 0 && r_dynamic->vel.y == 0)
 	//return false;
@@ -84,7 +85,7 @@ func (p *Actor) ActorVsStaticRect(fTimeStep float64, r_static *Box) (
 	expanded_target.size = r_static.size.Add(r_dynamic.size) // + r_dynamic->bulletSize;
 
 	hit, contact_point, contact_normal, contact_time = RayVsRect(
-		r_dynamic.pos, p.Vel.MulScalar(fTimeStep), expanded_target)
+		r_dynamic.pos, actor.Vel.MulScalar(fTimeStep), expanded_target)
 	if hit {
 		hit = (contact_time >= 0.0 && contact_time < 1.0)
 	} else {
@@ -99,14 +100,14 @@ type Coll struct {
 	staticBox    *Box
 }
 
-func (p *Actor) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box {
+func (actor *Actor) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box {
 	result := []*Box{}
-	inLevel, gridX, gridY := g.level.PosFromCoords(p.pos.X, p.pos.Y)
+	inLevel, gridX, gridY := g.level.PosFromCoords(actor.pos.X, actor.pos.Y)
 	if !inLevel {
 		return result
 	}
-	playerBoxesWidth := int(math.Ceil(p.size.X / BoxSize * 0.5))
-	playerBoxesHeight := int(math.Ceil(p.size.Y / BoxSize * 0.5))
+	playerBoxesWidth := int(math.Ceil(actor.size.X / BoxSize * 0.5))
+	playerBoxesHeight := int(math.Ceil(actor.size.Y / BoxSize * 0.5))
 
 	paddingYS := int(math.Min(0, math.Ceil(paddingSpeed.Y/float64(BoxSize))))
 	paddingYE := int(math.Max(0, math.Ceil(paddingSpeed.Y/float64(BoxSize))))
@@ -121,7 +122,7 @@ func (p *Actor) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box 
 				if tile.tt.HasFlag(TTF_Air) {
 					continue
 				}
-				if tile.tt.HasFlag(TTF_Stairs) && (tile.Start().Y < p.End().Y || p.dropping) {
+				if tile.tt.HasFlag(TTF_Stairs) && (tile.Start().Y < actor.End().Y || actor.dropping) {
 					continue
 				}
 				result = append(result, tile.Box)
@@ -132,21 +133,21 @@ func (p *Actor) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box 
 	return result
 }
 
-func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
+func (actor *Actor) runCollision(g *Game, staticBoxes []*Box) {
 	// Sort collisions in order of distance
 	// t := 0
 	// min_t := math.Inf(1)
 
 	colls := make([]Coll, len(staticBoxes))
 
-	p.grounded = false
+	actor.grounded = false
 
 	// Work out collision point, add it to vector along with staticBox ID
 	for i, staticBox := range staticBoxes {
 		//	staticBox, rgba(0xffaa00)))
-		hit, contact_point, collision_norm, contact_time := p.ActorVsStaticRect(1.0, staticBox)
+		hit, contact_point, collision_norm, contact_time := actor.ActorVsStaticRect(1.0, staticBox)
 		if hit {
-			collAt := p.Box.Clone()
+			collAt := actor.Box.Clone()
 			collAt.pos = contact_point
 			//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes,
 			//	NewDebugCollBox(
@@ -159,7 +160,7 @@ func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
 			colls[i].staticBox = staticBox
 
 			if collision_norm.Y == -1 {
-				p.grounded = true
+				actor.grounded = true
 			}
 		}
 
@@ -184,42 +185,64 @@ func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
 			first = false
 			// g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xfffffff)))
 		}
-		p.ResolveActorRectVsRect(g, 1.0, coll.staticBox)
+		actor.ResolveActorRectVsRect(g, 1.0, coll.staticBox)
 	}
 }
 
-func (p *Actor) TryJump() {
-	log.Print("TryJump ", p.grounded)
-	if p.grounded {
-		p.grounded = false
-		p.Vel = &vector2.Vector2{p.Vel.X, -playerJumpVelocityY}
+func (actor *Actor) TryJump() {
+	log.Print("TryJump ", actor.grounded)
+	if actor.grounded {
+		actor.grounded = false
+		actor.Vel = &vector2.Vector2{actor.Vel.X, -playerJumpVelocityY}
 	}
 }
 
-func (p *Actor) ApplyInputs() {
-	if p.left && p.right {
-	} else if p.left {
-		p.Vel.X = -playerSpeedX
-		p.lastLeft = true
-	} else if p.right {
-		p.Vel.X = playerSpeedX
-		p.lastLeft = false
+func (actor *Actor) ApplyInputs() {
+	if actor.left && actor.right {
+	} else if actor.left {
+		actor.Vel.X = -playerSpeedX
+		actor.lastLeft = true
+	} else if actor.right {
+		actor.Vel.X = playerSpeedX
+		actor.lastLeft = false
 	} else {
-		p.Vel.X *= playerSpeedXSlowdown
+		actor.Vel.X *= playerSpeedXSlowdown
 	}
 
-	if p.jumping {
-		p.TryJump()
+	if actor.jumping {
+		actor.TryJump()
 	}
 }
 
-func (p *Actor) ApplyGravity(g *Game) {
-	if p.grounded {
-		p.pos = p.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
-		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(p.Box,
-			rgba(0xffffff)))
-		p.Vel = p.Vel.Add(&vector2.Vector2{0, 1.2 * float64(BoxSize)})
+func (actor *Actor) ApplyGravity(g *Game) {
+	if actor.grounded {
+		actor.pos = actor.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
+		if g.Debug.patherDebugModePath {
+			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(actor.Box,
+				rgba(0xffffff)))
+		}
+		actor.Vel = actor.Vel.Add(&vector2.Vector2{0, 1.2 * float64(BoxSize)})
 	} else {
-		p.Vel = p.Vel.Add(&vector2.Vector2{0, gravity})
+		actor.Vel = actor.Vel.Add(&vector2.Vector2{0, gravity})
 	}
+}
+
+func (actor *Actor) Draw(g *Game, screen *ebiten.Image, gfx *PlayerGfx) {
+	start := actor.Start()
+	start = *start.Add(&vector2.Vector2{-14, -8})
+	if !actor.grounded {
+		g.DrawImage(screen, gfx.Image(PlayerAnimation_jumping, 1), start, actor.lastLeft)
+	} else {
+		if math.Abs(actor.Vel.X) < 0.2 {
+			if actor.dropping {
+				g.DrawImage(screen, gfx.Image(PlayerAnimation_crouching, 1), start, actor.lastLeft)
+			} else {
+				g.DrawImage(screen, gfx.Image(PlayerAnimation_idle, 1), start, actor.lastLeft)
+			}
+		} else {
+			g.DrawImage(screen, gfx.Image(PlayerAnimation_run, math.Abs(actor.Vel.X)/playerSpeedX),
+				start, actor.lastLeft)
+		}
+	}
+
 }

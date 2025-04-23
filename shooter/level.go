@@ -116,11 +116,11 @@ func (l *Level) CollisionVectorToTile(position *vector2.Vector2, vector *vector2
 		if !ok {
 			continue
 		}
-		box := l.GetBoxSafe(gridX, gridY)
-		if box != nil {
-			return box
+		tile := l.GetBoxSafe(gridX, gridY)
+		if tile == nil || tile.tt.HasFlag(TTF_Air) || (tile.tt.HasFlag(TTF_Stairs) && vector.Y < 0) {
+			continue
 		}
-
+		return tile
 	}
 
 	return nil

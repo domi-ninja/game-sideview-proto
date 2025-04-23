@@ -4,9 +4,10 @@ type GunType struct {
 	bulletSize     float64
 	bulletLife     int
 	bulletSpeed    float64
-	damage         int
+	tileDamage     int
 	explosiveRange float64
 	cooldown       int
+	punchPoints    int
 }
 
 var GunTypes = []*GunType{
@@ -14,16 +15,25 @@ var GunTypes = []*GunType{
 		bulletSize:     3,
 		bulletLife:     20,
 		bulletSpeed:    100,
-		damage:         1,
+		tileDamage:     1,
 		explosiveRange: 5,
-		cooldown:       0,
+		cooldown:       5,
 	},
 	{
 		bulletSize:     5,
 		bulletLife:     100,
 		bulletSpeed:    20,
-		damage:         100,
+		tileDamage:     100,
 		explosiveRange: 20,
 		cooldown:       20,
+	},
+	{
+		bulletSize:     3,
+		bulletLife:     1000,
+		bulletSpeed:    200,
+		tileDamage:     1000,
+		explosiveRange: 10,
+		cooldown:       20,
+		punchPoints:    1000,
 	},
 }

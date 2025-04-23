@@ -6,7 +6,6 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
-	"image/color"
 	"math"
 )
 
@@ -102,8 +101,8 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 			}
 			box := &Box{
 				pos: &vector2.Vector2{
-					float64(x) * BoxSize,
-					float64(y) * BoxSize,
+					float64(x)*BoxSize + BoxSize/2,
+					float64(y)*BoxSize + BoxSize/2,
 				},
 				size: &vector2.Vector2{
 					BoxSize, BoxSize,
@@ -115,12 +114,7 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 				box.pos.Y > by2 {
 				continue
 			}
-			g.DrawStrokeBox(screen, box, 1, &color.RGBA{
-				0xff,
-				0xff,
-				0xff,
-				0x10,
-			}, false)
+			g.DrawFilledBox(screen, box, *rgba(0x440000), false)
 		}
 	}
 }

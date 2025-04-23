@@ -84,7 +84,7 @@ func NewGame() *Game {
 	//level := NewLevel(LevelWidth, LevelHeight)
 	level := LevelFromImage("levels/1.png")
 	player := NewPlayer(*level.spawns[SPAWN_DEFENDER][0])
-	Assert(player.box.pos.X != 0)
+	Assert(player.actor.pos.X != 0)
 	game := &Game{
 		player:        player,
 		level:         level,

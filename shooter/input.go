@@ -18,7 +18,7 @@ func (g *Game) HandleInputDirect(p *Player) {
 	//	}
 	//}
 
-	Assert(g.player.box.pos.X != 0)
+	Assert(g.player.actor.pos.X != 0)
 
 	dx, dy := p.ScreencordsVector(g, &g.mouse)
 	//angle := math.Atan2(dy, dx)
@@ -30,8 +30,8 @@ func (g *Game) HandleInputDirect(p *Player) {
 	}
 
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
-		p.debugVel.X = dx
-		p.debugVel.Y = dy
+		p.actor.Vel.X = dx
+		p.actor.Vel.Y = dy
 	}
 
 	if ebiten.IsKeyPressed(ebiten.Key1) {
@@ -68,25 +68,25 @@ func (g *Game) HandleInputDirect(p *Player) {
 		horzMove := false
 		// Horizontal movement
 		if ebiten.IsKeyPressed(ebiten.KeyA) {
-			p.debugVel.X = -playerSpeedX
+			p.actor.Vel.X = -playerSpeedX
 			horzMove = true
 		}
 		if ebiten.IsKeyPressed(ebiten.KeyD) {
-			p.debugVel.X = playerSpeedX
+			p.actor.Vel.X = playerSpeedX
 			horzMove = true
 		}
 		if ebiten.IsKeyPressed(ebiten.KeyS) {
-			p.dropping = true
+			p.actor.dropping = true
 		} else {
-			p.dropping = false
+			p.actor.dropping = false
 		}
 
 		if !horzMove {
-			p.debugVel.X *= playerSpeedXSlowdown
+			p.actor.Vel.X *= playerSpeedXSlowdown
 		}
 
-		if inpututil.IsKeyJustPressed(ebiten.KeySpace) && g.player.grounded {
-			p.debugVel = &vector2.Vector2{p.debugVel.X, playerJumpVelocityY}
+		if inpututil.IsKeyJustPressed(ebiten.KeySpace) && g.player.actor.grounded {
+			p.actor.Vel = &vector2.Vector2{p.actor.Vel.X, playerJumpVelocityY}
 		}
 		//if ebiten.IsKeyPressed(ebiten.KeyW) {
 		//	p.box.pos.Y -= playerSpeedX * 5

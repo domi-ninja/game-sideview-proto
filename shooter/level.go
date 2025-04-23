@@ -243,6 +243,10 @@ func (l *Level) spawnNpcs(filename string, g *Game) {
 
 		randomSpawn := l.spawns[SPAWN_DEFENDER][rand.Int()%len(l.spawns[SPAWN_DEFENDER])]
 		npc.(*Npc).moveTarget = randomSpawn
+		pather := NewPather(l)
+		npc.(*Npc).pather = pather
+		_, tx, ty := l.PosFromCoords(randomSpawn.X, randomSpawn.Y)
+		pather.Dfs(tx, ty)
 		g.playerHolder.AddEntity(&npc)
 	}
 

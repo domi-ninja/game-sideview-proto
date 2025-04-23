@@ -22,15 +22,19 @@ type Box struct {
 	debugColl            bool
 	debugBoxesCollisions []*Box
 	debugLines           []Line
+	health               int
+	tt                   TT
 }
 
-func NewBox(pos, size vector2.Vector2, color color.RGBA) *Box {
+func NewBox(pos, size vector2.Vector2, color color.RGBA, health int, tt TT) *Box {
 	return &Box{
 		pos:                  &pos,
 		size:                 &size,
 		color:                &color,
 		debugBoxesCollisions: make([]*Box, 0),
 		debugLines:           make([]Line, 0),
+		health:               tt.health,
+		tt:                   tt,
 	}
 }
 
@@ -61,10 +65,14 @@ func (b *Box) Overlaps(b2 *Box) bool {
 }
 
 func (box *Box) Draw(screen *ebiten.Image) {
+
 	if box.debugColl {
 		ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, color.RGBA{0xff, 0, 0, 0xff})
 	} else {
-		ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, box.color)
+		if box.health > 0 {
+			hpPercent := float64(box.health) / float64(box.tt.health)
+			ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X*hpPercent, box.size.Y*hpPercent, box.color)
+		}
 	}
 
 	for _, d := range box.debugBoxesCollisions {
@@ -78,7 +86,7 @@ func (box *Box) Draw(screen *ebiten.Image) {
 }
 
 func (b *Box) Clone() *Box {
-	return NewBox(*b.pos, *b.size, *b.color)
+	return NewBox(*b.pos, *b.size, *b.color, b.health, b.tt)
 }
 
 func (b *Box) Corners() []vector2.Vector2 {
@@ -142,6 +150,14 @@ func (b *Box) Distance(b2 *Box) vector2.Vector2 {
 	Assert(shortest.X != largeNum)
 	Assert(shortest.Y != largeNum)
 	return shortest
+}
+
+func (b *Box) WithTT(tt TT) *Box {
+	box2 := b.Clone()
+	box2.tt = tt
+	box2.health = tt.health
+	box2.color = &tt.color
+	return box2
 }
 
 //func (b *Box) OverlapDistance() vector2.Vector2 {

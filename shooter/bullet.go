@@ -12,8 +12,8 @@ type Bullet struct {
 	prevX, prevY float64
 	angle        float64
 	speed        float64
-
-	ric float64
+	ric          float64
+	damage       int
 }
 
 const deathAnimationLength = 10
@@ -27,6 +27,7 @@ func (g *Game) SpawnBullet(x, y, angle float64) {
 		angle:     angle,
 		speed:     10,
 		ric:       0.5,
+		damage:    1,
 	}
 	g.bulletsHolder.AddEntity(b)
 }
@@ -69,8 +70,15 @@ func (g *Game) UpdateBullets() {
 			x := bullet.x + dx*f
 			y := bullet.y + dy*f
 
-			collided, _ := CheckCollision(vector2.Vector2{x, y}, g)
+			collided, with := CheckCollision(vector2.Vector2{x, y}, g)
 			if collided {
+				switch v := with.(type) {
+				case *Box:
+					v.health -= bullet.damage
+					// here v has type T
+				default:
+					Assert(false)
+				}
 				bullet.destroyed = true
 				bullet.life = deathAnimationLength
 				break

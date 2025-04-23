@@ -29,6 +29,8 @@ func NewPlayer() *Player {
 			},
 			vector2.Vector2{playerSizeX, playerSizeY},
 			colorPlayer,
+			100,
+			TT{},
 		),
 		vel: &vector2.Vector2{0, 0},
 	}
@@ -62,10 +64,8 @@ func (p *Player) UpdatePlayer(g *Game) {
 	stuck, _ := g.GetBoxCollisions(p.box)
 	g.AssertStop(!stuck)
 
-	steps := int(math.Ceil(math.Max(p.vel.X/float64(BoxSize), p.vel.Y/float64(BoxSize)))) + 1
-	log.Print("steps", steps)
+	//steps := int(math.Ceil(math.Max(p.vel.X/float64(BoxSize), p.vel.Y/float64(BoxSize)))) + 1
 	f := 1.
-	//f := (float64(step) + 1) / float64(steps)
 
 	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
 		p.vel.X * f,

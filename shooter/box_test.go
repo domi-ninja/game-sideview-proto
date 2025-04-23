@@ -10,6 +10,7 @@ func TestBasics(t *testing.T) {
 		vector2.Vector2{1, 2},
 		vector2.Vector2{3, 4},
 		*rgba(0xff1122),
+		1,
 	)
 
 	if b.End().X != 2.5 {
@@ -29,6 +30,7 @@ func TestOverlapsInside(t *testing.T) {
 		},
 		vector2.Vector2{2, 2},
 		*rgba(0xff00ff),
+		1,
 	)
 
 	b2 := NewBox(
@@ -37,6 +39,7 @@ func TestOverlapsInside(t *testing.T) {
 		},
 		vector2.Vector2{0.5, 0.5},
 		*rgba(0xff00ff),
+		1,
 	)
 
 	if o := b1.Overlaps(b2); !o {

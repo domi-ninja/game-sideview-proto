@@ -73,8 +73,8 @@ func (p *Actor) ActorVsStaticRect(fTimeStep float64, r_static *Box) (
 
 	// Expand target rectangle by source dimensions
 	expanded_target := r_static.Clone()
-	//	expanded_target.pos =  r_static.pos - r_dynamic.size / 2;
-	expanded_target.size = r_static.size.Add(r_dynamic.size) // + r_dynamic->size;
+	//	expanded_target.pos =  r_static.pos - r_dynamic.bulletSize / 2;
+	expanded_target.size = r_static.size.Add(r_dynamic.size) // + r_dynamic->bulletSize;
 
 	hit, contact_point, contact_normal, contact_time = RayVsRect(
 		r_dynamic.pos, p.Vel.MulScalar(fTimeStep), expanded_target)

@@ -25,7 +25,7 @@ func NewBox(pos, size vector2.Vector2) *Box {
 		pos:  &pos,
 		size: &size,
 
-		//halfSize: size.MulScalar(0.5),
+		//halfSize: bulletSize.MulScalar(0.5),
 	}
 }
 

@@ -1,6 +1,7 @@
 ﻿package shooter
 
 type GunType struct {
+	bulletSize     float64
 	bulletLife     int
 	bulletSpeed    float64
 	damage         int
@@ -10,15 +11,17 @@ type GunType struct {
 
 var GunTypes = []*GunType{
 	{
+		bulletSize:     3,
 		bulletLife:     20,
 		bulletSpeed:    100,
 		damage:         1,
-		explosiveRange: 1,
+		explosiveRange: 5,
 		cooldown:       0,
 	},
 	{
+		bulletSize:     5,
 		bulletLife:     100,
-		bulletSpeed:    5,
+		bulletSpeed:    20,
 		damage:         100,
 		explosiveRange: 20,
 		cooldown:       20,

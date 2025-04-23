@@ -21,12 +21,9 @@ func (g *Game) HandleInputDirect(p *Player) {
 	Assert(g.player.Actor().pos.X != 0)
 
 	dx, dy := p.ScreencordsVector(g, &g.mouse)
-	//angle := math.Atan2(dy, dx)
 	p.aim = &vector2.Vector2{
 		dx,
 		dy,
-		//p.box.pos.X + math.Cos(angle)*3000,
-		//p.box.pos.Y + math.Sin(angle)*3000,
 	}
 
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
@@ -99,11 +96,10 @@ func (g *Game) HandleInputDirect(p *Player) {
 	//p.vel.X *= playerFrictionX
 
 	//// Update shooting with delay
-	//if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {
-	//	angle := p.Angle(g, &g.mouse)
-	//	p.SpawnBullet(g, angle)
-	//	p.shotCool = p.gun.cooldown
-	//}
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
+
+		p.Shoot(g)
+	}
 	//if p.shotCool > 0 {
 	//	p.shotCool--
 	//}

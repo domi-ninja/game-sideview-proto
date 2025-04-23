@@ -17,9 +17,9 @@ const (
 	ScreenHeight         = 800
 	playerSizeX          = 30
 	playerSizeY          = 40
-	playerSpeedX         = 10
+	playerSpeedX         = 5
 	gravity              = 1
-	playerJumpVelocityY  = -15.0
+	playerJumpVelocityY  = -10.0
 	playerSpeedXSlowdown = 0.8
 
 	bounceFactorX   = 0.5
@@ -93,8 +93,8 @@ func NewGame() *Game {
 		debugTimes: &DebugTimes{},
 	}
 
-	var player PlayerI = NewPlayer(*g.level.spawns[SPAWN_DEFENDER][0])
 	g.level = LevelFromImage("1", g)
+	var player PlayerI = NewPlayer(*g.level.spawns[SPAWN_DEFENDER][0])
 	g.player = player
 	g.playerHolder.AddEntity(&player)
 	g.level.spawnNpcs("levels/1.png", g)

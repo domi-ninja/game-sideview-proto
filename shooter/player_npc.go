@@ -94,7 +94,3 @@ func (p *Npc) ScreencordsVector(g *Game, toScreenPos *vector2.Vector2) (dx, dy f
 	dy = float64(toScreenPos.Y) - p.actor.pos.Y + g.cameraPos.Y
 	return dx, dy
 }
-
-func (p *Npc) SpawnBullet(g *Game, angle float64) {
-	g.SpawnBullet(p.actor.pos.X, p.actor.pos.Y, angle, p.faction, p.gun)
-}

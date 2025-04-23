@@ -2,9 +2,11 @@
 
 import (
 	"fmt"
+	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/vector"
+	"image/color"
 	"math"
 )
 
@@ -66,9 +68,7 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 			if tile == nil {
 				continue
 			}
-			if !tile.touched {
-				continue
-			}
+
 			if tile.pos.X < bx1 ||
 				tile.pos.Y < by1 ||
 				tile.pos.X > bx2 ||
@@ -93,6 +93,35 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 	if first != nil {
 		text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
 		g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xaa7733), g.font)
+	}
+
+	for x := 0; x < g.level.width; x++ {
+		for y := 0; y < g.level.height; y++ {
+			if !g.level.touched[x][y] {
+				continue
+			}
+			box := &Box{
+				pos: &vector2.Vector2{
+					float64(x) * BoxSize,
+					float64(y) * BoxSize,
+				},
+				size: &vector2.Vector2{
+					BoxSize, BoxSize,
+				},
+			}
+			if box.pos.X < bx1 ||
+				box.pos.Y < by1 ||
+				box.pos.X > bx2 ||
+				box.pos.Y > by2 {
+				continue
+			}
+			g.DrawStrokeBox(screen, box, 1, &color.RGBA{
+				0xff,
+				0xff,
+				0xff,
+				0x10,
+			}, false)
+		}
 	}
 }
 

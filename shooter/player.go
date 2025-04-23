@@ -85,6 +85,11 @@ func (p *Player) Update(g *Game) {
 	if !ebiten.IsKeyPressed(ebiten.KeyShift) {
 		g.cameraPos = p.actor.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
 	}
+
+	if p.shotCool > 0 {
+		p.shotCool--
+		return
+	}
 }
 
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {
@@ -120,6 +125,11 @@ func (p *Player) State() PlayerState {
 	return s2
 }
 
-func (p *Player) SpawnBullet(g *Game, angle float64) {
-	g.SpawnBullet(p.actor.pos.X, p.actor.pos.Y, angle, p.faction, p.gun)
+func (p *Player) Shoot(g *Game) {
+	if p.shotCool > 0 {
+		return
+	}
+	p.shotCool = p.gun.cooldown
+	angle := math.Atan2(p.aim.X, -p.aim.Y)
+	g.SpawnBullet(*p.actor.pos, angle, p.faction, p.gun)
 }

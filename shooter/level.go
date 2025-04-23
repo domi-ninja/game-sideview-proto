@@ -20,21 +20,23 @@ type Level struct {
 	tiles         [][]*Tile
 	spawns        map[int][]*vector2.Vector2
 	fg            *ebiten.Image
+	touched       [][]bool
 }
 
 func NewLevel(width, height int) *Level {
 	l := &Level{
-		width:  width,
-		height: height,
-		data:   make([][]*TT, width*height),
-		tiles:  make([][]*Tile, width*height),
-		spawns: make(map[int][]*vector2.Vector2),
+		width:   width,
+		height:  height,
+		data:    make([][]*TT, width*height),
+		tiles:   make([][]*Tile, width*height),
+		spawns:  make(map[int][]*vector2.Vector2),
+		touched: make([][]bool, width*height),
 	}
 
 	for x := 0; x < width; x++ {
 		l.data[x] = make([]*TT, height)
 		l.tiles[x] = make([]*Tile, height)
-
+		l.touched[x] = make([]bool, height)
 	}
 
 	return l

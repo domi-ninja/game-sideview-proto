@@ -46,7 +46,7 @@ func (box *Tile) WithTT(tt TT) *Tile {
 func (box *Tile) Draw(g *Game, screen *ebiten.Image) {
 
 	//if box.debugColl {
-	//	g.FilledRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y,
+	//	g.FilledRect(screen, box.Start().X, box.Start().Y, box.bulletSize.X, box.bulletSize.Y,
 	//		&color.RGBA{R: 0xff, A: 0xff}, false)
 	//} else {
 	if box.health > 0 {

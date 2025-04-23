@@ -85,8 +85,8 @@ func (g *Game) HandleInputDirect(p *Player) {
 			p.debugVel.X *= playerSpeedXSlowdown
 		}
 
-		if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
-			p.debugVel = p.debugVel.Add(&vector2.Vector2{0, playerJumpVelocityY})
+		if inpututil.IsKeyJustPressed(ebiten.KeySpace) && g.player.grounded {
+			p.debugVel = &vector2.Vector2{p.debugVel.X, playerJumpVelocityY}
 		}
 		//if ebiten.IsKeyPressed(ebiten.KeyW) {
 		//	p.box.pos.Y -= playerSpeedX * 5

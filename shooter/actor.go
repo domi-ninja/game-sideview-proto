@@ -167,161 +167,21 @@ func (p *Player) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box
 
 func (p *Player) UpdatePlayer(g *Game) {
 
-	if !p.grounded {
+	if p.grounded {
+		p.box.pos = p.box.pos.Add(&vector2.Vector2{0, -1.0 * float64(BoxSize)})
+		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(p.box,
+			rgba(0xffffff)))
+		p.debugVel = p.debugVel.Add(&vector2.Vector2{0, 1.0 * float64(BoxSize)})
+	} else {
 		p.debugVel = p.debugVel.Add(&vector2.Vector2{0, gravity})
 	}
 	g.HandleInputDirect(p)
 
-	//debugHit := g.level.CollisionVectorToTile(p.box.pos, p.aim)
-	//if debugHit != nil {
-	//	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, debugHit.Box)
-	//}
-
 	againstBoxes := p.GetBoxCollisions(g, &vector2.Vector2{p.debugVel.X, p.debugVel.Y})
-	//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, againstBoxes...)
-
 	p.runCollision(g, againstBoxes)
 	p.box.pos = p.box.pos.Add(p.debugVel)
 	g.cameraPos = p.box.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
 }
-
-//func (p *Player) MoveAndSlideTest(g *Game, againstBoxes []*Box) (*Box, *Box) {
-//	var movedBox = p.box.Clone()
-//	var collidedBox = p.box.Clone()
-//
-//	movedBox.pos = movedBox.pos.Add(p.vel).Add(&vector2.Vector2{p.debugVel.X, p.debugVel.Y})
-//
-//	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(movedBox, rgba(0x0000fff)))
-//
-//	vel := vector2.Vector2{p.debugVel.X, p.debugVel.Y}
-//
-//	for _, b := range againstBoxes {
-//
-//		playerCorner := b.Corners()[2]
-//		f := (b.Corners()[0].X - playerCorner.X) / vel.X
-//		hitLeft := p.box.pos.Add(vel.MulScalar(f))
-//		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(NewBox(*hitLeft, vector2.Vector2{69, 69}), rgba(0xaa5500)))
-//
-//		if hitLeft.Y > b.Corners()[0].Y && hitLeft.Y < b.Corners()[3].Y {
-//			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(b, rgba(0xaa5500)))
-//		}
-//
-//		//playerCornerPos1 := g.player.box.Corners()[3]
-//		//playerCornerPos2 := g.player.box.End()
-//		//playerCornerToTopOfBoxVelFactor := (playerCorner.Y - playerCornerPos1.Y) / vel.Y
-//		//potentialHitAtVelVector1 := vel.MulScalar(playerCornerToTopOfBoxVelFactor).Add(&playerCornerPos1)
-//		//potentialHitAtVelVector2 := vel.MulScalar(playerCornerToTopOfBoxVelFactor).Add(&playerCornerPos2)
-//		//
-//		//if playerCorner.X > potentialHitAtVelVector1.X && playerCorner.X < potentialHitAtVelVector2.X {
-//		//	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(b, rgba(0x0055aa)))
-//		//	//collision!
-//		//	continue
-//		//}
-//
-//		//if boxCorner2.X > potentialHitAtVelVector1.X && boxCorner2.X < potentialHitAtVelVector2.X {
-//		//	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(b, rgba(0xaa5500)))
-//		//	//collision!
-//		//	continue
-//		//}
-//
-//		//playerCorner = b.Corners()[0]
-//		//boxCorner4 := b.Corners()[3]
-//		//if boxCorner4.X > potentialHitAtVelVector1.X && boxCorner2.X < potentialHitAtVelVector2.X {
-//		//	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(b, rgba(0xaa5500)))
-//		//	//collision!
-//		//	continue
-//		//}
-//
-//	}
-//	//	if b.Start().X > movedBox.End().X || b.End().X < movedBox.Start().X {
-//	//		continue
-//	//	}
-//	//
-//	//	if b.Start().Y < minY {
-//	//		minY = b.Start().Y
-//	//		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, b)
-//	//	}
-//
-//	return movedBox, collidedBox
-//}
-
-//func (p *Player) UpdatePlayer(g *Game) {
-//
-//	p.box.debugBoxesCollisions = make([]*Box, 0)
-//	p.box.debugLines = make([]Line, 0)
-//
-//	Assert(p.box.pos.X != 0)
-//	Assert(p.vel.X != math.NaN())
-//
-//	pState := p.State()
-//
-//	if pState.grounded {
-//
-//	} else {
-//		// Apply gravity and vertical movement
-//		p.vel.Y += gravity
-//	}
-//
-//	var movedBox = p.box.Clone()
-//
-//	//resCurrent := g.GetPlayerCollisions(p.box)
-//	//stuck := len(resCurrent) > 0
-//	//g.AssertStop(!stuck)
-//
-//	f := 1.
-//
-//	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
-//		p.vel.X * f,
-//		p.vel.Y * f,
-//	})
-//	movedBox.color = rgba(0xffff00)
-//
-//	p.box.debugBoxesCollisions = append(p.box.debugBoxesCollisions, movedBox)
-//
-//	for ci, c := range p.box.Corners() {
-//		line := Line{
-//			start: movedBox.Corners()[ci],
-//			end:   c,
-//			col:   *rgba(0xff0066),
-//		}
-//		p.box.debugLines = append(p.box.debugLines, line)
-//
-//		//line.start.Sub(&line.end).Dot()
-//	}
-//
-//	allCollidedBoxes := g.GetPlayerCollisions(movedBox)
-//	collidedBoxes := make([]*Box, 0)
-//	for _, cb := range allCollidedBoxes {
-//		if cb.tt.HasFlag(TTF_Stairs) {
-//			if p.vel.Y < 0 {
-//				continue
-//			}
-//			if ebiten.IsKeyPressed(ebiten.KeyS) {
-//				continue
-//			}
-//		}
-//
-//		collidedBoxes = append(collidedBoxes, cb)
-//	}
-//	if len(collidedBoxes) > 0 {
-//		delta := p.box.BoxCollisionShortestDistance(collidedBoxes)
-//		p.box.pos = p.box.pos.Add((&delta).MulScalar(0.95))
-//		p.vel = &vector2.Vector2{0, 0}
-//
-//	} else {
-//		p.box.pos = movedBox.pos
-//		legBox := p.box.Clone()
-//		legBox.pos.Y += 2 + p.vel.Y
-//		legColl := g.GetPlayerCollisions(legBox)
-//		if len(legColl) == 0 {
-//			p.stateMachine.Fire(ptNoground)
-//		} else {
-//			p.stateMachine.Fire(ptGround)
-//		}
-//	}
-//
-//	p.HandleInputDirect(g)
-//}
 
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
@@ -380,23 +240,22 @@ func (p *Player) runCollision(g *Game, staticBoxes []*Box) {
 
 	// Work out collision point, add it to vector along with staticBox ID
 	for i, staticBox := range staticBoxes {
-		//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
 		//	staticBox, rgba(0xffaa00)))
 		hit, contact_point, collision_norm, contact_time := p.PlayerVsStaticRect(1.0, staticBox)
 		if hit {
 			collAt := p.box.Clone()
 			collAt.pos = contact_point
-			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes,
-				NewDebugCollBox(
-					collAt,
-					rgba(0xff00aa),
-				),
-			)
+			//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes,
+			//	NewDebugCollBox(
+			//		collAt,
+			//		rgba(0xff00aa),
+			//	),
+			//)
 
 			colls[i].contact_time = contact_time
 			colls[i].staticBox = staticBox
 
-			if collision_norm.Y == 1 {
+			if collision_norm.Y == -1 {
 				p.grounded = true
 			}
 		}
@@ -417,24 +276,16 @@ func (p *Player) runCollision(g *Game, staticBoxes []*Box) {
 		if coll.staticBox == nil {
 			continue
 		}
-		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xffff00)))
+		//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xffff00)))
 		if first {
 			first = false
-			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xfffffff)))
+			//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(coll.staticBox, rgba(0xfffffff)))
 		}
 		p.ResolveActorRectVsRect(g, 1.0, coll.staticBox)
 	}
 
 	debugVel2Box := p.box.Clone()
 	debugVel2Box.pos = debugVel2Box.pos.Add(p.debugVel2)
-	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
-		debugVel2Box, rgba(0x00ff55)))
+	//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox( debugVel2Box, rgba(0x00ff55)))
 
-	//
-	//// Embellish the "in contact" rectangles in yellow
-	//for ( i := 0; i < 4; i++)	{
-	//	if (vRects[0].contact[i])
-	//	DrawRect(vRects[0].contact[i]->pos, vRects[0].contact[i]->size, olc::YELLOW);
-	//	vRects[0].contact[i] = nullptr;
-	//}
 }

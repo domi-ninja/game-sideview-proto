@@ -3,6 +3,7 @@
 import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 func (g *Game) HandleInputDirect(p *Player) {
@@ -13,7 +14,7 @@ func (g *Game) HandleInputDirect(p *Player) {
 	//if ebiten.IsKeyPressed(ebiten.KeySpace) && state.grounded {
 	//	p.stateMachine.Fire(ptNoground)
 	//	if !ebiten.IsKeyPressed(ebiten.KeyS) {
-	//		p.vel.Y = jumpForce
+	//		p.vel.Y = playerJumpVelocityY
 	//	}
 	//}
 
@@ -65,18 +66,21 @@ func (g *Game) HandleInputDirect(p *Player) {
 	} else {
 		// Horizontal movement
 		if ebiten.IsKeyPressed(ebiten.KeyA) {
-			p.box.pos.X -= playerSpeedX
+			p.debugVel.X -= playerSpeedX
 		}
 		if ebiten.IsKeyPressed(ebiten.KeyD) {
-			p.box.pos.X += playerSpeedX
+			p.debugVel.X += playerSpeedX
 		}
 
-		if ebiten.IsKeyPressed(ebiten.KeyW) {
-			p.box.pos.Y -= playerSpeedX
+		if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+			p.debugVel = p.debugVel.Add(&vector2.Vector2{0, playerJumpVelocityY})
 		}
-		if ebiten.IsKeyPressed(ebiten.KeyS) {
-			p.box.pos.Y += playerSpeedX
-		}
+		//if ebiten.IsKeyPressed(ebiten.KeyW) {
+		//	p.box.pos.Y -= playerSpeedX * 5
+		//}
+		//if ebiten.IsKeyPressed(ebiten.KeyS) {
+		//	p.box.pos.Y += playerSpeedX * 5
+		//}
 	}
 
 	//p.vel.X *= playerFrictionX

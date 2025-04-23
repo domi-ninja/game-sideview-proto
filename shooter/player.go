@@ -76,24 +76,15 @@ func NewPlayer(spawnPos vector2.Vector2) *Player {
 
 func (p *Player) Update(g *Game) {
 
-	if p.actor.grounded {
-		p.actor.pos = p.actor.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
-		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(p.actor.Box,
-			rgba(0xffffff)))
-		p.actor.Vel = p.actor.Vel.Add(&vector2.Vector2{0, 1.2 * float64(BoxSize)})
-	} else {
-		p.actor.Vel = p.actor.Vel.Add(&vector2.Vector2{0, gravity})
-	}
-
 	g.HandleInputDirect(p)
+
+	p.actor.ApplyInputs()
+	p.actor.ApplyGravity(g)
 
 	againstBoxes := p.actor.GetBoxCollisions(g, &vector2.Vector2{p.actor.Vel.X, p.actor.Vel.Y})
 	p.actor.runCollision(g, againstBoxes)
-	p.actor.pos = p.actor.pos.Add(p.actor.Vel)
 
-	if !ebiten.IsKeyPressed(ebiten.KeyShift) {
-		g.cameraPos = p.actor.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
-	}
+	p.actor.pos = p.actor.pos.Add(p.actor.Vel)
 
 	if p.shotCool > 0 {
 		p.shotCool--

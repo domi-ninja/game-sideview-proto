@@ -54,19 +54,14 @@ func (p *Npc) Actor() *Actor {
 
 func (p *Npc) Update(g *Game) {
 
-	p.SteerByPath(g)
+	p.SteerActorByPath(g)
 
-	if p.actor.grounded {
-		p.actor.pos = p.actor.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
-		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(p.actor.Box,
-			rgba(0xffffff)))
-		p.actor.Vel = p.actor.Vel.Add(&vector2.Vector2{0, 1.2 * float64(BoxSize)})
-	} else {
-		p.actor.Vel = p.actor.Vel.Add(&vector2.Vector2{0, gravity})
-	}
+	p.actor.ApplyInputs()
+	p.actor.ApplyGravity(g)
 
 	againstBoxes := p.actor.GetBoxCollisions(g, &vector2.Vector2{p.actor.Vel.X, p.actor.Vel.Y})
 	p.actor.runCollision(g, againstBoxes)
+
 	p.actor.pos = p.actor.pos.Add(p.actor.Vel)
 }
 
@@ -104,22 +99,21 @@ func (p *Npc) Gun() *GunType {
 	return p.gun
 }
 
-func (p *Npc) SteerByPath(g *Game) {
+func (p *Npc) SteerActorByPath(g *Game) {
 	reachedBox := NewBox(
 		vector2.Vector2{
 			p.actor.pos.X,
 			p.actor.End().Y + BoxSize,
 		},
 		vector2.Vector2{
-			playerSizeX,
+			BoxSize * 3,
 			BoxSize * 3,
 		},
 	)
-
 	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
 		reachedBox,
 		rgba(0xaaaaff),
 	))
-	jump, up, down, left, right := p.pather.ExecuteGetSteer(reachedBox)
+	p.actor.jumping, p.actor.dropping, p.actor.left, p.actor.right = p.pather.ExecuteGetSteer(reachedBox)
 
 }

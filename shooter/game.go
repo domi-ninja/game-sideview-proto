@@ -20,7 +20,7 @@ const (
 	playerSizeY          = 40
 	playerSpeedX         = 5
 	gravity              = 1
-	playerJumpVelocityY  = -15.0
+	playerJumpVelocityY  = -10.0
 	playerSpeedXSlowdown = 0.8
 
 	bounceFactorX   = 0.5

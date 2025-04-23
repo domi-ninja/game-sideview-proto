@@ -12,6 +12,10 @@ type Actor struct {
 	Vel      *vector2.Vector2
 	grounded bool
 	dropping bool
+	horzMove bool
+	jumping  bool
+	left     bool
+	right    bool
 }
 
 func NewActor(box Box) *Actor {
@@ -182,10 +186,6 @@ func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
 		p.ResolveActorRectVsRect(g, 1.0, coll.staticBox)
 	}
 
-	debugVel2Box := p.Clone()
-	debugVel2Box.pos = debugVel2Box.pos.Add(p.Vel)
-	//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox( debugVel2Box, rgba(0x00ff55)))
-
 }
 
 func (p *Actor) TryJump() {
@@ -193,5 +193,32 @@ func (p *Actor) TryJump() {
 	if p.grounded {
 		p.grounded = false
 		p.Vel = &vector2.Vector2{p.Vel.X, playerJumpVelocityY}
+	}
+}
+
+func (p *Actor) ApplyInputs() {
+	if p.left && p.right {
+	} else if p.left {
+		p.Vel.X = -playerSpeedX
+	} else if p.right {
+		p.Vel.X = playerSpeedX
+	} else {
+		p.Vel.X *= playerSpeedXSlowdown
+	}
+
+	if p.jumping {
+		p.TryJump()
+	}
+
+}
+
+func (p *Actor) ApplyGravity(g *Game) {
+	if p.grounded {
+		p.pos = p.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
+		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(p.Box,
+			rgba(0xffffff)))
+		p.Vel = p.Vel.Add(&vector2.Vector2{0, 1.2 * float64(BoxSize)})
+	} else {
+		p.Vel = p.Vel.Add(&vector2.Vector2{0, gravity})
 	}
 }

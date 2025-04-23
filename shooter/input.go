@@ -3,7 +3,6 @@
 import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
 func (g *Game) HandleInputDirect(p *Player) {
@@ -61,7 +60,6 @@ func (g *Game) HandleInputDirect(p *Player) {
 		if ebiten.IsKeyPressed(ebiten.KeyD) {
 			g.cameraPos.X += cameraSpeed
 		}
-
 		if ebiten.IsKeyPressed(ebiten.KeyW) {
 			g.cameraPos.Y -= cameraSpeed
 		}
@@ -71,35 +69,13 @@ func (g *Game) HandleInputDirect(p *Player) {
 
 	} else {
 
-		horzMove := false
-		// Horizontal movement
-		if ebiten.IsKeyPressed(ebiten.KeyA) {
-			p.actor.Vel.X = -playerSpeedX
-			horzMove = true
-		}
-		if ebiten.IsKeyPressed(ebiten.KeyD) {
-			p.actor.Vel.X = playerSpeedX
-			horzMove = true
-		}
-		if ebiten.IsKeyPressed(ebiten.KeyS) {
-			p.actor.dropping = true
-		} else {
-			p.actor.dropping = false
-		}
+		p.actor.dropping = ebiten.IsKeyPressed(ebiten.KeyS)
+		p.actor.jumping = ebiten.IsKeyPressed(ebiten.KeySpace) || ebiten.IsKeyPressed(ebiten.KeyW)
+		p.actor.left = ebiten.IsKeyPressed(ebiten.KeyA)
+		p.actor.right = ebiten.IsKeyPressed(ebiten.KeyD)
 
-		if !horzMove {
-			p.actor.Vel.X *= playerSpeedXSlowdown
-		}
-
-		if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
-			p.actor.TryJump()
-		}
-		//if ebiten.IsKeyPressed(ebiten.KeyW) {
-		//	p.box.pos.Y -= playerSpeedX * 5
-		//}
-		//if ebiten.IsKeyPressed(ebiten.KeyS) {
-		//	p.box.pos.Y += playerSpeedX * 5
-		//}
+		// camera tracking
+		g.cameraPos = p.actor.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
 	}
 
 	//p.vel.X *= playerFrictionX
@@ -109,6 +85,7 @@ func (g *Game) HandleInputDirect(p *Player) {
 
 		p.Shoot(g)
 	}
+
 	//if p.shotCool > 0 {
 	//	p.shotCool--
 	//}

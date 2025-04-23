@@ -152,13 +152,12 @@ func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 			prev: prev,
 		}
 		i := 0
-		p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
+		//p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
 		for !p.level.standable(tp.x, tp.y) {
-			Assert(i < 10)
 			i++
 			tp.y++
 		}
-		p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
+		//p.data[tp.x][tp.y] = p.data[tp.x][tp.y] | int(PatherFlag_Path)
 		slidDownTrail = append(slidDownTrail, *tp)
 		navPoints = append(navPoints, *tp)
 		prev = tp
@@ -245,9 +244,15 @@ func (p Pather) DrawDebug(g *Game) {
 
 			s := p.nav[i-1]
 			e := n
+			col := 0xffffff
+			if i < p.currentNavIdx {
+				col = 0xff0000
+			} else if i > p.currentNavIdx {
+				col = 0x0000ff
+			}
 			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
-				NewBox(*p.level.CoordsFromPos(e.x, e.y), vector2.Vector2{3, 3}),
-				rgba(0xffffff)))
+				NewBox(*p.level.CoordsFromPos(e.x, e.y), vector2.Vector2{7, 7}),
+				rgba(col)))
 			g.debugLines = append(g.debugLines, &debugLine{
 				*p.level.CoordsFromPos(s.x, s.y),
 				*p.level.CoordsFromPos(e.x, e.y),
@@ -303,42 +308,53 @@ func (p *Pather) Stop() {
 	p.nav = []pos{}
 }
 
-func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, down, left, right bool) {
+func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, drop, left, right bool) {
 
-	if len(p.nav) == 0 {
+	if len(p.nav) == 0 || p.currentNavIdx >= len(p.nav) {
 		return
 	}
 
 	current := p.nav[p.currentNavIdx]
 	p.currentNavIter++
-	if p.currentNavIter > 20 && p.currentNavIdx > 0 {
+	if p.currentNavIter > 50 && p.currentNavIdx > 0 {
 		p.currentNavIdx--
+		p.currentNavIter = 0
 	}
-	log.Print("idx:", p.currentNavIdx, " iter:", p.currentNavIter)
 
-	navPos := p.level.CoordsFromPos(current.x, current.y)
+	targetPos := p.level.CoordsFromPos(current.x, current.y)
 
-	if reachedBox.IsAround(navPos) {
-		if p.currentNavIdx >= len(p.nav) {
-			p.Stop()
-			return
+	if reachedBox.IsAround(targetPos) {
+		//if p.currentNavIdx >= len(p.nav) {
+		//	p.Stop()
+		//	return
+		//}
+		p.currentNavIdx++
+		p.currentNavIter = 0
+		return
+	} else {
+
+		if math.Abs(targetPos.X-reachedBox.pos.X) > reachedBox.size.X/2 {
+			if targetPos.X > reachedBox.pos.X {
+				right = true
+			} else {
+				left = true
+			}
 		}
-		p.currentNavIter++
-	}
-	if math.Abs(navPos.X-reachedBox.pos.X)*2 > reachedBox.size.X {
-		if navPos.X > reachedBox.pos.X {
-			right = true
-		} else {
-			left = true
+
+		if math.Abs(targetPos.Y-reachedBox.pos.Y) > reachedBox.size.Y/2 {
+
+			if reachedBox.pos.Y < targetPos.Y {
+				drop = true
+			}
+
+			if reachedBox.pos.Y > targetPos.Y {
+				jump = true
+			}
 		}
 	}
+	log.Print("idx:", p.currentNavIdx, " iter:", p.currentNavIter, jump, drop, left, right)
 
-	if math.Abs(navPos.Y-reachedBox.pos.Y)*2 > reachedBox.size.Y {
-		if navPos.Y < reachedBox.pos.Y {
-			jump = true
-			
-	}
-
+	return
 }
 
 func NewPather(level *Level) *Pather {

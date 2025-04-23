@@ -71,7 +71,7 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	p.box.pos = p.box.pos.Add(p.vel)
 
-	againstBoxes := p.GetBoxCollisions(g, &vector2.Vector2{0, 200})
+	againstBoxes := p.GetBoxCollisions(g, &vector2.Vector2{p.debugVelX, p.debugVelY})
 	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, againstBoxes...)
 
 	debugHit := g.level.CollisionVectorToTile(p.box.pos, p.aim)
@@ -120,11 +120,15 @@ func (p *Player) GetBoxCollisions(g *Game, paddingSpeed *vector2.Vector2) []*Box
 	}
 	playerBoxesWidth := int(math.Ceil(p.box.size.X / BoxSize * 0.5))
 	playerBoxesHeight := int(math.Ceil(p.box.size.Y / BoxSize * 0.5))
+
 	paddingYS := int(math.Min(0, math.Ceil(paddingSpeed.Y/float64(BoxSize))))
 	paddingYE := int(math.Max(0, math.Ceil(paddingSpeed.Y/float64(BoxSize))))
 
-	for x1 := -playerBoxesWidth - 1; x1 < playerBoxesWidth*2; x1++ {
-		for y1 := -playerBoxesHeight - 2 - paddingYS; y1 < playerBoxesHeight*2+1+paddingYE; y1++ {
+	paddingXS := int(math.Min(0, math.Ceil(paddingSpeed.X/float64(BoxSize))))
+	paddingXE := int(math.Max(0, math.Ceil(paddingSpeed.X/float64(BoxSize))))
+
+	for x1 := -playerBoxesWidth - 1 + paddingXS; x1 < playerBoxesWidth*2+paddingXE; x1++ {
+		for y1 := -playerBoxesHeight - 2 + paddingYS; y1 < playerBoxesHeight*2+1+paddingYE; y1++ {
 			tile := g.level.GetBoxSafe(gridX+x1, gridY+y1)
 			if tile != nil {
 				clone := tile.Box.Clone()
@@ -231,8 +235,8 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 func (p *Player) ScreencordsVector(g *Game, toScreenPos *vector2.Vector2) (dx, dy float64) {
 
 	// Calculate player angle based on toScreenPos position
-	dx = float64(toScreenPos.X) - p.box.pos.X
-	dy = float64(toScreenPos.Y) - p.box.pos.Y
+	dx = float64(toScreenPos.X) - p.box.pos.X + g.cameraPos.X
+	dy = float64(toScreenPos.Y) - p.box.pos.Y + g.cameraPos.Y
 	return dx, dy
 }
 

@@ -2,7 +2,8 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
-	"log"
+	"image/color"
+	"slices"
 )
 
 type Pather struct {
@@ -12,6 +13,7 @@ type Pather struct {
 	ty             int
 	collisionBoxes []*DebugCollBox
 	pathIndexed    bool
+	nav            []pos
 }
 
 type Flag int
@@ -27,7 +29,7 @@ func (p *Pather) HasFlag(x int, y int, flag Flag) bool {
 	return (v & int(flag)) != 0
 }
 
-func (p Pather) CalcPath(x, y, tx, ty int) {
+func (p *Pather) CalcPath(x, y, tx, ty int) {
 	p.tx = tx
 	p.ty = ty
 	if !p.pathIndexed {
@@ -35,9 +37,9 @@ func (p Pather) CalcPath(x, y, tx, ty int) {
 		p.pathIndex()
 	}
 
-	trail := p.Bfs(x, y)
-	for _, np := range navPointsFromTrail(trail) {
-		log.Print(np)
+	ll := p.Bfs(x, y)
+	p.nav = navPointsFromTrail(ll)
+	for _, np := range p.nav {
 		p.data[np.x][np.y] = p.data[np.x][np.y] | int(PatherFlag_Path)
 	}
 
@@ -107,11 +109,6 @@ func (p Pather) Bfs(x, y int) *pos {
 	}
 
 	if found {
-		for currentPos.prev != nil {
-			//p.data[currentPos.x][currentPos.y] = p.data[currentPos.x][currentPos.y] | int(PatherFlag_Path)
-			currentPos = currentPos.prev
-
-		}
 		return currentPos
 	}
 	return nil
@@ -125,13 +122,12 @@ func navPointsFromTrail(ll *pos) []pos {
 		if ll == nil {
 			break
 		}
-		
+
 		if ll.prev == nil {
 			navPoints = append(navPoints, *ll)
 			break
 		}
 		dx, dy = ll.x-ll.prev.x, ll.y-ll.prev.y
-		log.Println(dx, dy)
 		if dx != pdx || dy != pdy {
 			pdx = dx
 			pdy = dy
@@ -142,6 +138,7 @@ func navPointsFromTrail(ll *pos) []pos {
 		ll = ll.prev
 	}
 
+	slices.Reverse(navPoints)
 	return navPoints
 }
 
@@ -172,14 +169,17 @@ func (p Pather) DrawDebug(g *Game) {
 				)
 
 				color := 0
-				if p.HasFlag(x, y, PatherFlag_Visited) {
-					color += 0x00ff00
-				}
-				if p.HasFlag(x, y, PatherFlag_ValidPath) {
-					color += 0xff0000
-				}
+				//if p.HasFlag(x, y, PatherFlag_Visited) {
+				//	color += 0x00ff00
+				//}
+				//if p.HasFlag(x, y, PatherFlag_ValidPath) {
+				//	color += 0xff0000
+				//}
 				if p.HasFlag(x, y, PatherFlag_Path) {
 					color += 0x0000ff
+				} else {
+					// ONLY THESE
+					continue
 				}
 				p.collisionBoxes = append(p.collisionBoxes, NewDebugCollBox(
 					newBox,
@@ -189,9 +189,30 @@ func (p Pather) DrawDebug(g *Game) {
 			}
 		}
 	}
-
 	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, p.collisionBoxes...)
 
+	for i, n := range p.nav {
+		if i == 0 {
+			continue
+		}
+
+		s := p.nav[i-1]
+		e := n
+		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
+			NewBox(*p.level.CoordsFromPos(e.x, e.y), vector2.Vector2{3, 3}),
+			rgba(0xffffff)))
+		g.debugLines = append(g.debugLines, &debugLine{
+			*p.level.CoordsFromPos(s.x, s.y),
+			*p.level.CoordsFromPos(e.x, e.y),
+			rgba(0xff00ff),
+		})
+
+	}
+}
+
+type debugLine struct {
+	start, end vector2.Vector2
+	col        *color.RGBA
 }
 
 func (p *Pather) pathIndex() {

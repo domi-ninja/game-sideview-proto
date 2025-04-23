@@ -10,7 +10,7 @@ func (g *Game) HandleInputDirect(p *Player) {
 
 	//state := p.State()
 
-	//// Jump when space is pressed and player is grounded
+	//// TryJump when space is pressed and player is grounded
 	//if ebiten.IsKeyPressed(ebiten.KeySpace) && state.grounded {
 	//	p.stateMachine.Fire(ptNoground)
 	//	if !ebiten.IsKeyPressed(ebiten.KeyS) {
@@ -82,8 +82,8 @@ func (g *Game) HandleInputDirect(p *Player) {
 			p.actor.Vel.X *= playerSpeedXSlowdown
 		}
 
-		if inpututil.IsKeyJustPressed(ebiten.KeySpace) && g.player.Actor().grounded {
-			p.actor.Vel = &vector2.Vector2{p.actor.Vel.X, playerJumpVelocityY}
+		if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+			p.actor.TryJump()
 		}
 		//if ebiten.IsKeyPressed(ebiten.KeyW) {
 		//	p.box.pos.Y -= playerSpeedX * 5

@@ -32,7 +32,12 @@ func (g *Game) DrawDebug(screen *ebiten.Image) {
 		g.DrawStrokeBox(screen, debug.Box, 1., debug.color, false)
 	}
 
+	for _, debug := range g.debugLines {
+		g.DrawLine(screen, debug.start.X, debug.start.Y, debug.end.X, debug.end.Y, 1, debug.col, false)
+	}
+
 	g.actorCollisionDebugBoxes = make([]*DebugCollBox, 0)
+	g.debugLines = make([]*debugLine, 0)
 
 	ebitenutil.DebugPrint(screen, fmt.Sprint("cam=", g.cameraPos, " fps=", math.Floor(ebiten.ActualFPS()),
 		" player:", g.player.Actor().pos, ",", g.player.DebugStateStr(), " grounded=", g.player.Actor().grounded,

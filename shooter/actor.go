@@ -186,3 +186,9 @@ func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
 	//g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox( debugVel2Box, rgba(0x00ff55)))
 
 }
+
+func (p *Actor) TryJump() {
+	if p.grounded {
+		p.Vel = &vector2.Vector2{p.Vel.X, playerJumpVelocityY}
+	}
+}

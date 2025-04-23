@@ -10,7 +10,6 @@ import (
 var _ PlayerI = &Npc{}
 
 type Npc struct {
-	onInput func()
 	color   *color.RGBA
 	faction int
 	aim     *vector2.Vector2
@@ -50,6 +49,8 @@ func (p *Npc) Actor() *Actor {
 }
 
 func (p *Npc) Update(g *Game) {
+
+	p.SteerByPath()
 
 	if p.actor.grounded {
 		p.actor.pos = p.actor.pos.Add(&vector2.Vector2{0, -1.1 * float64(BoxSize)})
@@ -97,4 +98,31 @@ func (p *Npc) ScreencordsVector(g *Game, toScreenPos *vector2.Vector2) (dx, dy f
 
 func (p *Npc) Gun() *GunType {
 	return p.gun
+}
+
+func (p *Npc) SteerByPath() {
+	if len(p.pather.nav) == 0 {
+		p.actor.dropping = false
+		p.actor.Vel = &vector2.Vector2{}
+		return
+	}
+	first := p.pather.nav[0]
+	navPos := p.pather.level.CoordsFromPos(first.x, first.y)
+	if p.actor.IsAround(navPos) {
+		p.pather.nav = p.pather.nav[1:]
+	}
+	if navPos.X > p.actor.pos.X {
+		p.actor.Vel.X += playerSpeedX
+	} else {
+		p.actor.Vel.X -= playerSpeedX
+	}
+
+	if navPos.Y < p.actor.pos.Y {
+		p.actor.TryJump()
+		p.actor.dropping = false
+	} else {
+		p.actor.dropping = true
+	}
+
+	p.actor.Vel = p.actor.Vel.MulScalar(playerSpeedXSlowdown)
 }

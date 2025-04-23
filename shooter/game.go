@@ -64,6 +64,7 @@ type Game struct {
 
 	playerHolder *EntityHolder[PlayerI]
 	player       PlayerI
+	debugLines   []*debugLine
 }
 
 type DebugTimes struct {

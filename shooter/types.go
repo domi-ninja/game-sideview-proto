@@ -1,7 +1,10 @@
 ﻿package shooter
 
+import "image/color"
+
 type Box struct {
-	X, Y float64
+	X, Y  float64
+	color color.RGBA
 }
 
 type Game struct {

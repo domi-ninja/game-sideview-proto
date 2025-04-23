@@ -14,7 +14,7 @@ type Level struct {
 	boxes         []Box
 }
 
-const BoxSize = 10
+const BoxSize = 30
 
 func NewLevel(width, height int) *Level {
 	l := &Level{
@@ -92,6 +92,7 @@ func (l *Level) GenerateBoxes() {
 				boxes = append(boxes, Box{
 					float64(x) * BoxSize,
 					float64(y) * BoxSize,
+					l.data[l.Pos(x, y)].color,
 				})
 			}
 		}

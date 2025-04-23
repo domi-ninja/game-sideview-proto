@@ -17,12 +17,12 @@ type Pather struct {
 	tx                int
 	ty                int
 	collisionBoxes    []*DebugCollBox
-	pathIndexed       bool
 	nav               []pos
 	currentNavIdx     int
 	currentNavIter    int
 	currentNavRetries int
 	jumpHeightBlocks  int
+	index             *PatherIndex
 }
 
 func NewPather(level *Level, jumpHeight int) *Pather {
@@ -40,15 +40,14 @@ func NewPather(level *Level, jumpHeight int) *Pather {
 	return p
 }
 
-type Flag int
+type PatherFlag int
 
 const (
-	PatherFlag_ValidPath Flag = 1
-	PatherFlag_Visited   Flag = 2
-	PatherFlag_Path      Flag = 4
+	PatherFlag_Visited PatherFlag = 2
+	PatherFlag_Path    PatherFlag = 4
 )
 
-func (p *Pather) HasFlag(x int, y int, flag Flag) bool {
+func (p *Pather) HasFlag(x int, y int, flag PatherFlag) bool {
 	v := p.data[x][y]
 	return (v & int(flag)) != 0
 }
@@ -66,20 +65,16 @@ func (p *Pather) SetTarget(start vector2.Vector2, target vector2.Vector2) {
 }
 
 func (p *Pather) calcPath(x, y, tx, ty int) {
-	for x := 0; x < p.level.width; x++ {
-		for y := 0; y < p.level.height; y++ {
-			p.data[x][y] = p.data[x][y] & int(PatherFlag_ValidPath)
-		}
+	p.Clear()
+
+	if p.index == nil {
+		p.index = p.GetIndexCached(PatherIndexParams{4, p.jumpHeightBlocks})
 	}
 
 	p.tx = tx
 	p.ty = ty
-	if !p.pathIndexed {
-		p.pathIndexed = true
-		p.pathIndex()
-	}
 
-	ll := p.Bfs(x, y)
+	ll := p.pathBreadthFirstSearch(x, y)
 	p.nav = p.navPointsFromTrail(ll)
 	for _, np := range p.nav {
 		p.data[np.x][np.y] = p.data[np.x][np.y] | int(PatherFlag_Path)
@@ -102,7 +97,7 @@ var deltas = []pos{
 	{0, 1, nil},
 }
 
-func (p Pather) Bfs(x, y int) *pos {
+func (p Pather) pathBreadthFirstSearch(x, y int) *pos {
 	queue := []*pos{{x, y, nil}}
 	timeout := 100000
 	found := false
@@ -135,7 +130,7 @@ func (p Pather) Bfs(x, y int) *pos {
 			continue
 		}
 
-		if !p.HasFlag(x, y, PatherFlag_ValidPath) {
+		if !p.HasMapindexFlag(x, y, PatherIndexFlag_ValidPath) {
 			continue
 		}
 
@@ -208,11 +203,6 @@ func (p *Pather) navPointsFromTrail(ll *pos) []pos {
 	return navPoints
 }
 
-func traversable(tt TT) bool {
-	return (tt.HasFlag(TTF_Air) ||
-		tt.HasFlag(TTF_Stairs))
-}
-
 func (p Pather) DrawDebug(g *Game) {
 	if p.collisionBoxes == nil {
 		p.collisionBoxes = make([]*DebugCollBox, 0)
@@ -239,7 +229,7 @@ func (p Pather) DrawDebug(g *Game) {
 					color += 0x005500
 					draw = true
 				}
-				if p.HasFlag(x, y, PatherFlag_ValidPath) && g.patherDebugModeValid {
+				if p.HasMapindexFlag(x, y, PatherIndexFlag_ValidPath) && g.patherDebugModeValid {
 					color += 0x330000
 					draw = true
 				}
@@ -289,41 +279,6 @@ func (p Pather) DrawDebug(g *Game) {
 type debugLine struct {
 	start, end vector2.Vector2
 	col        *color.RGBA
-}
-
-func (p *Pather) pathIndex() {
-	for x := 0; x < p.level.width; x++ {
-		for y := 0; y < p.level.height; y++ {
-			fatUp := 3
-			if !p.level.passable(x, y) {
-				continue
-			}
-
-			jumpable := false
-			for jh := 1; jh <= p.jumpHeightBlocks; jh++ {
-				if p.level.standable(x, y+jh) {
-					jumpable = true
-					break
-				}
-			}
-			if !jumpable {
-				continue
-			}
-
-			valid := true
-			for fy := 1; fy < fatUp; fy++ {
-				if !p.level.passable(x, y-fy) {
-					// passable
-					valid = false
-					break
-				}
-			}
-
-			if valid {
-				p.data[x][y] = p.data[x][y] | int(PatherFlag_ValidPath)
-			}
-		}
-	}
 }
 
 func (p *Pather) Stop() {
@@ -398,4 +353,16 @@ func (p *Pather) ExecuteGetSteer(reachedBox *Box) (jump, drop, left, right bool)
 	log.Print("nav:", len(p.nav), " idx:", p.currentNavIdx, " iter:", p.currentNavIter, jump, drop, left, right)
 
 	return
+}
+
+func (p *Pather) Clear() {
+	for x := 0; x < p.level.width; x++ {
+		for y := 0; y < p.level.height; y++ {
+			p.data[x][y] = 0
+		}
+	}
+}
+
+func (p *Pather) HasMapindexFlag(x int, y int, flag PatherIndexFlag) bool {
+	return p.index.HasFlag(x, y, flag)
 }

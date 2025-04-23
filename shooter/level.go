@@ -319,17 +319,12 @@ func (l *Level) CoordsFromPos(gx int, gy int) *vector2.Vector2 {
 	return &vector2.Vector2{float64(gx)*BoxSize + BoxSize/2, float64(gy)*BoxSize + BoxSize/2}
 }
 
-const tilesDestroyedEnemyUpdateTresh = 30
+const tilesDestroyedEnemyUpdateTresh = 10
 
 func (l *Level) Update(g *Game) {
 	if l.tilesDestoyedCount > tilesDestroyedEnemyUpdateTresh {
 		l.tilesDestoyedCount = 0
-		var player *PlayerI
-		for player = range g.playerHolder.Each() {
-			var pather *Pather = (*player).Pather()
-			if pather != nil {
-				pather.pathIndexed = false
-			}
-		}
+		PatherIndexesCache = make(map[PatherIndexParams]*PatherIndex)
+
 	}
 }

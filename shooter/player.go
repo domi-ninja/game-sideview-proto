@@ -23,6 +23,7 @@ type Player struct {
 	aim     *vector2.Vector2
 
 	actor *Actor
+	gfx   *PlayerGfx
 }
 
 func (p *Player) Pather() *Pather {
@@ -65,6 +66,8 @@ func NewPlayer(spawnPos vector2.Vector2) *Player {
 			spawnPos,
 			vector2.Vector2{playerSizeX, playerSizeY},
 		)),
+
+		gfx: NewPlayerGfx("player"),
 	}
 
 	Assert(p.actor.pos.X != 0)
@@ -106,6 +109,11 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 	for _, c := range p.actor.Corners() {
 		g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1., rgba(0xff00ff), false)
 	}
+
+	start := p.actor.Start()
+	start = *start.Add(&vector2.Vector2{-6, 0})
+	flipped := !p.actor.right && p.actor.left
+	g.DrawImage(screen, p.gfx.Image(PlayerAnimation_run), start, flipped)
 
 }
 

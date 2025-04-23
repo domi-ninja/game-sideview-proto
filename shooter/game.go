@@ -15,8 +15,8 @@ import (
 const (
 	ScreenWidth          = 1600
 	ScreenHeight         = 800
-	playerSizeX          = 30
-	playerSizeY          = 40
+	playerSizeX          = 20
+	playerSizeY          = 32
 	playerSpeedX         = 5
 	gravity              = 1
 	playerJumpVelocityY  = 10.0

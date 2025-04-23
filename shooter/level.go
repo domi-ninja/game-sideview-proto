@@ -15,12 +15,12 @@ import (
 )
 
 type Level struct {
-	width, height int
-	data          [][]*TT
-	tiles         [][]*Tile
-	spawns        map[int][]*vector2.Vector2
-	fg            *ebiten.Image
-	touched       [][]bool
+	width, height   int
+	data            [][]*TT
+	tiles           [][]*Tile
+	spawns          map[int][]*vector2.Vector2
+	imageForeground *ebiten.Image
+	touched         [][]bool
 
 	tilesDestoyedCount int
 }
@@ -95,7 +95,7 @@ func LevelFromImage(levelName string, game *Game) *Level {
 	level.loadSpawns()
 
 	filenameFg := "./levels/" + levelName + "-fg.png"
-	level.fg, _, err = ebitenutil.NewImageFromFile(filenameFg)
+	level.imageForeground, _, err = ebitenutil.NewImageFromFile(filenameFg)
 	if err != nil {
 		log.Fatal(err)
 	}

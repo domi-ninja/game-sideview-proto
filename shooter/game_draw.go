@@ -96,7 +96,7 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 	opts := &ebiten.DrawImageOptions{}
 	opts.GeoM.Scale(2, 2)
 	opts.GeoM.Translate(-g.cameraPos.X, -g.cameraPos.Y)
-	screen.DrawImage(g.level.fg, opts)
+	screen.DrawImage(g.level.imageForeground, opts)
 	if first != nil {
 		text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
 		g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xaa7733), g.font)

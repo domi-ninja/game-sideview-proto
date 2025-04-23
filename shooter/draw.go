@@ -1,11 +1,26 @@
 ﻿package shooter
 
 import (
+	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
 	"image/color"
 )
+
+func (g *Game) DrawImage(screen *ebiten.Image, img *ebiten.Image, pos vector2.Vector2, flipped bool) {
+	opts := &ebiten.DrawImageOptions{}
+	//-float64(img.Bounds().Size()).X*0.5
+	if flipped {
+		opts.GeoM.Scale(-1, 1)
+		opts.GeoM.Translate(float64(img.Bounds().Size().X), 0)
+	} else {
+		opts.GeoM.Scale(1, 1)
+	}
+	opts.GeoM.Translate(pos.X, pos.Y)
+	opts.GeoM.Translate(-g.cameraPos.X, -g.cameraPos.Y)
+	screen.DrawImage(img, opts)
+}
 
 func (g *Game) DrawFilledBox(img *ebiten.Image, box *Box, col color.RGBA, aa bool) {
 

@@ -3,7 +3,6 @@
 import (
 	"image/color"
 	"math/rand/v2"
-	"runtime/debug"
 )
 
 func randomColor(scale int) color.RGBA {
@@ -16,7 +15,6 @@ func randomColor(scale int) color.RGBA {
 
 func Assert(test bool) {
 	if !test {
-		debug.PrintStack()
-		panic("assertion failed, see above")
+		panic("assertion failed")
 	}
 }

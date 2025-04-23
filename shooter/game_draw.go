@@ -61,25 +61,35 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 	// Draw tiles
 	for x := 0; x < g.level.width; x++ {
 		for y := 0; y < g.level.height; y++ {
-			box := g.level.tiles[x][y]
-			if box != nil {
-				if box.pos.X < bx1 ||
-					box.pos.Y < by1 ||
-					box.pos.X > bx2 ||
-					box.pos.Y > by2 {
-					continue
-				}
+			tile := g.level.tiles[x][y]
 
-				if first == nil {
-					first = box
-					firstX = x
-					firstY = y
-				}
-				g.DrawTile(screen, box, false)
+			if tile == nil {
+				continue
 			}
+			if !tile.touched {
+				continue
+			}
+			if tile.pos.X < bx1 ||
+				tile.pos.Y < by1 ||
+				tile.pos.X > bx2 ||
+				tile.pos.Y > by2 {
+				continue
+			}
+
+			if first == nil {
+				first = tile
+				firstX = x
+				firstY = y
+			}
+			g.DrawTile(screen, tile, false)
+
 		}
 	}
 
+	opts := &ebiten.DrawImageOptions{}
+	opts.GeoM.Scale(2, 2)
+	opts.GeoM.Translate(-g.cameraPos.X, -g.cameraPos.Y)
+	screen.DrawImage(g.level.fg, opts)
 	if first != nil {
 		text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
 		g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xaa7733), g.font)

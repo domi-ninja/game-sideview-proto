@@ -3,6 +3,8 @@
 import (
 	"fmt"
 	"github.com/deeean/go-vector/vector2"
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"image/color"
 	"image/png"
 	"log"
@@ -17,6 +19,7 @@ type Level struct {
 	data          [][]*TT
 	tiles         [][]*Tile
 	spawns        map[int][]*vector2.Vector2
+	fg            *ebiten.Image
 }
 
 func NewLevel(width, height int) *Level {
@@ -54,7 +57,9 @@ const (
 	SPAWN_ASSAULT
 )
 
-func LevelFromImage(filename string, game *Game) *Level {
+func LevelFromImage(levelName string, game *Game) *Level {
+
+	filename := "./levels/" + levelName + ".png"
 	bytes, err := os.Open(filename)
 	if err != nil {
 		log.Fatal(err)
@@ -86,6 +91,11 @@ func LevelFromImage(filename string, game *Game) *Level {
 	level.generateTiles()
 	level.loadSpawns()
 
+	filenameFg := "./levels/" + levelName + "-fg.png"
+	level.fg, _, err = ebitenutil.NewImageFromFile(filenameFg)
+	if err != nil {
+		log.Fatal(err)
+	}
 	return level
 }
 
@@ -246,7 +256,8 @@ func (l *Level) spawnNpcs(filename string, g *Game) {
 		pather := NewPather(l)
 		npc.(*Npc).pather = pather
 		_, tx, ty := l.PosFromCoords(randomSpawn.X, randomSpawn.Y)
-		pather.Dfs(tx, ty)
+		_, x, y := l.PosFromCoords(npc.(*Npc).actor.pos.X, npc.(*Npc).actor.pos.Y)
+		pather.CalcPath(x, y, tx, ty)
 		g.playerHolder.AddEntity(&npc)
 	}
 

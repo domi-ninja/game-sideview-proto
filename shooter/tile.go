@@ -15,6 +15,7 @@ type Tile struct {
 	debugLines           []Line
 	health               int
 	tt                   TT
+	touched              bool
 }
 
 func NewTile(pos, size vector2.Vector2, color color.RGBA, tt TT) *Tile {

@@ -75,12 +75,16 @@ func (p *Player) Update(g *Game) {
 	} else {
 		p.actor.Vel = p.actor.Vel.Add(&vector2.Vector2{0, gravity})
 	}
+
 	g.HandleInputDirect(p)
 
 	againstBoxes := p.actor.GetBoxCollisions(g, &vector2.Vector2{p.actor.Vel.X, p.actor.Vel.Y})
 	p.actor.runCollision(g, againstBoxes)
 	p.actor.pos = p.actor.pos.Add(p.actor.Vel)
-	g.cameraPos = p.actor.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
+
+	if !ebiten.IsKeyPressed(ebiten.KeyShift) {
+		g.cameraPos = p.actor.pos.Add(&vector2.Vector2{-ScreenWidth / 2, -ScreenHeight / 2})
+	}
 }
 
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {

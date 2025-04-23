@@ -113,17 +113,21 @@ func (p *Npc) SteerByPath() {
 	if p.actor.IsAround(navPos) {
 		p.pather.nav = p.pather.nav[1:]
 	}
-	if navPos.X > p.actor.pos.X {
-		p.actor.Vel.X += playerSpeedX
-	} else {
-		p.actor.Vel.X -= playerSpeedX
+	if math.Abs(navPos.X-p.actor.pos.X)*2 > playerSizeX {
+		if navPos.X > p.actor.pos.X {
+			p.actor.Vel.X += playerSpeedX
+		} else {
+			p.actor.Vel.X -= playerSpeedX
+		}
 	}
 
-	if navPos.Y < p.actor.pos.Y {
-		p.actor.TryJump()
-		p.actor.dropping = false
-	} else {
-		p.actor.dropping = true
+	if math.Abs(navPos.Y-p.actor.pos.Y)*2 > playerSizeY {
+		if navPos.Y < p.actor.pos.Y {
+			p.actor.TryJump()
+			p.actor.dropping = false
+		} else {
+			p.actor.dropping = true
+		}
 	}
 
 	p.actor.Vel = p.actor.Vel.MulScalar(playerSpeedXSlowdown)

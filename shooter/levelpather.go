@@ -133,6 +133,7 @@ func (p Pather) Bfs(x, y int) *pos {
 }
 
 func navPointsFromTrail(ll *pos) []pos {
+	
 	navPoints := make([]pos, 0)
 
 	dx, dy, pdx, pdy := 0, 0, 0, 0

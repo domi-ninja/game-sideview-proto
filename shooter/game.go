@@ -258,7 +258,7 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 	g.DrawStrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,
 		ScreenHeight-levelDrawPadding*2, 2., rgba(0x666666), false)
 	vector.StrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,
-		ScreenHeight-levelDrawPadding*2, 1, rgba(0xffffff), false)
+		ScreenHeight-levelDrawPadding*2, 1, rgba(0xffaa00), false)
 
 	bx1 := g.cameraPos.X + levelDrawPadding
 	by1 := g.cameraPos.Y + levelDrawPadding
@@ -290,7 +290,7 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 	}
 
 	text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
-	g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xffffff), g.font)
+	g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xaa7733), g.font)
 }
 
 //func (g *Game) CamBounds() *Box {

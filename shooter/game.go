@@ -11,14 +11,15 @@ const (
 	ScreenWidth     = 1920
 	ScreenHeight    = 1080
 	playerSizeX     = 20
-	playerSizeY     = 40
+	playerSizeY     = 30
 	fireDelayFrames = 2
 	playerSpeedX    = .5
 	gravity         = 1
-	jumpForce       = -20.0
+	jumpForce       = -10.0
 
 	bounceFactorX   = 0.5
 	playerFrictionX = 0.95
+	BoxSize         = 10
 
 	LevelWidth  = 100
 	LevelHeight = 100

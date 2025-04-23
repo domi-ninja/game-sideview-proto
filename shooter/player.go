@@ -9,6 +9,8 @@ import (
 	"math"
 )
 
+var _ PlayerI = &Player{}
+
 type Player struct {
 	shotCool int
 
@@ -21,6 +23,10 @@ type Player struct {
 	aim     *vector2.Vector2
 
 	actor *Actor
+}
+
+func (p *Player) Actor() *Actor {
+	return p.actor
 }
 
 //func NewEnemy(pos vector2.Vector2) *Player {

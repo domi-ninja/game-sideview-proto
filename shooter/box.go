@@ -1,9 +1,10 @@
 ﻿package shooter
 
 import (
-	"github.com/deeean/go-vector/vector2"
 	"image/color"
 	"math"
+
+	"github.com/deeean/go-vector/vector2"
 )
 
 type Line struct {

@@ -28,7 +28,7 @@ func (g *Game) SpawnBullet(x, y, angle float64, faction int, gunType GunType) {
 		gunType:   &gunType,
 		faction:   faction,
 	}
-	g.bulletsHolder.AddEntity(b)
+	g.bulletsHolder.AddEntity(*b)
 }
 
 //func CheckCollision(pos vector2.Vector2, faction int, g *Game) (bool, interface{}) {

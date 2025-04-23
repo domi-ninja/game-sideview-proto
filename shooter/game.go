@@ -2,13 +2,14 @@ package shooter
 
 import (
 	"bytes"
+	"image/color"
+	"log"
+	"time"
+
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/examples/resources/fonts"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
-	"image/color"
-	"log"
-	"time"
 )
 
 const (
@@ -52,7 +53,7 @@ type Game struct {
 	skipCounter   int
 	stopped       bool
 	debugSlowdown int
-	enemiesHolder *EntityHolder[Player]
+	Holder        *EntityHolder[Player]
 
 	boxes     [][]*OptGridCell
 	cameraPos *vector2.Vector2
@@ -61,6 +62,8 @@ type Game struct {
 	debugTimes               *DebugTimes
 
 	font *text.GoTextFace
+
+	playerHolder *EntityHolder[PlayerI]
 }
 
 type DebugTimes struct {
@@ -84,20 +87,20 @@ func NewGame() *Game {
 	//level := NewLevel(LevelWidth, LevelHeight)
 	level := LevelFromImage("levels/1.png")
 	player := NewPlayer(*level.spawns[SPAWN_DEFENDER][0])
-	Assert(player.actor.pos.X != 0)
+	//Assert(player.Actor().pos.X != 0)
 	game := &Game{
 		player:        player,
 		level:         level,
 		bulletsHolder: NewEntityHolder[Bullet](),
-		enemiesHolder: NewEntityHolder[Player](),
+		playerHolder:  NewEntityHolder[PlayerI](),
 
 		cameraPos: &vector2.Vector2{0, 1000},
 
 		debugTimes: &DebugTimes{},
 	}
 	game.LoadFonts()
-	//game.SpawnEnemies()
-	game.enemiesHolder.AddEntity(player)
+	game.SpawnEnemies()
+	game.playerHolder.AddEntity(player)
 	return game
 }
 
@@ -229,4 +232,8 @@ func (g *Game) UpdateBoxes() {
 	//}
 	//
 	//g.level.tiles = newBoxes
+}
+
+func (g *Game) SpawnEnemies() {
+
 }

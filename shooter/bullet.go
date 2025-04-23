@@ -2,6 +2,7 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
+	"github.com/hajimehoshi/ebiten/v2"
 )
 
 type Bullet struct {
@@ -112,4 +113,20 @@ func (g *Game) UpdateBullets() {
 	//		bullet.destroyed = true
 	//	}
 	//}
+}
+
+func (g *Game) DrawBullets(screen *ebiten.Image) {
+	// Draw bullets
+	for _, e := range g.bulletsHolder.entities {
+		if e.data == nil {
+			continue
+		}
+		bullet := e.data
+		DrawLine(g, screen, bullet.prevX, bullet.prevY, bullet.pos.X, bullet.pos.Y, 1., &colorBullet, false)
+		if !bullet.destroyed {
+			DrawCircle(g, screen, bullet.pos.X, bullet.pos.Y, 3, &colorBullet, false)
+		} else {
+			DrawCircle(g, screen, bullet.pos.X, bullet.pos.Y, bullet.gunType.explosiveRange, &colorBullet, false)
+		}
+	}
 }

@@ -2,16 +2,11 @@ package shooter
 
 import (
 	"bytes"
-	"fmt"
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/examples/resources/fonts"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
-	"github.com/hajimehoshi/ebiten/v2/vector"
-	"image/color"
 	"log"
-	"math"
 	"time"
 )
 
@@ -235,77 +230,3 @@ func (g *Game) UpdateBoxes() {
 	//
 	//g.level.tiles = newBoxes
 }
-
-func (g *Game) DrawDebug(screen *ebiten.Image) {
-	col := &color.RGBA{255, 0, 129, 255}
-	for _, debug := range g.actorCollisionDebugBoxes {
-		g.DrawStrokeBox(screen, debug, 1, col, false)
-	}
-
-	g.actorCollisionDebugBoxes = make([]*Box, 0)
-
-	ebitenutil.DebugPrint(screen, fmt.Sprint("cam=", g.cameraPos, " fps=", math.Floor(ebiten.ActualFPS()),
-		" player:", g.player.box.pos, ",", g.player.DebugStateStr(),
-		"\ntime1_bulletHolder_clean:", g.debugTimes.time1_bulletHolder_clean.Milliseconds(),
-		"\ntime2_UpdatePlayer:", g.debugTimes.time2_UpdatePlayer.Milliseconds(),
-		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets.Milliseconds(),
-		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes.Milliseconds(),
-		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds(),
-	))
-
-}
-
-func (g *Game) DrawLevel(screen *ebiten.Image) {
-
-	g.DrawStrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,
-		ScreenHeight-levelDrawPadding*2, 2., rgba(0x666666), false)
-	vector.StrokeRect(screen, levelDrawPadding, levelDrawPadding, ScreenWidth-levelDrawPadding*2,
-		ScreenHeight-levelDrawPadding*2, 1, rgba(0xffaa00), false)
-
-	bx1 := g.cameraPos.X + levelDrawPadding
-	by1 := g.cameraPos.Y + levelDrawPadding
-	bx2 := g.cameraPos.X + ScreenWidth - levelDrawPadding
-	by2 := g.cameraPos.Y + ScreenHeight - levelDrawPadding
-
-	var first *Tile = nil
-	var firstX, firstY int
-	// Draw tiles
-	for x := 0; x < g.level.width; x++ {
-		for y := 0; y < g.level.height; y++ {
-			box := g.level.tiles[x][y]
-			if box != nil {
-				if box.pos.X < bx1 ||
-					box.pos.Y < by1 ||
-					box.pos.X > bx2 ||
-					box.pos.Y > by2 {
-					continue
-				}
-
-				if first == nil {
-					first = box
-					firstX = x
-					firstY = y
-				}
-				g.DrawTile(screen, box, false)
-			}
-		}
-	}
-
-	if first != nil {
-		text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
-		g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xaa7733), g.font)
-	}
-}
-
-//func (g *Game) CamBounds() *Box {
-//	return NewBox(
-//		*g.cameraPos.Add(&vector2.Vector2{
-//			float64(ScreenWidth) + levelDrawPadding,
-//			float64(ScreenHeight) + levelDrawPadding,
-//		}),
-//		vector2.Vector2{
-//			float64(ScreenWidth) - levelDrawPadding*2,
-//			float64(ScreenHeight) - levelDrawPadding*2,
-//		},
-//	)
-//}

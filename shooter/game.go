@@ -91,7 +91,7 @@ func NewGame() *Game {
 }
 
 func (g *Game) LoadFonts() {
-	fontSrc, err := text.NewGoTextFaceSource(bytes.NewReader(fonts.PressStart2P_ttf))
+	fontSrc, err := text.NewGoTextFaceSource(bytes.NewReader(fonts.MPlus1pRegular_ttf))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -147,14 +147,6 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	//g.cameraPos = &vector2.Vector2{g.player.box.pos.X - ScreenWidth/2, g.player.box.pos.Y - ScreenHeight/2}
 
 	screen.Fill(bgColor)
-	ebitenutil.DebugPrint(screen, fmt.Sprint("cam=", g.cameraPos, " fps=", math.Floor(ebiten.ActualFPS()),
-		" player:", g.player.box.pos, ",", g.player.DebugStateStr(),
-		"\ntime1_bulletHolder_clean:", g.debugTimes.time1_bulletHolder_clean.Milliseconds(),
-		"\ntime2_UpdatePlayer:", g.debugTimes.time2_UpdatePlayer.Milliseconds(),
-		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets.Milliseconds(),
-		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes.Milliseconds(),
-		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds(),
-	))
 
 	g.DrawLevel(screen)
 
@@ -251,6 +243,16 @@ func (g *Game) DrawDebug(screen *ebiten.Image) {
 	}
 
 	g.actorCollisionDebugBoxes = make([]*Box, 0)
+
+	ebitenutil.DebugPrint(screen, fmt.Sprint("cam=", g.cameraPos, " fps=", math.Floor(ebiten.ActualFPS()),
+		" player:", g.player.box.pos, ",", g.player.DebugStateStr(),
+		"\ntime1_bulletHolder_clean:", g.debugTimes.time1_bulletHolder_clean.Milliseconds(),
+		"\ntime2_UpdatePlayer:", g.debugTimes.time2_UpdatePlayer.Milliseconds(),
+		"\ntime3_UpdateBullets:", g.debugTimes.time3_UpdateBullets.Milliseconds(),
+		"\ntime4_UpdateBoxes:", g.debugTimes.time4_UpdateBoxes.Milliseconds(),
+		"\ntime5_UpdateEnemies:", g.debugTimes.time5_UpdateEnemies.Milliseconds(),
+	))
+
 }
 
 func (g *Game) DrawLevel(screen *ebiten.Image) {
@@ -289,8 +291,10 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 		}
 	}
 
-	text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
-	g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xaa7733), g.font)
+	if first != nil {
+		text := fmt.Sprint("gx:", firstX, " gy:", firstY, " x:", first.pos.X, " y:", first.pos.Y)
+		g.DrawText(screen, text, first.pos.X, first.pos.Y, rgba(0xaa7733), g.font)
+	}
 }
 
 //func (g *Game) CamBounds() *Box {

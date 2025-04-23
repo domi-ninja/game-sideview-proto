@@ -7,7 +7,7 @@ type Box struct {
 type Game struct {
 	player  Player
 	bullets []Bullet
-	boxes   []Box
+	level   *Level
 }
 
 type Player struct {

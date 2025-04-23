@@ -1,12 +1,17 @@
 ﻿package shooter
 
 import (
+	"image/color"
+	"image/png"
+	"log"
 	"math/rand/v2"
+	"os"
 )
 
 type Level struct {
 	width, height int
-	noise         []float64
+	data          []Data
+	boxes         []Box
 }
 
 const BoxSize = 10
@@ -15,13 +20,56 @@ func NewLevel(width, height int) *Level {
 	l := &Level{
 		width:  width,
 		height: height,
+		data:   make([]Data, width*height),
 	}
 
 	return l
 }
 
+// fuck you
+func ColorShit(c color.Color) color.RGBA {
+	r, g, b, a := c.RGBA()
+
+	return color.RGBA{
+		R: uint8(r),
+		G: uint8(g),
+		B: uint8(b),
+		A: uint8(a),
+	}
+}
+
+func LevelFromImage(filename string) *Level {
+	bytes, err := os.Open(filename)
+	if err != nil {
+		log.Fatal(err)
+	}
+	png, err2 := png.Decode(bytes)
+	if err2 != nil {
+		log.Fatal(err)
+	}
+
+	width := png.Bounds().Size().X
+	height := png.Bounds().Size().Y
+	level := NewLevel(width, height)
+	for x := 0; x < width; x++ {
+		for y := 0; y < height; y++ {
+			c := ColorShit(png.At(x, y))
+			if c.R != 255 {
+				level.data[level.Pos(x, y)].flags = 1
+				level.data[level.Pos(x, y)].color = c
+			}
+		}
+	}
+	return level
+}
+
 func (l *Level) Pos(x, y int) int {
-	return x + l.width*y
+	return y*l.height + x
+}
+
+type Data struct {
+	flags int
+	color color.RGBA
 }
 
 func (l *Level) Noise() []float64 {
@@ -30,16 +78,17 @@ func (l *Level) Noise() []float64 {
 		level[i] = rand.Float64()
 	}
 
-	l.noise = level
 	return level
 }
 
-func (l *Level) Boxes() []Box {
+func (l *Level) GenerateBoxes() {
 	boxes := make([]Box, 0)
 
+	Assert(len(l.data) > 0)
+	Assert(l.Pos(l.width, l.height) < len(l.data))
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
-			if l.noise[l.Pos(x, y)] > 0.5 {
+			if l.data[l.Pos(x, y)].flags != 0 {
 				boxes = append(boxes, Box{
 					float64(x) * BoxSize,
 					float64(y) * BoxSize,
@@ -47,6 +96,5 @@ func (l *Level) Boxes() []Box {
 			}
 		}
 	}
-
-	return boxes
+	l.boxes = boxes
 }

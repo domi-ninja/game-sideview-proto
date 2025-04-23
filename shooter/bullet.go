@@ -31,7 +31,7 @@ func (g *Game) SpawnBullet(x, y, angle float64, faction int, gunType GunType) {
 }
 
 //func CheckCollision(pos vector2.Vector2, faction int, g *Game) (bool, interface{}) {
-//	for _, box := range g.level.boxes {
+//	for _, box := range g.level.tiles {
 //		if math.Abs(box.pos.X-pos.X) > box.size.X*2. || math.Abs(box.pos.Y-pos.Y) > box.size.Y*2. {
 //			continue
 //		}

@@ -6,8 +6,21 @@ import (
 	"image/color"
 )
 
-func (g *Game) DrawFilledBox(img *ebiten.Image, box *Box, aa bool) {
-	vector.DrawFilledRect(img, float32(box.pos.X), float32(box.pos.Y), float32(box.size.X), float32(box.size.Y), box.color, aa)
+func (g *Game) DrawFilledBox(img *ebiten.Image, box *Box, col color.RGBA, aa bool) {
+	//
+	//if !g.CamBounds().IsAround(box.pos) {
+	//	return
+	//}
+	//vector.DrawFilledRect(img,
+	//	float32(box.Start().X-g.cameraPos.X), float32(box.Start().Y-g.cameraPos.Y),
+	//	float32(box.size.X), float32(box.size.Y), col, aa)
+}
+
+func (g *Game) DrawTile(img *ebiten.Image, tile *Tile, aa bool) {
+
+	vector.DrawFilledRect(img,
+		float32(tile.Start().X-g.cameraPos.X), float32(tile.Start().Y-g.cameraPos.Y),
+		float32(tile.size.X), float32(tile.size.Y), tile.color, aa)
 }
 
 func (g *Game) DrawFilledRect(img *ebiten.Image, x, y, w, h float64, col *color.RGBA, aa bool) {
@@ -17,7 +30,9 @@ func (g *Game) DrawFilledRect(img *ebiten.Image, x, y, w, h float64, col *color.
 	if rx < 0 || rx > float32(ScreenHeight) || ry < 0 || ry > float32(ScreenWidth) {
 		return
 	}
-	vector.DrawFilledRect(img, rx, ry, float32(w), float32(h), col, aa)
+	vector.DrawFilledRect(img,
+		rx, ry, float32(w), float32(h),
+		col, aa)
 }
 
 func (g *Game) DrawStrokeBox(img *ebiten.Image, box *Box, sw float64, col *color.RGBA, aa bool) {
@@ -53,11 +68,11 @@ func (g *Game) DrawBullets(screen *ebiten.Image) {
 }
 
 func (g *Game) DrawEnemies(screen *ebiten.Image) {
-	// Draw bullets
-	for _, e := range g.enemiesHolder.entities {
-		if e.data == nil {
-			continue
-		}
-		e.data.box.Draw(g, screen)
-	}
+	//// Draw bullets
+	//for _, e := range g.enemiesHolder.entities {
+	//	if e.data == nil {
+	//		continue
+	//	}
+	//	e.data.box.Draw(g, screen)
+	//}
 }

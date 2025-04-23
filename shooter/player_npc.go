@@ -16,16 +16,16 @@ type Npc struct {
 	aim     *vector2.Vector2
 	actor   *Actor
 
-	gun      GunType
+	gun      *GunType
 	shotCool int
 }
 
-func NewNpc(spawnPos vector2.Vector2) *Npc {
+func NewNpc(spawnPos vector2.Vector2, npcType *NpcType) *Npc {
 	p := &Npc{
 		color: &colorPlayer,
 		//vel:       &vector2.Vector2{0, 0},
-		gun:     GunTypes[0],
-		faction: 1,
+		gun:     npcType.GunType,
+		faction: npcType.Faction,
 		aim:     &vector2.Vector2{0, 0},
 		actor: NewActor(*NewBox(
 			spawnPos,

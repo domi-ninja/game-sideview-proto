@@ -15,9 +15,9 @@ func (g *Game) Draw(screen *ebiten.Image) {
 
 	g.DrawLevel(screen)
 
-	g.DrawEnemies(screen)
+	g.DrawPlayers(screen)
 
-	g.player.Draw(g, screen)
+	//g.player.Draw(g, screen)
 
 	g.DrawBullets(screen)
 
@@ -99,12 +99,13 @@ func (g *Game) DrawLevel(screen *ebiten.Image) {
 //	)
 //}
 
-func (g *Game) DrawEnemies(screen *ebiten.Image) {
-	//// Draw bullets
-	//for _, e := range g.enemiesHolder.entities {
-	//	if e.data == nil {
-	//		continue
-	//	}
-	//	e.data.box.Draw(g, screen)
-	//}
+func (g *Game) DrawPlayers(screen *ebiten.Image) {
+	// Draw bullets
+	for _, e := range g.playerHolder.entities {
+		if e.data == nil {
+			continue
+		}
+		var player PlayerI = (*e.data).(PlayerI)
+		player.Draw(g, screen)
+	}
 }

@@ -8,6 +8,8 @@ import (
 	"log"
 	"math/rand/v2"
 	"os"
+	"path"
+	"strings"
 )
 
 type Level struct {
@@ -52,7 +54,7 @@ const (
 	SPAWN_ASSAULT
 )
 
-func LevelFromImage(filename string) *Level {
+func LevelFromImage(filename string, game *Game) *Level {
 	bytes, err := os.Open(filename)
 	if err != nil {
 		log.Fatal(err)
@@ -83,6 +85,7 @@ func LevelFromImage(filename string) *Level {
 
 	level.generateTiles()
 	level.loadSpawns()
+
 	return level
 }
 
@@ -192,4 +195,52 @@ func (l *Level) GetBoxSafe(gridX, gridY int) *Tile {
 		return nil
 	}
 	return l.tiles[gridX][gridY]
+}
+
+const (
+	NpcType_EnemyTest = iota
+)
+
+const (
+	Faction_Enemy = iota
+)
+
+type NpcType struct {
+	Faction int
+	GunType *GunType
+}
+
+func NpcTypes() map[int]*NpcType {
+	return map[int]*NpcType{
+		NpcType_EnemyTest: {
+			Faction: Faction_Enemy,
+			GunType: GunTypes[0],
+		},
+	}
+}
+
+func LevelNpcs(levelName string) map[string][]int {
+	return map[string][]int{
+		"1": []int{
+			NpcType_EnemyTest,
+		},
+	}
+}
+
+func (l *Level) spawnNpcs(filename string, g *Game) {
+	levelName := strings.ReplaceAll(path.Base(filename), ".png", "")
+
+	levelNpcs := LevelNpcs(levelName)[levelName]
+	npcTypes := NpcTypes()
+	for spawnIdx, spawnPos := range l.spawns[SPAWN_DEFENDER] {
+		if spawnIdx >= len(levelNpcs) {
+			log.Println("Not enough npc types defined in level '", levelName, "'")
+			return
+		}
+		npcTypeId := levelNpcs[spawnIdx]
+		npcType := npcTypes[npcTypeId]
+		npc := NewNpc(*spawnPos, npcType)
+		g.playerHolder.AddEntity(npc)
+	}
+
 }

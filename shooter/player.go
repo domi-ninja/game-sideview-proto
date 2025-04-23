@@ -17,7 +17,7 @@ type Player struct {
 	onInput      func()
 	stateMachine *stateless.StateMachine
 	//vel          *vector2.Vector2
-	gun     GunType
+	gun     *GunType
 	faction int
 	color   *color.RGBA
 	aim     *vector2.Vector2

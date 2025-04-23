@@ -8,7 +8,7 @@ type GunType struct {
 	cooldown       int
 }
 
-var GunTypes = []GunType{
+var GunTypes = []*GunType{
 	{
 		bulletLife:     20,
 		bulletSpeed:    100,

@@ -18,14 +18,14 @@ type Bullet struct {
 
 const deathAnimationLength = 10
 
-func (g *Game) SpawnBullet(x, y, angle float64, faction int, gunType GunType) {
+func (g *Game) SpawnBullet(x, y, angle float64, faction int, gunType *GunType) {
 	b := &Bullet{
 		destroyed: false,
 		pos:       &vector2.Vector2{x, y},
 		angle:     angle,
 		life:      gunType.bulletLife,
 		speed:     gunType.bulletSpeed,
-		gunType:   &gunType,
+		gunType:   gunType,
 		faction:   faction,
 	}
 	g.bulletsHolder.AddEntity(*b)

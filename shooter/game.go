@@ -85,12 +85,8 @@ func NewGame() *Game {
 
 	// Create level layout with tiles
 	//level := NewLevel(LevelWidth, LevelHeight)
-	level := LevelFromImage("levels/1.png")
-	player := NewPlayer(*level.spawns[SPAWN_DEFENDER][0])
 	//Assert(player.Actor().pos.X != 0)
-	game := &Game{
-		player:        player,
-		level:         level,
+	g := &Game{
 		bulletsHolder: NewEntityHolder[Bullet](),
 		playerHolder:  NewEntityHolder[PlayerI](),
 
@@ -98,10 +94,14 @@ func NewGame() *Game {
 
 		debugTimes: &DebugTimes{},
 	}
-	game.LoadFonts()
-	game.SpawnEnemies()
-	game.playerHolder.AddEntity(player)
-	return game
+
+	g.level = LevelFromImage("levels/1.png", g)
+	g.player = NewPlayer(*g.level.spawns[SPAWN_DEFENDER][0])
+	g.playerHolder.AddEntity(g.player)
+	g.level.spawnNpcs("levels/1.png", g)
+
+	g.LoadFonts()
+	return g
 }
 
 func (g *Game) LoadFonts() {
@@ -232,8 +232,4 @@ func (g *Game) UpdateBoxes() {
 	//}
 	//
 	//g.level.tiles = newBoxes
-}
-
-func (g *Game) SpawnEnemies() {
-
 }

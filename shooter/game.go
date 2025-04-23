@@ -3,7 +3,6 @@ package shooter
 import (
 	"fmt"
 	"image/color"
-	"log"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -13,11 +12,12 @@ import (
 const (
 	ScreenWidth     = 1920
 	ScreenHeight    = 1080
-	playerSize      = 30
+	playerSizeX     = 20
+	playerSizeY     = 40
 	fireDelayFrames = 2
-	playerSpeed     = 4.0
-	gravity         = 0.5
-	jumpForce       = -15.0
+	playerSpeed     = .5
+	gravity         = 1
+	jumpForce       = -10.0
 
 	LevelWidth  = 100
 	LevelHeight = 100
@@ -81,54 +81,63 @@ func (g *Game) Update() error {
 	// Apply gravity and vertical movement
 	g.player.velY += gravity
 	newY := g.player.y + g.player.velY
-	newX := g.player.x
+	newX := g.player.x + g.player.velX
 
 	// Box collision detection
 	g.player.grounded = false
 
 	for _, box := range g.level.boxes {
-
 		box.topColl = false
 		box.botColl = false
 
-		// playerLeft := newX - playerSize/2
-		// playerRight := newX + playerSize/2
-		playerTop := newY - playerSize/2
-		playerBottom := newY + playerSize/2
+		playerLeft := newX - playerSizeX/2
+		playerRight := newX + playerSizeX/2
+		playerTop := newY - playerSizeY/2
+		playerBottom := newY + playerSizeY/2
 
 		// Check if player overlaps with box
-		if playerBottom > box.Y && playerTop < box.Y+BoxSize {
-			box.topColl = true
-
-			// Vertical collision
+		if playerBottom > box.Y && playerTop < box.Y+BoxSize && playerRight > box.X && playerLeft < box.X+BoxSize {
 			if g.player.velY > 0 && playerBottom >= box.Y {
 				// Landing on top of box
-				newY = box.Y - playerSize/2
+				newY = box.Y - playerSizeY/2
 				g.player.velY = 0
 				g.player.grounded = true
 				box.topColl = true
-
+				continue
+			} else if g.player.velY < 0 && g.player.y-playerSizeY/2 >= box.Y+BoxSize {
+				// // Hitting bottom of box
+				newY = box.Y + BoxSize + playerSizeY/2
+				g.player.velY = 0
+				box.botColl = true
+				continue
 			}
-			// } else if g.player.velY < 0 && g.player.y-playerSize/2 >= box.Y+BoxSize {
-			// 	// // Hitting bottom of box
-			// 	newY = box.Y + BoxSize + playerSize/2
-			// 	g.player.velY = 0
-			// 	box.botColl = true
-			// }
-
 		}
-		// if playerRight > box.X && playerLeft < box.X+BoxSize {
-		// 	// Horizontal collision
-		// 	if newX < box.X {
-		// 		newX = box.X - playerSize/2
-		// 	} else if newX > box.X+BoxSize {
-		// 		newX = box.X + BoxSize + playerSize/2
-		// 	}
-		// }
 	}
 
-	g.player.y = newY
+	for _, box := range g.level.boxes {
+		box.topColl = false
+		box.botColl = false
+
+		playerLeft := newX - playerSizeX/2
+		playerRight := newX + playerSizeX/2
+		playerTop := newY - playerSizeY/2
+		playerBottom := newY + playerSizeY/2
+
+		// Check if player overlaps with box
+		if playerBottom > box.Y && playerTop < box.Y+BoxSize && playerRight > box.X && playerLeft < box.X+BoxSize {
+			if playerRight > box.X {
+				newX = box.X - playerSizeX/2 - 5
+				g.player.velX = 0
+			} else if playerLeft < box.X+BoxSize {
+				newX = box.X + BoxSize + playerSizeX/2 + 5
+				g.player.velX = 0
+			}
+
+		}
+	}
+
 	g.player.x = newX
+	g.player.y = newY
 
 	// Jump when space is pressed and player is grounded
 	if ebiten.IsKeyPressed(ebiten.KeySpace) && g.player.grounded {
@@ -138,14 +147,12 @@ func (g *Game) Update() error {
 
 	// Horizontal movement
 	if ebiten.IsKeyPressed(ebiten.KeyA) {
-		g.player.x -= playerSpeed
+		g.player.velX -= playerSpeed
 	}
 	if ebiten.IsKeyPressed(ebiten.KeyD) {
-		g.player.x += playerSpeed
+		g.player.velX += playerSpeed
 	}
-
-	// Keep player in bounds
-	g.player.x = math.Max(playerSize/2, math.Min(ScreenWidth-playerSize/2, g.player.x))
+	g.player.velX *= 0.9
 
 	// Update shooting with delay
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && g.player.shotCool <= 0 {
@@ -159,6 +166,9 @@ func (g *Game) Update() error {
 	g.UpdateBullets()
 
 	return nil
+}
+
+type Tile struct {
 }
 
 func (g *Game) UpdateBullets() {
@@ -182,7 +192,6 @@ func (g *Game) UpdateBullets() {
 			collRes := g.CheckCollision(x, y)
 			if collRes != nil {
 				bullet.destroyed = true
-				log.Print("destroyed")
 				break
 			}
 		}
@@ -232,16 +241,16 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	// Draw boxes
 	for _, box := range g.level.boxes {
 		if box.topColl {
-			ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, color.RGBA{1., 0, 0, 1.})
+			ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, color.RGBA{0xff, 0, 0, 0xff})
 		} else if box.botColl {
-			ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, color.RGBA{1., 0, 1, 1.})
+			ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, color.RGBA{0xff, 0, 0xff, 0xff})
 		} else {
 			ebitenutil.DrawRect(screen, box.X, box.Y, BoxSize, BoxSize, box.color)
 		}
 	}
 
 	// Draw player
-	ebitenutil.DrawRect(screen, g.player.x-playerSize/2, g.player.y-playerSize/2, playerSize, playerSize, colorPlayer)
+	ebitenutil.DrawRect(screen, g.player.x-playerSizeX/2, g.player.y-playerSizeY/2, playerSizeX, playerSizeY, colorPlayer)
 
 	// Draw aim line
 	ebitenutil.DrawLine(screen, g.player.x, g.player.y,

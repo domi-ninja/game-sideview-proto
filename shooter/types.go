@@ -15,11 +15,11 @@ type Game struct {
 }
 
 type Player struct {
-	x, y     float64
-	angle    float64
-	shotCool float64
-	velY     float64
-	grounded bool
+	x, y       float64
+	angle      float64
+	shotCool   float64
+	velY, velX float64
+	grounded   bool
 }
 
 type Bullet struct {

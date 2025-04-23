@@ -10,7 +10,7 @@ import (
 
 type Level struct {
 	width, height int
-	data          []Data
+	data          []*TT
 	boxes         []Box
 }
 
@@ -20,7 +20,7 @@ func NewLevel(width, height int) *Level {
 	l := &Level{
 		width:  width,
 		height: height,
-		data:   make([]Data, width*height),
+		data:   make([]*TT, width*height),
 	}
 
 	return l
@@ -54,14 +54,19 @@ func LevelFromImage(filename string) *Level {
 	for x := 0; x < width; x++ {
 		for y := 0; y < height; y++ {
 			c := ColorShit(png.At(x, y))
-			if c.R != 255 {
-				pos := level.Pos(x, y)
-				if pos == -1 {
-					continue
-				}
-				level.data[pos].flags = 1
-				level.data[pos].color = c
+
+			pos := level.Pos(x, y)
+			if pos == -1 {
+				continue
 			}
+
+			tt, exists := TTs()[c]
+			if !exists {
+				continue
+			}
+			log.Print(tt)
+			level.data[pos] = &tt
+
 		}
 	}
 	return level
@@ -74,10 +79,31 @@ func (l *Level) Pos(x, y int) int {
 	return y + x*l.height
 }
 
-type Data struct {
-	flags int
+type TT struct {
 	color color.RGBA
+	flags int
 }
+
+func TTs() map[color.RGBA]TT {
+	return map[color.RGBA]TT{
+		color.RGBA{0, 0, 0, 0xff}: TT{
+			color: color.RGBA{0x99, 0x99, 0x99, 0xff},
+			flags: 0,
+		},
+		color.RGBA{0, 0, 0xff, 0xff}: TT{
+			color: color.RGBA{0x99, 0x99, 0xff, 0xff},
+			flags: TTF_Glass | 0,
+		},
+	}
+}
+
+func (tt TT) HasFlag(flag int) bool {
+	return ((1 << flag) & tt.flags) != 0
+}
+
+const (
+	TTF_Glass = iota
+)
 
 func (l *Level) Noise() []float64 {
 	level := make([]float64, l.width*l.height)
@@ -95,7 +121,7 @@ func (l *Level) GenerateBoxes() {
 	Assert(l.Pos(l.width, l.height) < len(l.data))
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
-			if l.data[l.Pos(x, y)].flags != 0 {
+			if l.data[l.Pos(x, y)] != nil {
 				boxes = append(boxes, Box{
 					float64(x) * BoxSize,
 					float64(y) * BoxSize,

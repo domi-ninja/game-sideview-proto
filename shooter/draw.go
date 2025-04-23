@@ -6,7 +6,11 @@ import (
 	"image/color"
 )
 
-func (g *Game) FilledRect(img *ebiten.Image, x, y, w, h float64, col *color.RGBA, aa bool) {
+func (g *Game) DrawFilledBox(img *ebiten.Image, box *Box, aa bool) {
+	vector.DrawFilledRect(img, float32(box.pos.X), float32(box.pos.Y), float32(box.size.X), float32(box.size.Y), box.color, aa)
+}
+
+func (g *Game) DrawFilledRect(img *ebiten.Image, x, y, w, h float64, col *color.RGBA, aa bool) {
 	rx := float32(x - g.cameraPos.X)
 	ry := float32(y - g.cameraPos.Y)
 
@@ -16,7 +20,11 @@ func (g *Game) FilledRect(img *ebiten.Image, x, y, w, h float64, col *color.RGBA
 	vector.DrawFilledRect(img, rx, ry, float32(w), float32(h), col, aa)
 }
 
-func (g *Game) StrokeRect(img *ebiten.Image, x, y, w, h, sw float64, col *color.RGBA, aa bool) {
+func (g *Game) DrawStrokeBox(img *ebiten.Image, box *Box, sw float64, col *color.RGBA, aa bool) {
+	vector.StrokeRect(img, float32(box.Start().X-g.cameraPos.X), float32(box.Start().X-g.cameraPos.Y), float32(box.size.X), float32(box.size.Y), float32(sw), col, aa)
+}
+
+func (g *Game) DrawStrokeRect(img *ebiten.Image, x, y, w, h, sw float64, col *color.RGBA, aa bool) {
 	vector.StrokeRect(img, float32(x-g.cameraPos.X), float32(y-g.cameraPos.Y), float32(w), float32(h), float32(sw), col, aa)
 }
 

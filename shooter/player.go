@@ -5,6 +5,7 @@ import (
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/qmuntal/stateless"
+	"image/color"
 	"math"
 )
 
@@ -63,81 +64,116 @@ func NewPlayer() *Player {
 
 func (p *Player) UpdatePlayer(g *Game) {
 
-	p.box.debugBoxesCollisions = make([]*Box, 0)
-	p.box.debugLines = make([]Line, 0)
+	p.MoveAndSlide(g)
+}
 
-	Assert(p.box.pos.X != 0)
-	Assert(p.vel.X != math.NaN())
-
-	pState := p.State()
-
-	if pState.grounded {
-
-	} else {
-		// Apply gravity and vertical movement
-		p.vel.Y += gravity
-	}
-
+func (p *Player) MoveAndSlide(g *Game) {
 	var movedBox = p.box.Clone()
 
-	//resCurrent := g.GetPlayerCollisions(p.box)
-	//stuck := len(resCurrent) > 0
-	//g.AssertStop(!stuck)
+	movedBox.pos = movedBox.pos.Add(p.vel)
 
-	f := 1.
-
-	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
-		p.vel.X * f,
-		p.vel.Y * f,
-	})
-	movedBox.color = rgba(0xffff00)
-
-	p.box.debugBoxesCollisions = append(p.box.debugBoxesCollisions, movedBox)
-
-	for ci, c := range p.box.Corners() {
-		line := Line{
-			start: movedBox.Corners()[ci],
-			end:   c,
-			col:   *rgba(0xff0066),
-		}
-		p.box.debugLines = append(p.box.debugLines, line)
-
-		//line.start.Sub(&line.end).Dot()
-	}
-
-	allCollidedBoxes := g.GetPlayerCollisions(movedBox)
-	collidedBoxes := make([]*Box, 0)
-	for _, cb := range allCollidedBoxes {
-		if cb.tt.HasFlag(TTF_Stairs) {
-			if p.vel.Y < 0 {
-				continue
-			}
-			if ebiten.IsKeyPressed(ebiten.KeyS) {
-				continue
-			}
-		}
-
-		collidedBoxes = append(collidedBoxes, cb)
-	}
-	if len(collidedBoxes) > 0 {
-		delta := p.box.BoxCollisionShortestDistance(collidedBoxes)
-		p.box.pos = p.box.pos.Add((&delta).MulScalar(0.95))
-		p.vel = &vector2.Vector2{0, 0}
-
-	} else {
-		p.box.pos = movedBox.pos
-		legBox := p.box.Clone()
-		legBox.pos.Y += 2 + p.vel.Y
-		legColl := g.GetPlayerCollisions(legBox)
-		if len(legColl) == 0 {
-			p.stateMachine.Fire(ptNoground)
-		} else {
-			p.stateMachine.Fire(ptGround)
-		}
-	}
-
-	p.HandleInputDirect(g)
+	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, movedBox)
+	//for d := 0.; d < p.vel.Magnitude(); d++ {
+	//	collX, collY := p.GetBoxCollisions(g)
+	//}
 }
+
+func (p *Player) GetBoxCollisions(g *Game) {
+	inLevel, gridX, gridY := g.level.PosFromCoords(p.box.pos.X, p.box.pos.Y)
+	if !inLevel {
+		return
+	}
+	for x1 := -1; x1 < 1; x1++ {
+		for y1 := -1; y1 <= 1; y1++ {
+			box := g.level.GetBoxSafe(gridX+x1, gridY+y1)
+			if box != nil {
+				clone := box.Clone()
+				clone.color = &color.RGBA{
+					150, 150, 150, 255,
+				}
+				g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, clone)
+			}
+		}
+	}
+}
+
+//func (p *Player) UpdatePlayer(g *Game) {
+//
+//	p.box.debugBoxesCollisions = make([]*Box, 0)
+//	p.box.debugLines = make([]Line, 0)
+//
+//	Assert(p.box.pos.X != 0)
+//	Assert(p.vel.X != math.NaN())
+//
+//	pState := p.State()
+//
+//	if pState.grounded {
+//
+//	} else {
+//		// Apply gravity and vertical movement
+//		p.vel.Y += gravity
+//	}
+//
+//	var movedBox = p.box.Clone()
+//
+//	//resCurrent := g.GetPlayerCollisions(p.box)
+//	//stuck := len(resCurrent) > 0
+//	//g.AssertStop(!stuck)
+//
+//	f := 1.
+//
+//	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
+//		p.vel.X * f,
+//		p.vel.Y * f,
+//	})
+//	movedBox.color = rgba(0xffff00)
+//
+//	p.box.debugBoxesCollisions = append(p.box.debugBoxesCollisions, movedBox)
+//
+//	for ci, c := range p.box.Corners() {
+//		line := Line{
+//			start: movedBox.Corners()[ci],
+//			end:   c,
+//			col:   *rgba(0xff0066),
+//		}
+//		p.box.debugLines = append(p.box.debugLines, line)
+//
+//		//line.start.Sub(&line.end).Dot()
+//	}
+//
+//	allCollidedBoxes := g.GetPlayerCollisions(movedBox)
+//	collidedBoxes := make([]*Box, 0)
+//	for _, cb := range allCollidedBoxes {
+//		if cb.tt.HasFlag(TTF_Stairs) {
+//			if p.vel.Y < 0 {
+//				continue
+//			}
+//			if ebiten.IsKeyPressed(ebiten.KeyS) {
+//				continue
+//			}
+//		}
+//
+//		collidedBoxes = append(collidedBoxes, cb)
+//	}
+//	if len(collidedBoxes) > 0 {
+//		delta := p.box.BoxCollisionShortestDistance(collidedBoxes)
+//		p.box.pos = p.box.pos.Add((&delta).MulScalar(0.95))
+//		p.vel = &vector2.Vector2{0, 0}
+//
+//	} else {
+//		p.box.pos = movedBox.pos
+//		legBox := p.box.Clone()
+//		legBox.pos.Y += 2 + p.vel.Y
+//		legColl := g.GetPlayerCollisions(legBox)
+//		if len(legColl) == 0 {
+//			p.stateMachine.Fire(ptNoground)
+//		} else {
+//			p.stateMachine.Fire(ptGround)
+//		}
+//	}
+//
+//	p.HandleInputDirect(g)
+//}
 
 func (p *Player) HandleInputDirect(g *Game) {
 

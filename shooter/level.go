@@ -11,15 +11,22 @@ import (
 
 type Level struct {
 	width, height int
-	data          []*TT
-	boxes         []*Box
+	data          [][]*TT
+	boxes         [][]*Box
 }
 
 func NewLevel(width, height int) *Level {
 	l := &Level{
 		width:  width,
 		height: height,
-		data:   make([]*TT, width*height),
+		data:   make([][]*TT, width*height),
+		boxes:  make([][]*Box, width*height),
+	}
+
+	for x := 0; x < width; x++ {
+		l.data[x] = make([]*TT, height)
+		l.boxes[x] = make([]*Box, height)
+
 	}
 
 	return l
@@ -54,29 +61,48 @@ func LevelFromImage(filename string) *Level {
 		for y := 0; y < height; y++ {
 			c := ColorShit(png.At(x, y))
 
-			pos := level.Pos(x, y)
-			if pos == -1 {
-				continue
-			}
-
 			tt, exists := TTs()[c]
 			if !exists {
 				log.Fatal("TT not found by color=", c)
 			}
 
-			level.data[pos] = &tt
+			level.data[x][y] = &tt
 
 		}
 	}
+
+	level.generateBoxes()
 	return level
 }
 
-func (l *Level) Pos(x, y int) int {
-	if x < 0 || y < 0 || x >= l.width || y >= l.height {
-		return -1
-	}
-	return y + x*l.height
+func (l *Level) CollisionVectorToBox(position vector2.Vector2, vector vector2.Vector2) *Box {
+	//delta:=vector.Sub(&position)
+	//deltaLength:=delta.Magnitude()
+	//norm:=delta.Normalize()
+	//step:=norm.MulScalar(BoxSize*0.5)
+	//for l:=0; l<deltaLength; l+=
+
+	return nil
 }
+
+func (l *Level) PosFromCoords(x, y float64) (inLevel bool, gridX, gridY int) {
+	gridX = int(x / BoxSize)
+	gridY = int(y / BoxSize)
+	if gridX < 0 || gridY < 0 || gridX >= l.width || gridY >= l.height {
+		return false, -1, -1
+	}
+	return true, gridX, gridY
+}
+
+//func (l *Level) boxFromCoords(x, y float64) *Box {
+//	gridX := int(x / BoxSize)
+//	gridY := int(y / BoxSize)
+//	pos := l.Pos(gridX, gridY)
+//	if pos == -1 {
+//		return nil
+//	}
+//	return l.boxes[pos]
+//}
 
 func (l *Level) Noise() []float64 {
 	level := make([]float64, l.width*l.height)
@@ -87,15 +113,15 @@ func (l *Level) Noise() []float64 {
 	return level
 }
 
-func (l *Level) GenerateBoxes() {
-	boxes := make([]*Box, 0)
-
+func (l *Level) generateBoxes() {
 	Assert(len(l.data) > 0)
-	Assert(l.Pos(l.width, l.height) < len(l.data))
 	for x := 0; x < l.width; x++ {
 		for y := 0; y < l.height; y++ {
-			if l.data[l.Pos(x, y)] != nil {
-				tt := l.data[l.Pos(x, y)]
+			if l.data[x][y] != nil {
+				tt := l.data[x][y]
+				if tt.HasFlag(TTF_Air) {
+					continue
+				}
 				newBox := NewBox(
 					vector2.Vector2{
 						(float64(x) + 0.5) * BoxSize,
@@ -108,9 +134,16 @@ func (l *Level) GenerateBoxes() {
 					tt.color,
 					*tt,
 				)
-				boxes = append(boxes, newBox)
+				l.boxes[x][y] = newBox
 			}
 		}
 	}
-	l.boxes = boxes
+
+}
+
+func (l *Level) GetBoxSafe(gridX, gridY int) *Box {
+	if gridX < 0 || gridX >= l.width || gridY < 0 || gridY >= l.height {
+		return nil
+	}
+	return l.boxes[gridX][gridY]
 }

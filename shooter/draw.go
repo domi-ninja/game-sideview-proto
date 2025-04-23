@@ -16,7 +16,7 @@ func (g *Game) DrawBullets(screen *ebiten.Image) {
 		if !bullet.destroyed {
 			ebitenutil.DrawCircle(screen, bullet.x, bullet.y, 3, colorBullet)
 		} else {
-			ebitenutil.DrawCircle(screen, bullet.x, bullet.y, 30, colorBullet)
+			ebitenutil.DrawCircle(screen, bullet.x, bullet.y, bullet.gunType.explosiveRange, colorBullet)
 		}
 	}
 }

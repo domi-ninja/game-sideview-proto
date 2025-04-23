@@ -6,18 +6,18 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/qmuntal/stateless"
-	"log"
 	"math"
 )
 
 type Player struct {
-	shotCool float64
+	shotCool int
 	grounded bool
 
 	onInput      func()
 	stateMachine *stateless.StateMachine
 	vel          *vector2.Vector2
 	box          *Box
+	gun          GunType
 }
 
 func NewPlayer() *Player {
@@ -33,6 +33,7 @@ func NewPlayer() *Player {
 			TT{},
 		),
 		vel: &vector2.Vector2{0, 0},
+		gun: GunTypes[0],
 	}
 
 	Assert(p.box.pos.X != 0)
@@ -61,10 +62,10 @@ func (p *Player) UpdatePlayer(g *Game) {
 
 	var movedBox = p.box.Clone()
 
-	stuck, _ := g.GetBoxCollisions(p.box)
-	g.AssertStop(!stuck)
+	//resCurrent := g.GetBoxCollisions(p.box)
+	//stuck := len(resCurrent) > 0
+	//g.AssertStop(!stuck)
 
-	//steps := int(math.Ceil(math.Max(p.vel.X/float64(BoxSize), p.vel.Y/float64(BoxSize)))) + 1
 	f := 1.
 
 	movedBox.pos = p.box.pos.Add(&vector2.Vector2{
@@ -86,21 +87,31 @@ func (p *Player) UpdatePlayer(g *Game) {
 		//line.start.Sub(&line.end).Dot()
 	}
 
-	coll, collidedBoxes := g.GetBoxCollisions(movedBox)
-	if coll {
-		log.Println(collidedBoxes)
+	allCollidedBoxes := g.GetBoxCollisions(movedBox)
+	collidedBoxes := make([]*Box, 0)
+	for _, cb := range allCollidedBoxes {
+		if cb.tt.HasFlag(TTF_Stairs) {
+			if p.vel.Y < 0 {
+				continue
+			}
+			if ebiten.IsKeyPressed(ebiten.KeyS) {
+				continue
+			}
+		}
 
+		collidedBoxes = append(collidedBoxes, cb)
+	}
+	if len(collidedBoxes) > 0 {
 		delta := p.box.BoxCollisionShortestDistance(collidedBoxes)
 		p.box.pos = p.box.pos.Add((&delta).MulScalar(0.95))
 		p.vel = &vector2.Vector2{0, 0}
 
 	} else {
 		p.box.pos = movedBox.pos
-
 		legBox := p.box.Clone()
 		legBox.pos.Y += 2 + p.vel.Y
-		legColl, _ := g.GetBoxCollisions(legBox)
-		if !legColl {
+		legColl := g.GetBoxCollisions(legBox)
+		if len(legColl) == 0 {
 			p.stateMachine.Fire(ptNoground)
 		} else {
 			p.stateMachine.Fire(ptGround)
@@ -120,10 +131,21 @@ func (p *Player) HandleInputDirect(g *Game) {
 		p.grounded = false
 	}
 
+	if ebiten.IsKeyPressed(ebiten.Key1) {
+		p.gun = GunTypes[0]
+	}
+	if ebiten.IsKeyPressed(ebiten.Key2) {
+		p.gun = GunTypes[1]
+	}
+	if ebiten.IsKeyPressed(ebiten.Key3) {
+		p.gun = GunTypes[2]
+	}
+	if ebiten.IsKeyPressed(ebiten.Key4) {
+		p.gun = GunTypes[3]
+	}
 	// Horizontal movement
 	if ebiten.IsKeyPressed(ebiten.KeyA) {
 		p.vel.X -= playerSpeedX
-
 	}
 	// Horizontal movement
 	if ebiten.IsKeyPressed(ebiten.KeyA) {
@@ -136,9 +158,8 @@ func (p *Player) HandleInputDirect(g *Game) {
 
 	// Update shooting with delay
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {
-		angle := p.Angle(g.mouse)
-		g.SpawnBullet(p.box.pos.X, p.box.pos.Y, angle)
-		p.shotCool = fireDelayFrames
+		p.SpawnBullet(g, g.mouse)
+		p.shotCool = p.gun.cooldown
 	}
 	if p.shotCool > 0 {
 		p.shotCool--
@@ -150,9 +171,6 @@ func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 	angle := p.Angle(g.mouse)
 
 	p.box.Draw(screen)
-	//ebitenutil.DrawRect(screen, , color.RGBA{0xff, 0xaa, 0x00, 0xff})
-	//ebitenutil.DrawRect(screen, g.player.x-playerSizeX/2, g.player.y-playerSizeY/2, playerSizeX, playerSizeY, colorPlayer)
-	//ebitenutil.DrawLine(screen, g.player.x, g.player.y, g.player.x+g.player.vel.X*5, g.player.y+g.player.vel.Y*5, color.RGBA{0xff, 0xff, 0xff, 0xff})
 
 	Assert(!math.IsNaN(p.box.pos.X))
 	if p.box.pos.X > ScreenWidth || p.box.pos.Y > ScreenHeight || p.box.pos.X < 0 || p.box.pos.Y < 0 {
@@ -180,4 +198,9 @@ func (p *Player) State() PlayerState {
 	s2, ok := s.(PlayerState)
 	Assert(ok)
 	return s2
+}
+
+func (p *Player) SpawnBullet(g *Game, target vector2.Vector2) {
+	angle := p.Angle(target)
+	g.SpawnBullet(p.box.pos.X, p.box.pos.Y, angle, p.gun)
 }

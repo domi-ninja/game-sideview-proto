@@ -12,22 +12,20 @@ type Bullet struct {
 	prevX, prevY float64
 	angle        float64
 	speed        float64
-	ric          float64
-	damage       int
+	gunType      *GunType
 }
 
 const deathAnimationLength = 10
 
-func (g *Game) SpawnBullet(x, y, angle float64) {
+func (g *Game) SpawnBullet(x, y, angle float64, gunType GunType) {
 	b := &Bullet{
-		life:      100,
 		destroyed: false,
 		x:         x,
 		y:         y,
 		angle:     angle,
-		speed:     10,
-		ric:       0.5,
-		damage:    1,
+		life:      gunType.bulletLife,
+		speed:     gunType.bulletSpeed,
+		gunType:   &gunType,
 	}
 	g.bulletsHolder.AddEntity(b)
 }
@@ -35,6 +33,9 @@ func (g *Game) SpawnBullet(x, y, angle float64) {
 func CheckCollision(vec vector2.Vector2, g *Game) (bool, interface{}) {
 	for _, box := range g.level.boxes {
 		if box.IsAround(vector2.Vector2{vec.X, vec.Y}) {
+			if box.tt.HasFlag(TTF_Stairs) {
+				continue
+			}
 			return true, box
 		}
 	}
@@ -50,11 +51,8 @@ func (g *Game) UpdateBullets() {
 		}
 		bullet := e.data
 
-		if bullet.destroyed {
-			bullet.life--
-			if bullet.life <= 0 {
-				g.bulletsHolder.entities[i].Void()
-			}
+		if bullet.destroyed && bullet.life <= 0 {
+			g.bulletsHolder.entities[i].Void()
 		}
 
 		bullet.prevX = bullet.x
@@ -74,13 +72,13 @@ func (g *Game) UpdateBullets() {
 			if collided {
 				switch v := with.(type) {
 				case *Box:
-					v.health -= bullet.damage
+					v.health -= bullet.gunType.damage
 					// here v has type T
 				default:
 					Assert(false)
 				}
 				bullet.destroyed = true
-				bullet.life = deathAnimationLength
+				bullet.life = 0 //deathAnimationLength
 				break
 			}
 		}
@@ -94,7 +92,6 @@ func (g *Game) UpdateBullets() {
 		}
 
 		bullet.life--
-		// Remove bullets that are off screen
 		if bullet.life <= 0 {
 			bullet.destroyed = true
 		}

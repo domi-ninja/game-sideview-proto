@@ -8,14 +8,13 @@ import (
 )
 
 const (
-	ScreenWidth     = 1920
-	ScreenHeight    = 1080
-	playerSizeX     = 20
-	playerSizeY     = 30
-	fireDelayFrames = 2
-	playerSpeedX    = .5
-	gravity         = 1
-	jumpForce       = -10.0
+	ScreenWidth  = 1920
+	ScreenHeight = 1080
+	playerSizeX  = 20
+	playerSizeY  = 30
+	playerSpeedX = .5
+	gravity      = 1
+	jumpForce    = -10.0
 
 	bounceFactorX   = 0.5
 	playerFrictionX = 0.95
@@ -33,6 +32,7 @@ type Game struct {
 	skipCounter   int
 	stopped       bool
 	debugSlowdown int
+	enemiesHolder *EntityHolder[Player]
 }
 
 func HandlePlayerInput() {}
@@ -50,6 +50,7 @@ func NewGame() *Game {
 		player:        player,
 		level:         level,
 		bulletsHolder: NewEntityHolder[Bullet](),
+		enemiesHolder: NewEntityHolder[Player](),
 	}
 }
 
@@ -100,7 +101,7 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 	return ScreenWidth, ScreenHeight
 }
 
-func (g *Game) GetBoxCollisions(box1 *Box) (coll bool, with []*Box) {
+func (g *Game) GetBoxCollisions(box1 *Box) []*Box {
 	results := make([]*Box, 0)
 	collided := false
 	for _, box2 := range g.level.boxes {
@@ -112,7 +113,7 @@ func (g *Game) GetBoxCollisions(box1 *Box) (coll bool, with []*Box) {
 		}
 	}
 	Assert(!collided || len(results) > 0)
-	return collided, results
+	return results
 }
 
 func (g *Game) DebugInputs() bool {

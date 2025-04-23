@@ -1,23 +1,23 @@
 ﻿package shooter
 
 import (
+	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/qmuntal/stateless"
-	"log"
 	"math"
 )
 
 type Player struct {
-	x, y       float64
-	angle      float64
-	shotCool   float64
-	velY, velX float64
-	grounded   bool
+	shotCool float64
+	grounded bool
 
 	newX, newY float64
 
 	onInput      func()
 	stateMachine *stateless.StateMachine
+	vel          *vector2.Vector2
+	box          *Box
 }
 
 const (
@@ -25,11 +25,20 @@ const (
 	moving
 )
 
-func NewPlayer(onInput func()) *Player {
+func NewPlayer() *Player {
 
 	p := &Player{
-		onInput: onInput,
+		box: NewBox(
+			vector2.Vector2{
+				ScreenWidth / 4,
+				ScreenHeight - 100,
+			},
+			vector2.Vector2{playerSizeX, playerSizeY},
+			colorPlayer,
+		),
+		vel: vector2.New(0, 0),
 	}
+
 	p.stateMachine = p.NewPlayerStateMachine()
 
 	return p
@@ -37,7 +46,7 @@ func NewPlayer(onInput func()) *Player {
 
 func (p *Player) NewPlayerStateMachine() *stateless.StateMachine {
 	sm := stateless.NewStateMachine(idle)
-	sm.Configure(idle).Permit(p.onInput, moving)
+	//sm.Configure(idle).Permit(p.onInput, moving)
 
 	//sm.Configure(stateRinging).
 	//	OnEntryFrom(triggerCallDialed, func(_ context.Context, args ...any) error {
@@ -64,69 +73,34 @@ func (p *Player) NewPlayerStateMachine() *stateless.StateMachine {
 	return sm
 }
 
-func (g *Game) UpdatePlayer(mouseX, mouseY int) {
-
-	// Calculate player angle based on mouse position
-	dx := float64(mouseX) - g.player.x
-	dy := float64(mouseY) - g.player.y
-	g.player.angle = math.Atan2(dy, dx)
+func (p *Player) UpdatePlayer(g *Game) {
 
 	// Apply gravity and vertical movement
-	g.player.velY += gravity
+	p.vel.Y += gravity
 	// Box collision detection
-	g.player.grounded = false
+	p.grounded = false
 
 	var newX float64
 	var newY float64
 
-	steps := int(math.Ceil(math.Max(g.player.velY/float64(BoxSize), g.player.velX/float64(BoxSize))))
-	log.Print(steps)
+	steps := int(math.Ceil(math.Max(p.vel.Y/float64(BoxSize), p.vel.X/float64(BoxSize))))
+
 	for step := 0; step < steps; step++ {
 		f := (float64(step) + 1) / float64(steps)
-		log.Print(f)
 
-		newY = g.player.y + g.player.velY*f
-		newX = g.player.x + g.player.velX*f
+		newY = p.box.pos.Y + p.vel.Y*f
+		newX = p.box.pos.X + p.vel.X*f
 
-		g.player.newY = newY
-		g.player.newX = newX
+		p.newY = newY
+		p.newX = newX
 
 		coll := false
 
 		for _, box := range g.level.boxes {
-			box.topColl = false
-			box.botColl = false
-
-			playerLeft := newX - playerSizeX/2
-			playerRight := newX + playerSizeX/2
-			playerTop := newY - playerSizeY/2
-			playerBottom := newY + playerSizeY/2
-
-			// Check if player overlaps with box
-			if playerBottom > box.Y && playerTop < box.Y+BoxSize && playerRight > box.X && playerLeft < box.X+BoxSize {
+			box.debugColl = false
+			if box.Overlaps(p.box) {
+				box.debugColl = true
 				coll = true
-				if g.player.velY > 0 && playerBottom >= box.Y {
-					// Landing on top of box
-					newY = box.Y - playerSizeY/2
-					g.player.velY = 0
-					g.player.grounded = true
-					box.topColl = true
-				} else if g.player.velY < 0 && g.player.y-playerSizeY/2 >= box.Y+BoxSize {
-					// // Hitting bottom of box
-					newY = box.Y + BoxSize + playerSizeY/2
-					g.player.velY = 0
-					box.botColl = true
-				}
-
-				// if playerRight > box.X {
-				// 	newX = box.X - playerSizeX/2 - 10
-				// 	g.player.velX = 0
-				// }
-				// if playerLeft < box.X+BoxSize {
-				// 	newX = box.X + BoxSize + playerSizeX/2 + 10
-				// 	g.player.velX = 0
-				// }
-
 			}
 		}
 
@@ -135,31 +109,61 @@ func (g *Game) UpdatePlayer(mouseX, mouseY int) {
 		}
 	}
 
-	g.player.x = newX
-	g.player.y = newY
+	p.box.pos.X = newX
+	p.box.pos.Y = newY
 
-	// Jump when space is pressed and player is grounded
-	if ebiten.IsKeyPressed(ebiten.KeySpace) && g.player.grounded {
-		g.player.velY = jumpForce
-		g.player.grounded = false
-	}
+	p.HandleInputDirect(g)
+
+}
+
+func (p *Player) HandleInputDirect(g *Game) {
+	//// Jump when space is pressed and player is grounded
+	//if ebiten.IsKeyPressed(ebiten.KeySpace) && player.grounded {
+	//	p.vel.Y = jumpForce
+	//	p.grounded = false
+	//}
 
 	// Horizontal movement
 	if ebiten.IsKeyPressed(ebiten.KeyA) {
-		g.player.velX -= playerSpeed
+		p.vel.X -= playerSpeed
 	}
 	if ebiten.IsKeyPressed(ebiten.KeyD) {
-		g.player.velX += playerSpeed
+		p.vel.X += playerSpeed
 	}
-	g.player.velX *= 0.9
+	p.vel.X *= 0.9
 
 	// Update shooting with delay
-	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && g.player.shotCool <= 0 {
-		g.SpawnBullet(g.player.x, g.player.y, g.player.angle)
-		g.player.shotCool = fireDelayFrames
+	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {
+		angle := p.Angle(g.mouse)
+		g.SpawnBullet(p.box.pos.X, p.box.pos.Y, angle)
+		p.shotCool = fireDelayFrames
 	}
-	if g.player.shotCool > 0 {
-		g.player.shotCool--
+	if p.shotCool > 0 {
+		p.shotCool--
 	}
+}
 
+func (p *Player) Draw(g *Game, screen *ebiten.Image) {
+
+	angle := p.Angle(g.mouse)
+
+	p.box.Draw(g, screen)
+	//ebitenutil.DrawRect(screen, , color.RGBA{0xff, 0xaa, 0x00, 0xff})
+	//ebitenutil.DrawRect(screen, g.player.x-playerSizeX/2, g.player.y-playerSizeY/2, playerSizeX, playerSizeY, colorPlayer)
+	//ebitenutil.DrawLine(screen, g.player.x, g.player.y, g.player.x+g.player.vel.X*5, g.player.y+g.player.vel.Y*5, color.RGBA{0xff, 0xff, 0xff, 0xff})
+
+	// Draw aim line
+	ebitenutil.DrawLine(screen, p.box.pos.X, p.box.pos.Y,
+		g.player.box.pos.X+math.Cos(angle)*3000,
+		g.player.box.pos.Y+math.Sin(angle)*3000, colorLine)
+
+	g.DrawBullets(screen)
+}
+
+func (p *Player) Angle(toScreenPos vector2.Vector2) float64 {
+
+	// Calculate player angle based on toScreenPos position
+	dx := float64(toScreenPos.X) - p.box.pos.X
+	dy := float64(toScreenPos.Y) - p.box.pos.Y
+	return math.Atan2(dy, dx)
 }

@@ -1,6 +1,9 @@
 ﻿package shooter
 
-import "math"
+import (
+	"github.com/deeean/go-vector/vector2"
+	"math"
+)
 
 type Bullet struct {
 	destroyed    bool
@@ -28,6 +31,16 @@ func (g *Game) SpawnBullet(x, y, angle float64) {
 	g.bulletsHolder.AddEntity(b)
 }
 
+func CheckCollision(vec vector2.Vector2, g *Game) (bool, interface{}) {
+	for _, box := range g.level.boxes {
+		if box.IsAround(vector2.Vector2{vec.X, vec.Y}) {
+			return true, box
+		}
+	}
+
+	return false, nil
+}
+
 func (g *Game) UpdateBullets() {
 	// Update bullets
 	for i, e := range g.bulletsHolder.entities {
@@ -42,7 +55,7 @@ func (g *Game) UpdateBullets() {
 				g.bulletsHolder.entities[i].Void()
 			}
 		}
- 
+
 		bullet.prevX = bullet.x
 		bullet.prevY = bullet.y
 
@@ -56,8 +69,8 @@ func (g *Game) UpdateBullets() {
 			x := bullet.x + dx*f
 			y := bullet.y + dy*f
 
-			collRes := g.CheckCollision(x, y)
-			if collRes != nil {
+			collided, _ := CheckCollision(vector2.Vector2{x, y}, g)
+			if collided {
 				bullet.destroyed = true
 				bullet.life = deathAnimationLength
 				break

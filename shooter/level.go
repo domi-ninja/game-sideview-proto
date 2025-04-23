@@ -240,6 +240,9 @@ func (l *Level) spawnNpcs(filename string, g *Game) {
 		npcTypeId := levelNpcs[spawnIdx]
 		npcType := npcTypes[npcTypeId]
 		var npc PlayerI = NewNpc(*spawnPos, npcType)
+
+		randomSpawn := l.spawns[SPAWN_DEFENDER][rand.Int()%len(l.spawns[SPAWN_DEFENDER])]
+		npc.(*Npc).moveTarget = randomSpawn
 		g.playerHolder.AddEntity(&npc)
 	}
 

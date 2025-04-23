@@ -16,8 +16,9 @@ type Npc struct {
 	aim     *vector2.Vector2
 	actor   *Actor
 
-	gun      *GunType
-	shotCool int
+	gun        *GunType
+	shotCool   int
+	moveTarget *vector2.Vector2
 }
 
 func (p *Npc) DebugStateStr() string {
@@ -78,6 +79,9 @@ func (p *Npc) Draw(g *Game, screen *ebiten.Image) {
 		g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1., rgba(0xff00ff), false)
 	}
 
+	// Draw aim line
+	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y,
+		p.moveTarget.X, p.moveTarget.Y, 5, rgba(0x00ffff), true)
 }
 
 func (p *Npc) ScreencordsVector(g *Game, toScreenPos *vector2.Vector2) (dx, dy float64) {

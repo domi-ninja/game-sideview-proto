@@ -2,7 +2,6 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
-	"log"
 	"math"
 )
 
@@ -34,10 +33,13 @@ func (g *Game) SpawnBullet(x, y, angle float64, faction int, gunType GunType) {
 
 func CheckCollision(pos vector2.Vector2, faction int, g *Game) (bool, interface{}) {
 	for _, box := range g.level.boxes {
+		if math.Abs(box.pos.X-pos.X) > box.size.X*2. || math.Abs(box.pos.Y-pos.Y) > box.size.Y*2. {
+			continue
+		}
+		if box.tt.HasFlag(TTF_Stairs) {
+			continue
+		}
 		if box.IsAround(pos) {
-			if box.tt.HasFlag(TTF_Stairs) {
-				continue
-			}
 			return true, box
 		}
 	}
@@ -73,29 +75,29 @@ func (g *Game) UpdateBullets() {
 		dx := math.Cos(bullet.angle) * bullet.speed
 		dy := math.Sin(bullet.angle) * bullet.speed
 
-		steps := math.Ceil(bullet.speed / BoxSize)
+		steps := 1. //math.Ceil(bullet.speed / BoxSize)
 		var step float64
 		for step = 0; step < steps; step++ {
-			f := step / steps
-			x := bullet.pos.X + dx*f
-			y := bullet.pos.Y + dy*f
-
-			collided, with := CheckCollision(vector2.Vector2{x, y}, bullet.faction, g)
-			if collided {
-				switch v := with.(type) {
-				case *Box:
-					v.health -= bullet.gunType.damage
-				case *EntityEntry[Player]:
-					v.data.box.health -= bullet.gunType.damage
-				default:
-
-					log.Fatalf("%T\n", with)
-					Assert(false)
-				}
-				bullet.destroyed = true
-				bullet.life = 0 //deathAnimationLength
-				break
-			}
+			//f := step / steps
+			//x := bullet.pos.X + dx*f
+			//y := bullet.pos.Y + dy*f
+			//
+			//collided, with := CheckCollision(vector2.Vector2{x, y}, bullet.faction, g)
+			//if collided {
+			//	switch v := with.(type) {
+			//	case *Box:
+			//		v.health -= bullet.gunType.damage
+			//	case *EntityEntry[Player]:
+			//		v.data.box.health -= bullet.gunType.damage
+			//	default:
+			//
+			//		log.Fatalf("%T\n", with)
+			//		Assert(false)
+			//	}
+			//	bullet.destroyed = true
+			//	bullet.life = 0 //deathAnimationLength
+			//	break
+			//}
 		}
 
 		if !bullet.destroyed {

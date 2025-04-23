@@ -4,7 +4,6 @@ import (
 	"context"
 	"github.com/deeean/go-vector/vector2"
 	"github.com/hajimehoshi/ebiten/v2"
-	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/qmuntal/stateless"
 	"math"
 )
@@ -168,10 +167,6 @@ func (p *Player) HandleInputDirect(g *Game) {
 	if ebiten.IsKeyPressed(ebiten.KeyA) {
 		p.vel.X -= playerSpeedX
 	}
-	// Horizontal movement
-	if ebiten.IsKeyPressed(ebiten.KeyA) {
-		p.vel.X -= playerSpeedX
-	}
 	if ebiten.IsKeyPressed(ebiten.KeyD) {
 		p.vel.X += playerSpeedX
 	}
@@ -179,7 +174,8 @@ func (p *Player) HandleInputDirect(g *Game) {
 
 	// Update shooting with delay
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {
-		p.SpawnBullet(g, g.mouse)
+		angle := p.Angle(g, &g.mouse)
+		p.SpawnBullet(g, angle)
 		p.shotCool = p.gun.cooldown
 	}
 	if p.shotCool > 0 {
@@ -189,26 +185,26 @@ func (p *Player) HandleInputDirect(g *Game) {
 
 func (p *Player) Draw(g *Game, screen *ebiten.Image) {
 
-	angle := p.Angle(g.mouse)
+	angle := p.Angle(g, &g.mouse)
 
-	p.box.Draw(screen)
+	p.box.Draw(g, screen)
 
 	Assert(!math.IsNaN(p.box.pos.X))
 	if p.box.pos.X > ScreenWidth || p.box.pos.Y > ScreenHeight || p.box.pos.X < 0 || p.box.pos.Y < 0 {
-		ebitenutil.DrawLine(screen, ScreenWidth/2, ScreenHeight/2, p.box.pos.X, p.box.pos.Y, rgba(0xff00ff))
+		DrawLine(g, screen, ScreenWidth/2, ScreenHeight/2, p.box.pos.X, p.box.pos.Y, 2., rgba(0xff00ff), true)
 	}
 	// Draw aim line
-	ebitenutil.DrawLine(screen, p.box.pos.X, p.box.pos.Y,
+	DrawLine(g, screen, p.box.pos.X, p.box.pos.Y,
 		g.player.box.pos.X+math.Cos(angle)*3000,
-		g.player.box.pos.Y+math.Sin(angle)*3000, colorLine)
+		g.player.box.pos.Y+math.Sin(angle)*3000, 2., &colorLine, true)
 
 }
 
-func (p *Player) Angle(toScreenPos vector2.Vector2) float64 {
+func (p *Player) Angle(g *Game, toScreenPos *vector2.Vector2) float64 {
 
 	// Calculate player angle based on toScreenPos position
-	dx := float64(toScreenPos.X) - p.box.pos.X
-	dy := float64(toScreenPos.Y) - p.box.pos.Y
+	dx := float64(toScreenPos.X+g.cameraPos.X) - p.box.pos.X
+	dy := float64(toScreenPos.Y+g.cameraPos.Y) - p.box.pos.Y
 	return math.Atan2(dy, dx)
 }
 
@@ -220,7 +216,6 @@ func (p *Player) State() PlayerState {
 	return s2
 }
 
-func (p *Player) SpawnBullet(g *Game, target vector2.Vector2) {
-	angle := p.Angle(target)
+func (p *Player) SpawnBullet(g *Game, angle float64) {
 	g.SpawnBullet(p.box.pos.X, p.box.pos.Y, angle, p.faction, p.gun)
 }

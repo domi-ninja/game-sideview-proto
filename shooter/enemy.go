@@ -14,9 +14,5 @@ func (g *Game) SpawnEnemies() {
 }
 
 func (g *Game) UpdateEnemies() {
-	for _, e := range g.enemiesHolder.entities {
 
-		//e.data.UpdatePlayer(g)
-		e.data.SpawnBullet(g, *g.player.box.pos)
-	}
 }

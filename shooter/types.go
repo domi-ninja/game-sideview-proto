@@ -3,13 +3,14 @@
 import "image/color"
 
 type Box struct {
-	X, Y  float64
-	color color.RGBA
+	X, Y             float64
+	color            color.RGBA
+	topColl, botColl bool
 }
 
 type Game struct {
-	player  Player
-	bullets []Bullet
+	player  *Player
+	bullets []*Bullet
 	level   *Level
 }
 
@@ -22,7 +23,12 @@ type Player struct {
 }
 
 type Bullet struct {
-	x, y  float64
-	angle float64
-	speed float64
+	destroyed    bool
+	life         int
+	x, y         float64
+	prevX, prevY float64
+	angle        float64
+	speed        float64
+
+	ric float64
 }

@@ -28,7 +28,7 @@ func (g *Game) Draw(screen *ebiten.Image) {
 func (g *Game) DrawDebug(screen *ebiten.Image) {
 	//col := &color.RGBA{255, 0, 129, 255}
 	for _, debug := range g.actorCollisionDebugBoxes {
-		g.DrawStrokeBox(screen, debug.Box, 1, debug.color, false)
+		g.DrawStrokeBox(screen, debug.Box, 1., debug.color, false)
 	}
 
 	g.actorCollisionDebugBoxes = make([]*DebugCollBox, 0)

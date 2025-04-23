@@ -29,8 +29,8 @@ func (g *Game) HandleInputDirect(p *Player) {
 	}
 
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
-		p.debugVelX = dx
-		p.debugVelY = dy
+		p.debugVel.X = dx
+		p.debugVel.Y = dy
 	}
 
 	if ebiten.IsKeyPressed(ebiten.Key1) {
@@ -65,21 +65,21 @@ func (g *Game) HandleInputDirect(p *Player) {
 	} else {
 		// Horizontal movement
 		if ebiten.IsKeyPressed(ebiten.KeyA) {
-			p.vel.X -= playerSpeedX
+			p.box.pos.X -= playerSpeedX
 		}
 		if ebiten.IsKeyPressed(ebiten.KeyD) {
-			p.vel.X += playerSpeedX
+			p.box.pos.X += playerSpeedX
 		}
 
 		if ebiten.IsKeyPressed(ebiten.KeyW) {
-			p.vel.Y -= playerSpeedX
+			p.box.pos.Y -= playerSpeedX
 		}
 		if ebiten.IsKeyPressed(ebiten.KeyS) {
-			p.vel.Y += playerSpeedX
+			p.box.pos.Y += playerSpeedX
 		}
 	}
 
-	p.vel.X *= playerFrictionX
+	//p.vel.X *= playerFrictionX
 
 	//// Update shooting with delay
 	//if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && p.shotCool <= 0 {

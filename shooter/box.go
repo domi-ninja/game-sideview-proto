@@ -14,11 +14,11 @@ type Box struct {
 	debugColl bool
 }
 
-func NewBox(pos, size *vector2.Vector2, color *color.RGBA) *Box {
+func NewBox(pos, size vector2.Vector2, color color.RGBA) *Box {
 	return &Box{
-		pos:   pos,
-		size:  size,
-		color: color,
+		pos:   &pos,
+		size:  &size,
+		color: &color,
 	}
 }
 
@@ -54,4 +54,8 @@ func (box *Box) Draw(screen *ebiten.Image) {
 	} else {
 		ebitenutil.DrawRect(screen, box.Start().X, box.Start().Y, box.size.X, box.size.Y, box.color)
 	}
+}
+
+func (b *Box) Clone() *Box {
+	return NewBox(*b.pos, *b.size, *b.color)
 }

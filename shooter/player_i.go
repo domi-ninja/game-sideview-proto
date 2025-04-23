@@ -8,4 +8,5 @@ type PlayerI interface {
 	Update(g *Game)
 	DebugStateStr() string
 	Gun() *GunType
+	Pather() *Pather
 }

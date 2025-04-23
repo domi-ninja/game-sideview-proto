@@ -251,13 +251,13 @@ func (l *Level) spawnNpcs(levelName string, g *Game) {
 		npcType := npcTypes[npcTypeId]
 		var npc PlayerI = NewNpc(*spawnPos, npcType)
 
-		randomSpawn := l.spawns[SPAWN_DEFENDER][rand.Int()%len(l.spawns[SPAWN_DEFENDER])]
-		npc.(*Npc).moveTarget = randomSpawn
+		//randomSpawn := l.spawns[SPAWN_DEFENDER][rand.Int()%len(l.spawns[SPAWN_DEFENDER])]
+		//npc.(*Npc).moveTarget = randomSpawn
 		pather := NewPather(l)
 		npc.(*Npc).pather = pather
-		_, tx, ty := l.PosFromCoords(randomSpawn.X, randomSpawn.Y)
-		_, x, y := l.PosFromCoords(npc.(*Npc).actor.pos.X, npc.(*Npc).actor.pos.Y)
-		pather.CalcPath(x, y, tx, ty)
+		//_, tx, ty := l.PosFromCoords(randomSpawn.X, randomSpawn.Y)
+		//_, x, y := l.PosFromCoords(npc.(*Npc).actor.pos.X, npc.(*Npc).actor.pos.Y)
+		//pather.CalcPath(x, y, tx, ty)
 		g.playerHolder.AddEntity(&npc)
 	}
 

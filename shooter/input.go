@@ -27,8 +27,17 @@ func (g *Game) HandleInputDirect(p *Player) {
 	}
 
 	if ebiten.IsMouseButtonPressed(ebiten.MouseButtonRight) {
-		p.actor.Vel.X = dx
-		p.actor.Vel.Y = dy
+		for _, a := range g.playerHolder.entities {
+			if a.data != nil {
+				var npc PlayerI = *a.data
+				var pather *Pather = npc.Pather()
+				if pather != nil {
+
+					// TODO check
+					pather.setTarget(*npc.Actor().pos, *g.cameraPos.Add(&g.mouse))
+				}
+			}
+		}
 	}
 
 	if ebiten.IsKeyPressed(ebiten.Key1) {

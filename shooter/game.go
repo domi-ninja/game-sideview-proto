@@ -2,6 +2,7 @@ package shooter
 
 import (
 	"bytes"
+	"github.com/hajimehoshi/ebiten/v2/inpututil"
 	"image/color"
 	"log"
 	"time"
@@ -62,9 +63,12 @@ type Game struct {
 
 	font *text.GoTextFace
 
-	playerHolder *EntityHolder[PlayerI]
-	player       PlayerI
-	debugLines   []*debugLine
+	playerHolder           *EntityHolder[PlayerI]
+	player                 PlayerI
+	debugLines             []*debugLine
+	patherDebugModeVisited bool
+	patherDebugModeValid   bool
+	patherDebugModePath    bool
 }
 
 type DebugTimes struct {
@@ -162,6 +166,16 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (int, int) {
 }
 
 func (g *Game) DebugInputs() bool {
+
+	if inpututil.IsKeyJustPressed(ebiten.KeyF2) {
+		g.patherDebugModeVisited = !g.patherDebugModeVisited
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyF3) {
+		g.patherDebugModeValid = !g.patherDebugModeValid
+	}
+	if inpututil.IsKeyJustPressed(ebiten.KeyF1) {
+		g.patherDebugModePath = !g.patherDebugModePath
+	}
 
 	if ebiten.IsKeyPressed(ebiten.KeyArrowLeft) {
 		g.cameraPos.X -= 10

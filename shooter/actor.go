@@ -2,6 +2,7 @@
 
 import (
 	"github.com/deeean/go-vector/vector2"
+	"log"
 	"math"
 	"slices"
 )
@@ -188,7 +189,9 @@ func (p *Actor) runCollision(g *Game, staticBoxes []*Box) {
 }
 
 func (p *Actor) TryJump() {
+	log.Print("TryJump ", p.grounded)
 	if p.grounded {
+		p.grounded = false
 		p.Vel = &vector2.Vector2{p.Vel.X, playerJumpVelocityY}
 	}
 }

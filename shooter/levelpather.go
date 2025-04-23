@@ -3,12 +3,14 @@
 import (
 	"github.com/deeean/go-vector/vector2"
 	"image/color"
+	"log"
 	"slices"
 )
 
 type Pather struct {
 	data           [][]int
 	level          *Level
+	target         vector2.Vector2
 	tx             int
 	ty             int
 	collisionBoxes []*DebugCollBox
@@ -27,6 +29,22 @@ const (
 func (p *Pather) HasFlag(x int, y int, flag Flag) bool {
 	v := p.data[x][y]
 	return (v & int(flag)) != 0
+}
+
+func (p *Pather) setTarget(start vector2.Vector2, target vector2.Vector2) {
+	for x := 0; x < p.level.width; x++ {
+		for y := 0; y < p.level.height; y++ {
+			p.data[x][y] = p.data[x][y] & int(PatherFlag_ValidPath)
+		}
+	}
+	ok, gx, gy := p.level.PosFromCoords(start.X, start.Y)
+	ok2, gx2, gy2 := p.level.PosFromCoords(target.X, target.Y)
+	p.tx = gx2
+	p.ty = gy2
+	if ok && ok2 {
+		log.Print("calcpath", gx, gy, gx2, gy2)
+		p.CalcPath(gx, gy, gx2, gy2)
+	}
 }
 
 func (p *Pather) CalcPath(x, y, tx, ty int) {
@@ -169,44 +187,49 @@ func (p Pather) DrawDebug(g *Game) {
 				)
 
 				color := 0
-				//if p.HasFlag(x, y, PatherFlag_Visited) {
-				//	color += 0x00ff00
-				//}
-				//if p.HasFlag(x, y, PatherFlag_ValidPath) {
-				//	color += 0xff0000
-				//}
-				if p.HasFlag(x, y, PatherFlag_Path) {
-					color += 0x0000ff
-				} else {
-					// ONLY THESE
-					continue
+				draw := false
+				if p.HasFlag(x, y, PatherFlag_Visited) && g.patherDebugModeVisited {
+					color += 0x00ff00
+					draw = true
 				}
-				p.collisionBoxes = append(p.collisionBoxes, NewDebugCollBox(
-					newBox,
-					rgba(color),
-				),
-				)
+				if p.HasFlag(x, y, PatherFlag_ValidPath) && g.patherDebugModeValid {
+					color += 0xff0000
+					draw = true
+				}
+				if p.HasFlag(x, y, PatherFlag_Path) && g.patherDebugModePath {
+					color += 0x0000ff
+					draw = true
+				}
+				if draw {
+					p.collisionBoxes = append(p.collisionBoxes, NewDebugCollBox(
+						newBox,
+						rgba(color),
+					),
+					)
+				}
 			}
 		}
 	}
 	g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, p.collisionBoxes...)
 
-	for i, n := range p.nav {
-		if i == 0 {
-			continue
+	if g.patherDebugModePath {
+		for i, n := range p.nav {
+			if i == 0 {
+				continue
+			}
+
+			s := p.nav[i-1]
+			e := n
+			g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
+				NewBox(*p.level.CoordsFromPos(e.x, e.y), vector2.Vector2{3, 3}),
+				rgba(0xffffff)))
+			g.debugLines = append(g.debugLines, &debugLine{
+				*p.level.CoordsFromPos(s.x, s.y),
+				*p.level.CoordsFromPos(e.x, e.y),
+				rgba(0xff00ff),
+			})
+
 		}
-
-		s := p.nav[i-1]
-		e := n
-		g.actorCollisionDebugBoxes = append(g.actorCollisionDebugBoxes, NewDebugCollBox(
-			NewBox(*p.level.CoordsFromPos(e.x, e.y), vector2.Vector2{3, 3}),
-			rgba(0xffffff)))
-		g.debugLines = append(g.debugLines, &debugLine{
-			*p.level.CoordsFromPos(s.x, s.y),
-			*p.level.CoordsFromPos(e.x, e.y),
-			rgba(0xff00ff),
-		})
-
 	}
 }
 

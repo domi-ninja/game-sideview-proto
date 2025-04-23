@@ -15,10 +15,14 @@ type Npc struct {
 	aim     *vector2.Vector2
 	actor   *Actor
 
-	gun        *GunType
-	shotCool   int
-	moveTarget *vector2.Vector2
-	pather     *Pather
+	gun      *GunType
+	shotCool int
+	pather   *Pather
+}
+
+func (p *Npc) Pather() *Pather {
+	Assert(p.pather != nil)
+	return p.pather
 }
 
 func (p *Npc) DebugStateStr() string {
@@ -81,9 +85,7 @@ func (p *Npc) Draw(g *Game, screen *ebiten.Image) {
 		g.DrawLine(screen, c.X, c.Y, c.X+p.actor.Vel.X, c.Y+p.actor.Vel.Y, 1., rgba(0xff00ff), false)
 	}
 
-	// Draw aim line
-	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y,
-		p.moveTarget.X, p.moveTarget.Y, 5, rgba(0x00ffff), true)
+	g.DrawLine(screen, p.actor.pos.X, p.actor.pos.Y, p.pather.target.X, p.pather.target.Y, 1, rgba(0x00ffff), true)
 
 	p.pather.DrawDebug(g)
 }

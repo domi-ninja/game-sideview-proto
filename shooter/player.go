@@ -25,6 +25,11 @@ type Player struct {
 	actor *Actor
 }
 
+func (p *Player) Pather() *Pather {
+	//TODO implement me
+	return nil
+}
+
 func (p *Player) Gun() *GunType {
 	return p.gun
 }

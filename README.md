@@ -1,5 +1,6 @@
 
-# See https://blog.domi.ninja/post/?id=268046f0-b037-4c56-8a9c-ae42b3bfdc79
+# See https://blog.domi.ninja/blog/projects/game_prototype/
+
 
 How to run:   
 $ [air](https://github.com/air-verse/air)
